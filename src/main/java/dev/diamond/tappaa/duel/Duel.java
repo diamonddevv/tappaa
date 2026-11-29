@@ -56,7 +56,7 @@ public class Duel {
     private int timerTicks;
     private final Consumer<Duel> onEnd;
 
-    public Duel(UUID uuid, MinecraftServer server, Kit kit, Collection<ServerPlayer> players, Consumer<Duel> onEnd) {
+    public Duel(UUID uuid, MinecraftServer server, Kit kit, ServerPlayer owner, Collection<ServerPlayer> players, Consumer<Duel> onEnd) {
         this.uuid = uuid;
         this.server = server;
         this.kit = kit;
@@ -71,7 +71,7 @@ public class Duel {
         this.onEnd = onEnd;
         
         players.forEach(player -> {
-            this.players.put(player.getUUID(), new PlayerDuelState(this, player, this.initialLives));
+            this.players.put(player.getUUID(), new PlayerDuelState(this, player, this.initialLives, owner));
             setDuelAttachment(player);
         });
 
@@ -80,6 +80,10 @@ public class Duel {
 
     public UUID getUuid() {
         return uuid;
+    }
+
+    public Kit getKit() {
+        return kit;
     }
 
     public Collection<ServerPlayer> getPlayers() {
@@ -230,7 +234,7 @@ public class Duel {
         this.pregameTimeTicks = PREGAME_TICKS;
 
         forEachMemberOfDuel(player -> {
-            player.setGameMode(GameType.SURVIVAL);
+            player.setGameMode(kit.getUsesAdventure() ? GameType.ADVENTURE: GameType.SURVIVAL);
             player.removeAllEffects();
             resetHealthAndHunger(player);
             if (this.kit.getUsesStacks()) {
@@ -309,7 +313,7 @@ public class Duel {
     public void onRespawn(ServerPlayer player) {
         PlayerDuelState duelState = getDuelState(player);
 
-        player.setGameMode(GameType.SURVIVAL);
+        player.setGameMode(kit.getUsesAdventure() ? GameType.ADVENTURE : GameType.SURVIVAL);
         player.removeAllEffects();
         teleport(player, duelState.getDuelLevel(), duelState.getDuelSpawnPosition());
 

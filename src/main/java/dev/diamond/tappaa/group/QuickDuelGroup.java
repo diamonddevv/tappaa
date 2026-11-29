@@ -21,7 +21,7 @@ public class QuickDuelGroup extends Group {
             if (getMemberUuids().size() > 1) {
                 DuelManager.INSTANCE.createDuelFromGroup(this, kit, true);
             } else {
-                GroupManager.INSTANCE.disbandGroup(this, false);
+                GroupManager.INSTANCE.disbandGroup(this, true);
             }
         }
     }

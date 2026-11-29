@@ -115,20 +115,20 @@ public class PlayerFeedback {
     /**
      * msg.tappaa.group.joined.broadcast
      */
-    public static Component broadcast_JoinedGroup(ServerPlayer target) {
+    public static Component broadcast_JoinedGroup(Group group, ServerPlayer target) {
         return Component.empty()
                 .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
-                .append(Component.literal(" joined the group.").withColor(TextColor.GREEN))
+                .append(Component.literal(" joined the " + (group instanceof QuickDuelGroup ? "duel" : "group") + ".").withColor(TextColor.GREEN))
                 ;
     }
 
     /**
      * msg.tappaa.group.left.broadcast
      */
-    public static Component broadcast_LeftGroup(ServerPlayer target) {
+    public static Component broadcast_LeftGroup(Group group, ServerPlayer target) {
         return Component.empty()
                 .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
-                .append(Component.literal(" left the group.").withColor(TextColor.YELLOW))
+                .append(Component.literal(" left the " + (group instanceof QuickDuelGroup ? "duel" : "group") + ".").withColor(TextColor.YELLOW))
                 ;
     }
 
@@ -139,7 +139,7 @@ public class PlayerFeedback {
         return Component.empty()
                 .append(Component.literal("Joined ").withColor(TextColor.GREEN))
                 .append(TappaaUtil.playerTextComponent(group.getOwner(), ChatFormatting.GOLD))
-                .append(Component.literal("'s group.").withColor(TextColor.GREEN))
+                .append(Component.literal("'s " + (group instanceof QuickDuelGroup ? "duel" : "group") + ".").withColor(TextColor.GREEN))
                 ;
     }
 
@@ -150,17 +150,17 @@ public class PlayerFeedback {
         return Component.empty()
                 .append(Component.literal("Declined ").withColor(TextColor.GREEN))
                 .append(TappaaUtil.playerTextComponent(group.getOwner(), ChatFormatting.GOLD))
-                .append(Component.literal("'s group invite.").withColor(TextColor.GREEN))
+                .append(Component.literal("'s " + (group instanceof QuickDuelGroup ? "duel" : "group") + " invite.").withColor(TextColor.GREEN))
                 ;
     }
 
     /**
      * msg.tappaa.group.declined.broadcast
      */
-    public static Component broadcast_DeclinedInvite(ServerPlayer target) {
+    public static Component broadcast_DeclinedInvite(Group group, ServerPlayer target) {
         return Component.empty()
                 .append(TappaaUtil.playerTextComponent(target))
-                .append(Component.literal(" declined to join the group.").withStyle(ChatFormatting.RED))
+                .append(Component.literal(" declined to join the " + (group instanceof QuickDuelGroup ? "duel" : "group") + ".").withStyle(ChatFormatting.RED))
                 ;
     }
 

@@ -39,13 +39,19 @@ public class KitCommand {
                                 )
                         )
                 ).then(
-                        literal("fromitem").then(
+                        literal("additem").then(
                                 KitCommand.kitArgument().then(
                                         argument("slot", SlotArgument.slot()).executes(KitCommand::kitClearSlot).then(
                                                 argument("item", ItemArgument.item(ctx)).executes(KitCommand::kitSetItem).then(
                                                         argument("count", IntegerArgumentType.integer(0)).executes(KitCommand::kitSetItem)
                                                 )
                                         )
+                                )
+                        )
+                ).then(
+                        literal("removeitem").then(
+                                KitCommand.kitArgument().then(
+                                        argument("slot", SlotArgument.slot()).executes(KitCommand::kitClearSlot)
                                 )
                         )
                 ).then(
@@ -79,6 +85,14 @@ public class KitCommand {
                                         literal("ownitems").then(
                                                 argument("useOwnItems", BoolArgumentType.bool()).executes(KitCommand::modifyOwnItemsFlag)
                                         )
+                                ).then(
+                                        literal("adventure").then(
+                                                argument("useAdventureMode", BoolArgumentType.bool()).executes(KitCommand::modifyUsesAdventure)
+                                        )
+                                ).then(
+                                        literal("spread").then(
+                                                argument("radius", IntegerArgumentType.integer(0, 100)).executes(KitCommand::modifySpreadRadius)
+                                        )
                                 )
                         )
                 )
@@ -102,7 +116,7 @@ public class KitCommand {
             throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
-        if (!kit.get().mutable()) {
+        if (!kit.get().isMutable()) {
             PlayerFeedback.playBadSound(src);
             throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
         }
@@ -135,7 +149,7 @@ public class KitCommand {
             throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
-        if (!kit.get().mutable()) {
+        if (!kit.get().isMutable()) {
             PlayerFeedback.playBadSound(src);
             throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
         }
@@ -185,7 +199,7 @@ public class KitCommand {
             throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
-        if (!kit.get().mutable()) {
+        if (!kit.get().isMutable()) {
             PlayerFeedback.playBadSound(src);
             throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
         }
@@ -223,7 +237,7 @@ public class KitCommand {
             throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
-        if (!kit.get().mutable()) {
+        if (!kit.get().isMutable()) {
             PlayerFeedback.playBadSound(src);
             throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
         }
@@ -290,7 +304,7 @@ public class KitCommand {
             throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
-        if (!kit.get().mutable()) {
+        if (!kit.get().isMutable()) {
             PlayerFeedback.playBadSound(src);
             throw PlayerFeedback.ERROR_CANT_DELETE_KIT.create();
         }
@@ -330,7 +344,7 @@ public class KitCommand {
             throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
-        if (!kit.get().mutable()) {
+        if (!kit.get().isMutable()) {
             PlayerFeedback.playBadSound(src);
             throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
         }
@@ -364,7 +378,7 @@ public class KitCommand {
             throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
-        if (!kit.get().mutable()) {
+        if (!kit.get().isMutable()) {
             PlayerFeedback.playBadSound(src);
             throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
         }
@@ -400,7 +414,7 @@ public class KitCommand {
             throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
-        if (!kit.get().mutable()) {
+        if (!kit.get().isMutable()) {
             PlayerFeedback.playBadSound(src);
             throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
         }
@@ -420,6 +434,78 @@ public class KitCommand {
         return 1;
     }
 
+    private static int modifyUsesAdventure(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer src = ctx.getSource().getPlayerOrException();
+
+        Identifier kitId = IdentifierArgument.getId(ctx, "kit");
+        SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
+        Optional<Kit> kit = kits.getKitFromId(kitId);
+
+        if (kit.isEmpty()) {
+            PlayerFeedback.playBadSound(src);
+            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+        }
+
+        if (!kit.get().isMutable()) {
+            PlayerFeedback.playBadSound(src);
+            throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
+        }
+
+        boolean bl = BoolArgumentType.getBool(ctx, "useAdventureMode");
+        kit.get().withAdventureMode(bl);
+        kits.saveKit(kitId, kit.get(), true);
+
+        PlayerFeedback.playYaySound(src);
+        src.sendSystemMessage(Component.empty()
+                .append(Component.literal("Set kit [").withStyle(ChatFormatting.GREEN))
+                .append(Component.literal(kitId.toString()).withStyle(ChatFormatting.YELLOW))
+                .append(Component.literal("] to use ").withStyle(ChatFormatting.GREEN))
+                .append(Component.literal(bl ? "adventure mode." : "survival mode.").withStyle(ChatFormatting.GREEN))
+        );
+
+        return 1;
+    }
+
+    private static int modifySpreadRadius(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer src = ctx.getSource().getPlayerOrException();
+
+        Identifier kitId = IdentifierArgument.getId(ctx, "kit");
+        SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
+        Optional<Kit> kit = kits.getKitFromId(kitId);
+
+        if (kit.isEmpty()) {
+            PlayerFeedback.playBadSound(src);
+            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+        }
+
+        if (!kit.get().isMutable()) {
+            PlayerFeedback.playBadSound(src);
+            throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
+        }
+
+        int i = IntegerArgumentType.getInteger(ctx, "radius");
+        kit.get().withSpreadDistance(i);
+        kits.saveKit(kitId, kit.get(), true);
+
+        PlayerFeedback.playYaySound(src);
+        if (i > 0) {
+            src.sendSystemMessage(Component.empty()
+                    .append(Component.literal("Set spawn spread radius of kit [").withStyle(ChatFormatting.GREEN))
+                    .append(Component.literal(kitId.toString()).withStyle(ChatFormatting.YELLOW))
+                    .append(Component.literal("] to ").withStyle(ChatFormatting.GREEN))
+                    .append(Component.literal(String.valueOf(i)).withStyle(ChatFormatting.YELLOW))
+                    .append(Component.literal(" blocks.").withStyle(ChatFormatting.GREEN))
+            );
+        } else {
+            src.sendSystemMessage(Component.empty()
+                    .append(Component.literal("Removed spawn spread radius of kit [").withStyle(ChatFormatting.GREEN))
+                    .append(Component.literal(kitId.toString()).withStyle(ChatFormatting.YELLOW))
+                    .append(Component.literal("] (players will start from their own positions)").withStyle(ChatFormatting.GREEN))
+            );
+        }
+
+        return 1;
+    }
 
 
 }

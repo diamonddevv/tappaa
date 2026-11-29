@@ -1,9 +1,14 @@
 package dev.diamond.tappaa.duel;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -31,7 +36,7 @@ public class PlayerDuelState {
     private boolean awaitingRespawn;
     private int lives;
 
-    public PlayerDuelState(Duel duel, ServerPlayer player, int initialLives) {
+    public PlayerDuelState(Duel duel, ServerPlayer player, int initialLives, ServerPlayer duelOwner) {
         this.duel = duel;
         this.player = player;
 
@@ -40,8 +45,8 @@ public class PlayerDuelState {
         this.preDuelLevel = player.level();
         this.preDuelPosition = player.position();
 
-        this.duelLevel = preDuelLevel;
-        this.duelSpawn = preDuelPosition;
+        this.duelLevel = duel.getKit().getSpreadDistance() == -1 ? preDuelLevel : duelOwner.level();
+        this.duelSpawn = duel.getKit().getSpreadDistance() == -1 ? preDuelPosition : findSpawnPoint(duelOwner.level(), duelOwner.position(), duel.getKit().getSpreadDistance());
 
         this.preDuelItems = Kit.copyPlayerInventory(player);
 
@@ -142,5 +147,31 @@ public class PlayerDuelState {
 
     public HashMap<Integer, ItemStack> getPreDuelItems() {
         return preDuelItems;
+    }
+
+
+
+    private Vec3 findSpawnPoint(ServerLevel level, Vec3 origin, int spreadDistance) {
+        // this might not be the most efficient approach..
+
+
+        for (int i = 0; i < (spreadDistance * spreadDistance); i++) { // check (optimally) 1/pi blocks
+
+            float xOffset = (level.getRandom().nextFloat() * 2 - 1) * spreadDistance;
+            float yOffset = (level.getRandom().nextFloat() * 2 - 1) * 12; // check so many blocks up or down
+            float zOffset = (level.getRandom().nextFloat() * 2 - 1) * spreadDistance;
+
+
+            Vec3 candidate = origin.add(xOffset, yOffset, zOffset);
+            BlockPos block = new BlockPos((int) candidate.x, (int) candidate.y, (int) candidate.z);
+
+            if (level.getBlockState(block).isSolid()
+                    && level.getBlockState(block.above()).isAir()
+                    && level.getBlockState(block.above(2)).isAir()) {
+                return new Vec3(block.getX() + 0.5f, block.getY() + 1, block.getZ() + 0.5f);
+            }
+
+        }
+        return origin; // if nowhere is suitable, just use the origin..
     }
 }

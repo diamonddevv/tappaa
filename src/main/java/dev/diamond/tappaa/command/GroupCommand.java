@@ -187,7 +187,7 @@ public class GroupCommand {
 
         group.get().removeFromGroup(src);
         src.sendSystemMessage(Component.literal("Left group.").withStyle(ChatFormatting.YELLOW));
-        group.get().broadcastMessage(PlayerFeedback.broadcast_LeftGroup(src), true);
+        group.get().broadcastMessage(PlayerFeedback.broadcast_LeftGroup(group.get(), src), true);
 
         return 1;
     }
@@ -238,7 +238,7 @@ public class GroupCommand {
         src.sendSystemMessage(PlayerFeedback.source_JoinedGroup(group.get()));
         PlayerFeedback.playYaySound(src);
 
-        group.get().broadcastMessage(PlayerFeedback.broadcast_JoinedGroup(src), true);
+        group.get().broadcastMessage(PlayerFeedback.broadcast_JoinedGroup(group.get(), src), true);
         group.get().forEachMember(PlayerFeedback::playYaySound, true);
 
         group.get().addToGroup(src);
@@ -266,7 +266,7 @@ public class GroupCommand {
         src.sendSystemMessage(PlayerFeedback.source_LeftGroup(group.get()));
         PlayerFeedback.playBadSound(src);
 
-        Component msg = PlayerFeedback.broadcast_DeclinedInvite(src);
+        Component msg = PlayerFeedback.broadcast_DeclinedInvite(group.get(), src);
         group.get().forEachMember(member -> {
             member.sendSystemMessage(msg);
             PlayerFeedback.playBadSound(member);

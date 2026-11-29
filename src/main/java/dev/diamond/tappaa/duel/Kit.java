@@ -13,10 +13,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import org.jspecify.annotations.NonNull;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.function.Predicate;
 
 public class Kit {
@@ -31,11 +28,14 @@ public class Kit {
     // todo: add field to teleport all players within a certain radius of player who started duel when the duel
     //       begins
 
-    // todo: add gamemode field
-
     // todo: potentially readd ui to customise kit items, using a hacked-up version of creative mode and the players inventory
 
-    // todo: add name and author fields for display
+    // todo: add name field for display
+
+    // todo: add author uuid field - how do we solve the builtin kits with no author? do i just default to my username?
+    //       also, how do we resolve the component of an offline player?
+
+    // todo: add kit component with hover text telling player what is in kit; then tell them the kit when requested quick duel
 
     public static final int HELMET_SLOT = 39;
     public static final int CHESTPLATE_SLOT = 38;
@@ -53,7 +53,9 @@ public class Kit {
             Codec.INT.fieldOf("lives")           .forGetter(Kit::getLives),
             Codec.INT.fieldOf("respawn_ticks")   .forGetter(Kit::getRespawnTicks),
             Codec.BOOL.fieldOf("uses_stacks")    .forGetter(Kit::getUsesStacks),
-            Codec.BOOL.fieldOf("mutable")      .forGetter(Kit::mutable)
+            Codec.BOOL.fieldOf("mutable")        .forGetter(Kit::isMutable),
+            Codec.BOOL.fieldOf("adventure")      .forGetter(Kit::getUsesAdventure),
+            Codec.INT.fieldOf("spread_distance") .forGetter(Kit::getSpreadDistance)
     ).apply(instance, Kit::decodec));
 
     public static final int DEFAULT_KIT_LIVES = 3;
@@ -69,6 +71,8 @@ public class Kit {
     private int respawnTicks;
     private boolean usesStacks;
     private boolean mutable;
+    private boolean usesAdventureMode;
+    private int spreadDistance;
 
     public Kit() {
         this.items = new HashMap<>();
@@ -77,14 +81,18 @@ public class Kit {
         this.respawnTicks = DEFAULT_KIT_RESPAWN_TICKS;
         this.usesStacks = true;
         this.mutable = false;
+        this.usesAdventureMode = false;
+        this.spreadDistance = 0;
     }
 
-    private static Kit decodec(List<SavedKits.IndexedItemStack> stacks, int lives, int respawnTicks, boolean usesStacks, boolean overwriteable) {
+    private static Kit decodec(List<SavedKits.IndexedItemStack> stacks, int lives, int respawnTicks, boolean usesStacks, boolean overwriteable, boolean adventure, int spreadDistance) {
         Kit kit = Kit.fromIndexedStacks(stacks);
         kit.lives = lives;
         kit.respawnTicks = respawnTicks;
         kit.usesStacks = usesStacks;
         kit.mutable = overwriteable;
+        kit.usesAdventureMode = adventure;
+        kit.spreadDistance = spreadDistance;
         return kit;
     }
 
@@ -101,8 +109,8 @@ public class Kit {
     public static void saveDefaultKits(MinecraftServer minecraftServer) {
         SavedKits kits = SavedKits.getSavedKits(minecraftServer);
 
-        kits.saveKit(DEFAULT_KIT_ID, defaultKit(), false);
-        kits.saveKit(DEFAULT_NO_STACK_KIT_ID, defaultNoStackKit(), false);
+        kits.saveKit(DEFAULT_KIT_ID, defaultKit(), true);
+        kits.saveKit(DEFAULT_NO_STACK_KIT_ID, defaultNoStackKit(), true);
     }
 
     public static HashMap<Integer, ItemStack> copyPlayerInventory(ServerPlayer player) {
@@ -155,6 +163,16 @@ public class Kit {
 
     public Kit withMutable(boolean mutable) {
         this.mutable = mutable;
+        return this;
+    }
+
+    public Kit withAdventureMode(boolean adventure) {
+        this.usesAdventureMode = adventure;
+        return this;
+    }
+
+    public Kit withSpreadDistance(int spreadDistance) {
+        this.spreadDistance = spreadDistance;
         return this;
     }
 
@@ -246,8 +264,16 @@ public class Kit {
         return usesStacks;
     }
 
-    public boolean mutable() {
+    public boolean isMutable() {
         return mutable;
+    }
+
+    public boolean getUsesAdventure() {
+        return usesAdventureMode;
+    }
+
+    public int getSpreadDistance() {
+        return spreadDistance;
     }
 
     public void copyToPlayer(ServerPlayer player) {
@@ -279,6 +305,8 @@ public class Kit {
                 .withLives(3)
                 .withRespawnTicks(5 * 20)
                 .withUsesStacks(true)
+                .withAdventureMode(true)
+                .withSpreadDistance(0)
                 .withMutable(false)
 
                 .withHelmet(new ItemStack(Items.IRON_HELMET))
@@ -302,6 +330,8 @@ public class Kit {
                 .withLives(3)
                 .withRespawnTicks(5 * 20)
                 .withUsesStacks(true)
+                .withAdventureMode(false)
+                .withSpreadDistance(0)
                 .withMutable(false);
     }
 
@@ -310,6 +340,8 @@ public class Kit {
                 .withLives(3)
                 .withRespawnTicks(5 * 20)
                 .withUsesStacks(false)
+                .withAdventureMode(false)
+                .withSpreadDistance(0)
                 .withMutable(false);
     }
 }
