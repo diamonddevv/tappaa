@@ -1,5 +1,6 @@
 package dev.diamond.tappaa;
 
+import dev.diamond.tappaa.duel.Kit;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -10,6 +11,7 @@ import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.network.chat.contents.objects.PlayerSprite;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -53,6 +55,34 @@ public class TappaaUtil {
         return (Component.empty()
                 .append(stack.getDisplayName())
         ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowItem(ItemStackTemplate.fromStack(stack))));
+    }
+
+    public static MutableComponent kitComponent(Identifier kitId, Kit kit) {
+
+        MutableComponent hoverComponent = Component.empty();
+
+        hoverComponent.append("Lives: " + kit.getLives() + "\n");
+        hoverComponent.append("Uses Kit Items: " + (kit.getUsesStacks() ? "yes" : "no") + "\n");
+        hoverComponent.append("Respawn time: " + (String.format("%.1f", kit.getRespawnTicks() / 20f)) + " seconds\n");
+        hoverComponent.append("Gamemode: " + (kit.getUsesAdventure() ? "Adventure" : "Survival") + "\n");
+
+        if (kit.getSpreadDistance() > 0)
+            hoverComponent.append("Random spawn distance from duel origin: " + kit.getSpreadDistance() + " blocks\n");
+
+        if (kit.getUsesStacks()) {
+            hoverComponent.append("Items:\n");
+            for (ItemStack stack : kit.items.values()) {
+                hoverComponent.append("  ");
+                hoverComponent.append(itemStackComponent(stack));
+                hoverComponent.append("\n");
+            }
+        }
+
+        return (Component.empty()
+                .append(Component.literal("[").withStyle(ChatFormatting.GREEN))
+                .append(Component.literal(kitId.toString()).withStyle(ChatFormatting.YELLOW))
+                .append(Component.literal("]").withStyle(ChatFormatting.GREEN))
+        ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(hoverComponent)));
     }
 
     public static String ljust(String string, int size) {

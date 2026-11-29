@@ -38,13 +38,8 @@ public class SavedKits extends SavedData {
         this.data = new HashMap<>(map);
     }
 
-    private Map<Identifier, Kit> getMap() {
+    public Map<Identifier, Kit> getMap() {
         return data;
-    }
-
-
-    public Collection<String> getIdStrings() {
-        return this.data.keySet().stream().map(Identifier::toString).toList();
     }
 
     public Optional<Kit> getKitFromId(Identifier id) {

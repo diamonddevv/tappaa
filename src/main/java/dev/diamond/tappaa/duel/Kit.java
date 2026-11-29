@@ -25,9 +25,6 @@ public class Kit {
     //       then when they die, check what slot it is in now, back reference the old slot to fetch the item and
     //       put it in the new one
 
-    // todo: add field to teleport all players within a certain radius of player who started duel when the duel
-    //       begins
-
     // todo: potentially readd ui to customise kit items, using a hacked-up version of creative mode and the players inventory
 
     // todo: add name field for display
@@ -35,7 +32,7 @@ public class Kit {
     // todo: add author uuid field - how do we solve the builtin kits with no author? do i just default to my username?
     //       also, how do we resolve the component of an offline player?
 
-    // todo: add kit component with hover text telling player what is in kit; then tell them the kit when requested quick duel
+    // todo: tell player     the kit when requested quick duel
 
     public static final int HELMET_SLOT = 39;
     public static final int CHESTPLATE_SLOT = 38;

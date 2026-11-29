@@ -33,12 +33,12 @@ public class DuelCommand {
                 literal("duel").then(
                         literal("request").then(
                                 argument("players", EntityArgument.players()).then(
-                                        KitCommand.kitArgument().executes(DuelCommand::duelDirectMultiple)
+                                        KitCommand.kitArgument(false).executes(DuelCommand::duelDirectMultiple)
                                 )
                         )
                 ).then(
                         literal("group").then(
-                                KitCommand.kitArgument().executes(DuelCommand::duelGroup)
+                                KitCommand.kitArgument(false).executes(DuelCommand::duelGroup)
                         )
                 ).then(
                         literal("end").executes(DuelCommand::endDuel)
