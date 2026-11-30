@@ -3,12 +3,12 @@ title: tappaa
 layout: default
 ---
 
-
 <div style="margin:auto;text-align:center">
 
 <img style="padding:8px;border-radius:25px" src="https://raw.githubusercontent.com/diamonddevv/tappaa/refs/heads/26.3/src/main/resources/assets/tappaa/icon.png" alt="mod logo">
 
-<h3> <i>server friendly pvp for the modern minecrafter</i> </h3>
+<h1>tappaa</h1>
+<h3><i>server friendly pvp for the modern minecrafter</i></h3>
 
 <img alt="Modrinth Downloads" src="https://img.shields.io/modrinth/dt/XuOmlpzu?style=flat-square&logo=modrinth&link=https%3A%2F%2Fmodrinth.com%2Fmod%2FXuOmlpzu">
 <img alt="Github Repo" src="https://img.shields.io/badge/github-repo-blue?style=flat-square&logo=github&link=https%3A%2F%2Fgithub.com%2Fdiamonddevv%2Ftappaa%2F">
@@ -16,7 +16,7 @@ layout: default
 
 </div>
 
-> _(v.) - "to kill" (finnish)_
+> tappaa _(v.) - "to kill" (finnish)_
 
 tappaa is a mod designed to facilitate server-style duels between players, all while being relatively SMP friendly.
 
