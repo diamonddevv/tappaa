@@ -1,7 +1,52 @@
 ---
-title: tappaa documentation
+title: tappaa
 layout: default
 ---
 
-# tappaa
-_server friendly pvp for the modern minecrafter_
+
+<div style="margin:auto;text-align:center">
+
+<img style="padding:8px;border-radius:25px" src="https://raw.githubusercontent.com/diamonddevv/tappaa/refs/heads/26.3/src/main/resources/assets/tappaa/icon.png"></a>
+
+
+
+<h3> <i>server friendly pvp for the modern minecrafter</i> </h3>
+
+![Modrinth Downloads](https://img.shields.io/modrinth/dt/XuOmlpzu?style=flat-square&logo=modrinth&link=https%3A%2F%2Fmodrinth.com%2Fmod%2FXuOmlpzu)
+![Github Repo](https://img.shields.io/badge/github-repo-blue?style=flat-square&logo=github&link=https%3A%2F%2Fgithub.com%2Fdiamonddevv%2Ftappaa%2F)
+![Modrinth Version](https://img.shields.io/modrinth/v/XuOmlpzu?style=flat-square&logo=modrinth&link=https%3A%2F%2Fmodrinth.com%2Fmod%2FXuOmlpzu)
+
+</div>
+
+> _(v.) - "to kill" (finnish)_
+
+tappaa is a mod designed to facilitate server-style duels between players, all while being relatively SMP friendly.
+
+# features 
+- **clean duels**: with deaths that don't even count towards statistics, no need to use totems to preserve those figures as accurate, and without the fear of items being stolen. plus, any items used up or damaged in the duel are restored back afterwards.
+- **duel your way**: duel your friends without being bound by server restrictions: use modded items, tools and gameplay.
+- **free-for-all**: create a group to run duels multiple times with the same people
+- **kitted out**: a fair fight. everyone gets the same items, and the same chance. wanna see who's grinded out the best stuff on your server? you can do that too. and after the duel ends, your items are restored the way they were before, so dont worry about using up precious items like totems and god apples. it's up to you.
+
+<hr>
+
+<ul style="font-size:18pt;text-align:center;list-style: none">
+    <li> <a href="commands.md">usage</a> </li>
+</ul>
+
+<hr>
+
+## contributing
+[contributions are welcome!](https://github.com/diamonddevv/tappaa/pulls) please feel free to open pull requests on github. [guidance on contributions can be found here.](https://github.com/diamonddevv/tappaa/?tab=contributing-ov-file)
+please note I am only one person! I also am a full-time student, so updates may be a little slow working alone. contributions massively benefit the project.
+
+## report bugs
+please report any bugs on [github by opening an issue!](https://github.com/diamonddevv/tappaa/issues) refer to [the contribution guide](https://github.com/diamonddevv/tappaa/?tab=contributing-ov-file) when creating bug reports too, where possible!
+
+## disclaimers
+while the mod is designed to be used within SMPs and on servers, the mod manipulates the player inventory, including removing items temporarily. I have not found any bugs relating to this, I cannot guarantee that there are none, so practice good game-modding and **take frequent backups of important worlds.**
+
+[Licensed under MIT License](https://github.com/diamonddevv/tappaa/blob/26.3/LICENSE).
+
+<hr>
+<i>made in scotland with <3</i>
