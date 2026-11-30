@@ -6,7 +6,7 @@ layout: default
 
 <div style="margin:auto;text-align:center">
 
-<img style="padding:8px;border-radius:25px" src="https://raw.githubusercontent.com/diamonddevv/tappaa/refs/heads/26.3/src/main/resources/assets/tappaa/icon.png"></a>
+<img style="padding:8px;border-radius:25px" src="https://raw.githubusercontent.com/diamonddevv/tappaa/refs/heads/26.3/src/main/resources/assets/tappaa/icon.png"></img>
 
 
 
