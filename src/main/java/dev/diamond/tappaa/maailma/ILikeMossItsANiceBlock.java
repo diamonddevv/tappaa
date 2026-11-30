@@ -1,0 +1,60 @@
+package dev.diamond.tappaa.maailma;
+
+import dev.diamond.tappaa.duel.Duel;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
+import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
+import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
+import net.minecraft.world.phys.Vec3;
+import xyz.nucleoid.fantasy.Fantasy;
+import xyz.nucleoid.fantasy.RuntimeLevelConfig;
+import xyz.nucleoid.fantasy.RuntimeLevelHandle;
+
+import java.util.List;
+import java.util.Optional;
+
+public class ILikeMossItsANiceBlock {
+
+    /**
+    mmmmm moss
+     */
+    public static void computahMakeMeAVeryMossyWorld(MinecraftServer server, ServerPlayer player) {
+        Fantasy fantasyApi = Fantasy.get(server);
+
+        Holder<Biome> biome = server.registryAccess()
+                .lookupOrThrow(Registries.BIOME)
+                .getOrThrow(Biomes.PLAINS);
+
+        FlatLevelGeneratorSettings settings = new FlatLevelGeneratorSettings(
+                Optional.empty(), biome, List.of()
+        );
+        settings.getLayersInfo().add(new FlatLayerInfo(1, Blocks.MOSS_BLOCK));
+        settings.updateLayers();
+
+        FlatLevelSource flatSource = new FlatLevelSource(settings);
+
+        RuntimeLevelConfig levelConfig = new RuntimeLevelConfig()
+                .setDifficulty(Difficulty.NORMAL)
+                .setGenerator(flatSource)
+                .setGameRule(GameRules.ADVANCE_TIME, false)
+                .setGameRule(GameRules.ADVANCE_WEATHER, false)
+                .setGameRule(GameRules.SPAWN_MOBS, false)
+                .setFlat(true)
+                .setSeed(0L);
+
+        RuntimeLevelHandle handle = fantasyApi.openTemporaryLevel(levelConfig);
+
+        Duel.teleport(player, handle.asLevel(), new Vec3(0, 1, 0));
+
+    }
+
+
+}

@@ -8,6 +8,7 @@ import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.duel.*;
 import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupManager;
+import dev.diamond.tappaa.maailma.ILikeMossItsANiceBlock;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.impl.FabricLoaderImpl;
 import net.minecraft.ChatFormatting;
@@ -56,6 +57,8 @@ public class TappaaGeneralCommand {
                                 literal("forceduel").then(
                                         argument("player", EntityArgument.player()).executes(TappaaGeneralCommand::devForceDuelDirect)
                                 )
+                        ).then(
+                                literal("mmmmmossssss").executes(TappaaGeneralCommand::devTestWorldTp)
                         )
                 )
         );
@@ -270,4 +273,13 @@ public class TappaaGeneralCommand {
         return 1;
     }
 
+
+    private static int devTestWorldTp(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        try {
+            ILikeMossItsANiceBlock.computahMakeMeAVeryMossyWorld(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException());
+        } catch (Exception e) {
+            Tappaa.LOGGER.error("FUCK", e);
+        }
+        return 1;
+    }
 }
