@@ -4,21 +4,17 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.diamond.tappaa.TappaaUtil;
-import dev.diamond.tappaa.duel.AvailableKitsSuggestionProvider;
 import dev.diamond.tappaa.duel.DuelManager;
 import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.QuickDuelGroup;
-import dev.diamond.tappaa.serial.SavedKits;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
@@ -64,13 +60,13 @@ public class GroupCommand {
         ServerPlayer src = ctx.getSource().getPlayerOrException();
 
         if (GroupManager.INSTANCE.getGroup(src).isPresent()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_ALREADY_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_ALREADY_IN_GROUP.create();
         }
 
         GroupManager.INSTANCE.createGroup(src);
 
-        PlayerFeedback.playYaySound(src);
+        CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.literal("Successfully created group.").withStyle(ChatFormatting.GREEN));
         return 1;
     }
@@ -80,13 +76,13 @@ public class GroupCommand {
 
         Optional<Group> group = GroupManager.INSTANCE.getGroup(src);
         if (group.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_IN_GROUP.create();
         }
 
         if (group.get().getOwner() != src) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_GROUP_OWNER.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_GROUP_OWNER.create();
         }
 
         GroupManager.INSTANCE.disbandGroup(group.get(), false); // this sends feedback to the person running the command too
@@ -98,25 +94,25 @@ public class GroupCommand {
 
         Optional<Group> group = GroupManager.INSTANCE.getGroup(src);
         if (group.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_IN_GROUP.create();
         }
 
         if (group.get().getOwner() != src) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_GROUP_OWNER.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_GROUP_OWNER.create();
         }
 
         if (group.get() instanceof QuickDuelGroup) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_INVITE_NOW.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_INVITE_NOW.create();
         }
 
         List<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "players").stream().toList();
 
         if (targets.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_ENOUGH_TARGETS_FOR_INVITE.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_ENOUGH_TARGETS_FOR_INVITE.create();
         }
 
         boolean onlyOne = targets.size() == 1;
@@ -126,8 +122,8 @@ public class GroupCommand {
             if (src == target) {
                 failures += 1;
                 if (onlyOne) {
-                    PlayerFeedback.playBadSound(src);
-                    throw PlayerFeedback.ERROR_CANT_INVITE_SELF.create();
+                    CommandFeedback.playBadSound(src);
+                    throw CommandFeedback.ERROR_CANT_INVITE_SELF.create();
                 }
                 continue;
             }
@@ -135,8 +131,8 @@ public class GroupCommand {
             if (group.get().hasMember(target)) {
                 failures += 1;
                 if (onlyOne) {
-                    PlayerFeedback.playBadSound(src);
-                    throw PlayerFeedback.ERROR_PLAYER_ALREADY_IN_GROUP.create();
+                    CommandFeedback.playBadSound(src);
+                    throw CommandFeedback.ERROR_PLAYER_ALREADY_IN_GROUP.create();
                 }
                 continue;
             }
@@ -144,27 +140,27 @@ public class GroupCommand {
             if (DuelManager.INSTANCE.getDuel(target).isPresent()) {
                 failures += 1;
                 if (onlyOne) {
-                    PlayerFeedback.playBadSound(src);
-                    throw PlayerFeedback.ERROR_CANT_INVITE_NOW.create();
+                    CommandFeedback.playBadSound(src);
+                    throw CommandFeedback.ERROR_CANT_INVITE_NOW.create();
                 }
                 continue;
             }
 
             group.get().invite(target);
-            target.sendSystemMessage(PlayerFeedback.target_InvitedToGroupRequest(group.get(), false));
+            target.sendSystemMessage(CommandFeedback.target_InvitedToGroupRequest(group.get(), false, ctx.getSource().getServer(), null, null));
 
 
-            group.get().broadcastMessage(PlayerFeedback.broadcast_InvitedToGroup(group.get(), target), false);
+            group.get().broadcastMessage(CommandFeedback.broadcast_InvitedToGroup(group.get(), target), false);
         }
 
         if (failures == targets.size()) {
-            PlayerFeedback.playBadSound(src);
+            CommandFeedback.playBadSound(src);
             src.sendSystemMessage(Component.literal("Failed to send all requests.").withStyle(ChatFormatting.DARK_RED));
         } else if (targets.size() == 1) {
-            PlayerFeedback.playYaySound(src);
-            src.sendSystemMessage(PlayerFeedback.source_InvitedToGroup(targets.getFirst()));
+            CommandFeedback.playYaySound(src);
+            src.sendSystemMessage(CommandFeedback.source_InvitedToGroup(targets.getFirst()));
         } else {
-            PlayerFeedback.playYaySound(src);
+            CommandFeedback.playYaySound(src);
             src.sendSystemMessage(Component.literal("Sent " + (targets.size() - failures) + " requests.").withStyle(ChatFormatting.GREEN));
         }
 
@@ -176,18 +172,18 @@ public class GroupCommand {
 
         Optional<Group> group = GroupManager.INSTANCE.getGroup(src);
         if (group.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_IN_GROUP.create();
         }
 
         if (group.get().getOwner() == src) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_GROUP_OWNER_CANT_LEAVE.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_GROUP_OWNER_CANT_LEAVE.create();
         }
 
         group.get().removeFromGroup(src);
         src.sendSystemMessage(Component.literal("Left group.").withStyle(ChatFormatting.YELLOW));
-        group.get().broadcastMessage(PlayerFeedback.broadcast_LeftGroup(group.get(), src), true);
+        group.get().broadcastMessage(CommandFeedback.broadcast_LeftGroup(group.get(), src), true);
 
         return 1;
     }
@@ -197,8 +193,8 @@ public class GroupCommand {
 
         Optional<Group> group = GroupManager.INSTANCE.getGroup(src);
         if (group.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_IN_GROUP.create();
         }
 
         src.sendSystemMessage(Component.empty()
@@ -218,28 +214,28 @@ public class GroupCommand {
         ServerPlayer src = ctx.getSource().getPlayerOrException();
 
         if (GroupManager.INSTANCE.getGroup(src).isPresent()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_ALREADY_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_ALREADY_IN_GROUP.create();
         }
 
         UUID uuid = UuidArgument.getUuid(ctx, "uuid");
         Optional<Group> group = GroupManager.INSTANCE.findGroup(uuid);
 
         if (group.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_GROUP_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_GROUP_DOESNT_EXIST.create();
         }
 
         if (!group.get().isPlayerInvited(src)) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_INVITED.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_INVITED.create();
         }
 
-        src.sendSystemMessage(PlayerFeedback.source_JoinedGroup(group.get()));
-        PlayerFeedback.playYaySound(src);
+        src.sendSystemMessage(CommandFeedback.source_JoinedGroup(group.get()));
+        CommandFeedback.playYaySound(src);
 
-        group.get().broadcastMessage(PlayerFeedback.broadcast_JoinedGroup(group.get(), src), true);
-        group.get().forEachMember(PlayerFeedback::playYaySound, true);
+        group.get().broadcastMessage(CommandFeedback.broadcast_JoinedGroup(group.get(), src), true);
+        group.get().forEachMember(CommandFeedback::playYaySound, true);
 
         group.get().addToGroup(src);
         group.get().rescindInvite(src);
@@ -254,22 +250,22 @@ public class GroupCommand {
         Optional<Group> group = GroupManager.INSTANCE.findGroup(uuid);
 
         if (group.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_GROUP_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_GROUP_DOESNT_EXIST.create();
         }
 
         if (!group.get().isPlayerInvited(src)) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_INVITED.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_INVITED.create();
         }
 
-        src.sendSystemMessage(PlayerFeedback.source_LeftGroup(group.get()));
-        PlayerFeedback.playBadSound(src);
+        src.sendSystemMessage(CommandFeedback.source_LeftGroup(group.get()));
+        CommandFeedback.playBadSound(src);
 
-        Component msg = PlayerFeedback.broadcast_DeclinedInvite(group.get(), src);
+        Component msg = CommandFeedback.broadcast_DeclinedInvite(group.get(), src);
         group.get().forEachMember(member -> {
             member.sendSystemMessage(msg);
-            PlayerFeedback.playBadSound(member);
+            CommandFeedback.playBadSound(member);
         }, true);
 
         group.get().rescindInvite(src);
@@ -282,34 +278,34 @@ public class GroupCommand {
 
         Optional<Group> group = GroupManager.INSTANCE.getGroup(src);
         if (group.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_IN_GROUP.create();
         }
 
         if (group.get().getOwner() != src) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_GROUP_OWNER.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_GROUP_OWNER.create();
         }
 
         ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
 
         if (!group.get().hasMember(target)) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_KICK_NON_MEMBER.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_KICK_NON_MEMBER.create();
         }
 
         if (src == target) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_KICK_SELF.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_KICK_SELF.create();
         }
 
         group.get().removeFromGroup(target);
 
-        target.sendSystemMessage(PlayerFeedback.target_KickedFromGroup(group.get()));
-        PlayerFeedback.playBadSound(target);
+        target.sendSystemMessage(CommandFeedback.target_KickedFromGroup(group.get()));
+        CommandFeedback.playBadSound(target);
 
-        group.get().broadcastMessage(PlayerFeedback.broadcast_KickedFromGroup(target), true);
-        group.get().forEachMember(PlayerFeedback::playBadSound, true);
+        group.get().broadcastMessage(CommandFeedback.broadcast_KickedFromGroup(target), true);
+        group.get().forEachMember(CommandFeedback::playBadSound, true);
 
         return 1;
     }

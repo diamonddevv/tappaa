@@ -1,7 +1,6 @@
 package dev.diamond.tappaa.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.diamond.tappaa.Tappaa;
@@ -23,7 +22,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
-import net.minecraft.world.level.GameType;
 
 import java.util.Collection;
 import java.util.Optional;
@@ -81,14 +79,12 @@ public class TappaaGeneralCommand {
         return 1;
     }
 
-
-    // DEV
     private static int devForceCreateGroup(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer src = ctx.getSource().getPlayerOrException();
 
         if (GroupManager.INSTANCE.getGroup(src).isPresent()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_ALREADY_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_ALREADY_IN_GROUP.create();
         }
 
         Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "players");
@@ -106,11 +102,11 @@ public class TappaaGeneralCommand {
                 } else {
                     group.get().removeFromGroup(player);
 
-                    player.sendSystemMessage(PlayerFeedback.target_KickedFromGroup(group.get()));
-                    PlayerFeedback.playBadSound(player);
+                    player.sendSystemMessage(CommandFeedback.target_KickedFromGroup(group.get()));
+                    CommandFeedback.playBadSound(player);
 
-                    group.get().broadcastMessage(PlayerFeedback.broadcast_KickedFromGroup(player), true);
-                    group.get().forEachMember(PlayerFeedback::playBadSound, true);
+                    group.get().broadcastMessage(CommandFeedback.broadcast_KickedFromGroup(player), true);
+                    group.get().forEachMember(CommandFeedback::playBadSound, true);
                 }
             }
         }
@@ -119,7 +115,7 @@ public class TappaaGeneralCommand {
 
         players.forEach(player -> {
             newGroup.addToGroup(player);
-            PlayerFeedback.playYaySound(player);
+            CommandFeedback.playYaySound(player);
             player.sendSystemMessage(Component.empty()
                     .append(Component.literal("You have been forcefully added to ").withStyle(ChatFormatting.GREEN))
                     .append(TappaaUtil.playerTextComponent(src, ChatFormatting.GOLD))
@@ -128,7 +124,7 @@ public class TappaaGeneralCommand {
             );
         });
 
-        PlayerFeedback.playYaySound(src);
+        CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.literal("Succesfully force-created group.").withStyle(ChatFormatting.GREEN));
         return 1;
     }
@@ -138,8 +134,8 @@ public class TappaaGeneralCommand {
 
         Optional<Group> group = GroupManager.INSTANCE.getGroup(src);
         if (group.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_IN_GROUP.create();
         }
 
         Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "players");
@@ -155,11 +151,11 @@ public class TappaaGeneralCommand {
                 } else {
                     playerGroup.removeFromGroup(player);
 
-                    player.sendSystemMessage(PlayerFeedback.target_KickedFromGroup(group.get()));
-                    PlayerFeedback.playBadSound(player);
+                    player.sendSystemMessage(CommandFeedback.target_KickedFromGroup(group.get()));
+                    CommandFeedback.playBadSound(player);
 
-                    playerGroup.broadcastMessage(PlayerFeedback.broadcast_KickedFromGroup(player), true);
-                    playerGroup.forEachMember(PlayerFeedback::playBadSound, true);
+                    playerGroup.broadcastMessage(CommandFeedback.broadcast_KickedFromGroup(player), true);
+                    playerGroup.forEachMember(CommandFeedback::playBadSound, true);
 
                 }
             });
@@ -167,7 +163,7 @@ public class TappaaGeneralCommand {
 
         players.forEach(player -> {
             group.get().addToGroup(player);
-            PlayerFeedback.playYaySound(player);
+            CommandFeedback.playYaySound(player);
             player.sendSystemMessage(Component.empty()
                     .append(Component.literal("You have been forcefully added to ").withStyle(ChatFormatting.GREEN))
                     .append(TappaaUtil.playerTextComponent(src, ChatFormatting.GOLD))
@@ -176,7 +172,7 @@ public class TappaaGeneralCommand {
             );
         });
 
-        PlayerFeedback.playYaySound(src);
+        CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.literal("Succesfully force-invited player(s).").withStyle(ChatFormatting.GREEN));
         return 1;
     }
@@ -186,28 +182,28 @@ public class TappaaGeneralCommand {
 
         Optional<Group> group = GroupManager.INSTANCE.getGroup(src);
         if (group.isPresent()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_ALREADY_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_ALREADY_IN_GROUP.create();
         }
 
         Optional<Duel> duel = DuelManager.INSTANCE.getDuel(src);
         if (duel.isPresent()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_ALREADY_IN_DUEL.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_ALREADY_IN_DUEL.create();
         }
 
         ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
 
         Optional<Group> targetGroup = GroupManager.INSTANCE.getGroup(target);
         if (targetGroup.isPresent()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_OTHER_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_OTHER_IN_GROUP.create();
         }
 
         Optional<Duel> targetDuel = DuelManager.INSTANCE.getDuel(target);
         if (targetDuel.isPresent()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_OTHER_IN_DUEL.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_OTHER_IN_DUEL.create();
         }
 
 
@@ -224,13 +220,13 @@ public class TappaaGeneralCommand {
     }
 
     private static int devGetGroupUuid(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
+        CommandSourceStack src = ctx.getSource();
         ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
 
         Optional<Group> group = GroupManager.INSTANCE.getGroup(target);
         if (group.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_OTHER_NOT_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_OTHER_NOT_IN_GROUP.create();
         }
 
         src.sendSystemMessage(Component.empty()
@@ -251,14 +247,14 @@ public class TappaaGeneralCommand {
     }
 
     private static int devGetDuelUuid(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
+        CommandSourceStack src = ctx.getSource();
         ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
 
 
         Optional<Duel> duel = DuelManager.INSTANCE.getDuel(target);
         if (duel.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_OTHER_NOT_IN_DUEL.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_OTHER_NOT_IN_DUEL.create();
         }
 
         src.sendSystemMessage(Component.empty()

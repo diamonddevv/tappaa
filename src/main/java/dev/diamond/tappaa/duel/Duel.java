@@ -372,7 +372,7 @@ public class Duel {
                 level,
                 pos.x, pos.y, pos.z,
                 Relative.union(Relative.DELTA, Relative.ROTATION),
-                player.getYRot(),
+                player.getYHeadRot(),
                 player.getXRot(),
                 false
         );

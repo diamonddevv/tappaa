@@ -1,5 +1,6 @@
 package dev.diamond.tappaa;
 
+import com.mojang.authlib.GameProfile;
 import dev.diamond.tappaa.duel.Kit;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -7,21 +8,21 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.network.chat.contents.objects.PlayerSprite;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.ResolvableProfile;
 
-import java.time.Duration;
+import java.util.Optional;
+import java.util.UUID;
 
 public class TappaaUtil {
 
@@ -38,8 +39,22 @@ public class TappaaUtil {
         target.connection.send(new ClientboundSetActionBarTextPacket(component));
     }
 
+    public static MutableComponent offlinePlayerComponent(MinecraftServer server, UUID uuid, ChatFormatting... formats) {
+        Optional<GameProfile> profile = server.services().profileResolver().fetchById(uuid);
+
+        ResolvableProfile resolvedProfile = profile.map(ResolvableProfile::createResolved)
+                .orElseGet(() -> ResolvableProfile.createUnresolved(uuid));
+
+        return (Component.empty()
+                .append(Component.object(new PlayerSprite(resolvedProfile, true)))
+                .append(Component.literal(" "))
+                .append(Component.literal(resolvedProfile.partialProfile().name()).withStyle(formats))
+        ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowEntity(new HoverEvent.EntityTooltipInfo(EntityTypes.PLAYER, uuid, Component.literal(resolvedProfile.partialProfile().name())))));
+    }
+
     public static MutableComponent playerTextComponent(ServerPlayer player, int ljustName, ChatFormatting... formats) {
         ResolvableProfile profile = player.getProfile();
+
         return (Component.empty()
                 .append(Component.object(new PlayerSprite(profile, true)))
                 .append(Component.literal(" "))
@@ -57,32 +72,47 @@ public class TappaaUtil {
         ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowItem(ItemStackTemplate.fromStack(stack))));
     }
 
-    public static MutableComponent kitComponent(Identifier kitId, Kit kit) {
-
-        MutableComponent hoverComponent = Component.empty();
-
-        hoverComponent.append("Lives: " + kit.getLives() + "\n");
-        hoverComponent.append("Uses Kit Items: " + (kit.getUsesStacks() ? "yes" : "no") + "\n");
-        hoverComponent.append("Respawn time: " + (String.format("%.1f", kit.getRespawnTicks() / 20f)) + " seconds\n");
-        hoverComponent.append("Gamemode: " + (kit.getUsesAdventure() ? "Adventure" : "Survival") + "\n");
-
-        if (kit.getSpreadDistance() > 0)
-            hoverComponent.append("Random spawn distance from duel origin: " + kit.getSpreadDistance() + " blocks\n");
-
-        if (kit.getUsesStacks()) {
-            hoverComponent.append("Items:\n");
-            for (ItemStack stack : kit.items.values()) {
-                hoverComponent.append("  ");
-                hoverComponent.append(itemStackComponent(stack));
-                hoverComponent.append("\n");
-            }
-        }
-
+    public static MutableComponent kitComponent(MinecraftServer server, Identifier kitId, Kit kit) {
         return (Component.empty()
                 .append(Component.literal("[").withStyle(ChatFormatting.GREEN))
                 .append(Component.literal(kitId.toString()).withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal("]").withStyle(ChatFormatting.GREEN))
-        ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(hoverComponent)));
+        ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(kitInfoComponent(server, kit))));
+    }
+
+    public static MutableComponent kitInfoComponent(MinecraftServer server, Kit kit) {
+        MutableComponent component = Component.empty();
+
+        if (kit.getAuthorUuid().isPresent()) {
+            component.append("Author: ");
+            component.append(offlinePlayerComponent(server, kit.getAuthorUuid().get()));
+            component.append("\n");
+        }
+
+        component.append("Lives: " + kit.getLives() + "\n");
+        component.append("Uses Kit Items: " + (kit.getUsesStacks() ? "yes" : "no") + "\n");
+        component.append("Respawn time: " + (String.format("%.1f", kit.getRespawnTicks() / 20f)) + " seconds\n");
+        component.append("Gamemode: " + (kit.getUsesAdventure() ? "Adventure" : "Survival") + "\n");
+
+        if (kit.getSpreadDistance() > 0)
+            component.append("Random spawn distance from duel origin: " + kit.getSpreadDistance() + " blocks\n");
+
+        if (kit.getUsesStacks()) {
+            component.append("Items:");
+            if (!kit.items.isEmpty()) {
+                for (ItemStack stack : kit.items.values()) {
+                    component.append("\n");
+                    component.append("  ");
+                    component.append(itemStackComponent(stack));
+                    component.append(" x ");
+                    component.append(String.valueOf(stack.count()));
+                }
+            } else {
+                component.append(" none");
+            }
+        }
+
+        return component;
     }
 
     public static String ljust(String string, int size) {

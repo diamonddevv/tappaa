@@ -1,10 +1,8 @@
 package dev.diamond.tappaa.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import dev.diamond.tappaa.duel.AvailableKitsSuggestionProvider;
 import dev.diamond.tappaa.duel.Duel;
 import dev.diamond.tappaa.duel.DuelManager;
 import dev.diamond.tappaa.duel.Kit;
@@ -54,14 +52,14 @@ public class DuelCommand {
 
         Optional<Group> group = GroupManager.INSTANCE.getGroup(src);
         if (group.isPresent()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_ALREADY_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_ALREADY_IN_GROUP.create();
         }
 
         Optional<Duel> duel = DuelManager.INSTANCE.getDuel(src);
         if (duel.isPresent()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_ALREADY_IN_DUEL.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_ALREADY_IN_DUEL.create();
         }
 
         // get kit
@@ -69,23 +67,23 @@ public class DuelCommand {
         Optional<Kit> kit = SavedKits.getSavedKits(ctx.getSource().getServer()).getKitFromId(kitId);
 
         if (kit.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
         List<ServerPlayer> targets = EntityArgument.getPlayers(ctx, "players").stream().toList();
 
         if (targets.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_ENOUGH_TARGETS_FOR_INVITE.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_ENOUGH_TARGETS_FOR_INVITE.create();
         }
 
 
         boolean onlyOne = targets.size() == 1;
 
         if (onlyOne && targets.getFirst() == src) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_DUEL_SELF.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_DUEL_SELF.create();
         }
 
         Group duelGroup = GroupManager.INSTANCE.createQuickDuelGroup(src, kit.get());
@@ -96,8 +94,8 @@ public class DuelCommand {
             if (targetGroup.isPresent()) {
                 failures += 1;
                 if (onlyOne) {
-                    PlayerFeedback.playBadSound(src);
-                    throw PlayerFeedback.ERROR_OTHER_IN_GROUP.create();
+                    CommandFeedback.playBadSound(src);
+                    throw CommandFeedback.ERROR_OTHER_IN_GROUP.create();
                 }
                 continue;
             }
@@ -106,25 +104,25 @@ public class DuelCommand {
             if (targetDuel.isPresent()) {
                 failures += 1;
                 if (onlyOne) {
-                    PlayerFeedback.playBadSound(src);
-                    throw PlayerFeedback.ERROR_OTHER_IN_DUEL.create();
+                    CommandFeedback.playBadSound(src);
+                    throw CommandFeedback.ERROR_OTHER_IN_DUEL.create();
                 }
                 continue;
             }
 
             duelGroup.invite(target);
-            target.sendSystemMessage(PlayerFeedback.target_InvitedToGroupRequest(duelGroup, true));
+            target.sendSystemMessage(CommandFeedback.target_InvitedToGroupRequest(duelGroup, true, ctx.getSource().getServer(), kitId, kit.get()));
         }
 
 
         if (failures == targets.size()) {
-            PlayerFeedback.playBadSound(src);
+            CommandFeedback.playBadSound(src);
             src.sendSystemMessage(Component.literal("Failed to send all requests.").withStyle(ChatFormatting.DARK_RED));
         } else if (targets.size() == 1) {
-            PlayerFeedback.playYaySound(src);
-            src.sendSystemMessage(PlayerFeedback.source_SentQuickDuelRequestSingle(targets.getFirst()));
+            CommandFeedback.playYaySound(src);
+            src.sendSystemMessage(CommandFeedback.source_SentQuickDuelRequestSingle(targets.getFirst()));
         } else {
-            PlayerFeedback.playYaySound(src);
+            CommandFeedback.playYaySound(src);
             src.sendSystemMessage(Component.literal("Sent " + (targets.size() - failures) + " requests.").withStyle(ChatFormatting.GREEN));
         }
 
@@ -136,38 +134,38 @@ public class DuelCommand {
 
         Optional<Group> group = GroupManager.INSTANCE.getGroup(src);
         if (group.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_IN_GROUP.create();
         }
 
         if (group.get().getOwner() != src) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_GROUP_OWNER.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_GROUP_OWNER.create();
         }
 
         if (group.get().hasValidActiveDuel()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_ALREADY_IN_DUEL.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_ALREADY_IN_DUEL.create();
         }
 
         if (group.get().getMembers().size() <= 1) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_ENOUGH_PLAYERS.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_ENOUGH_PLAYERS.create();
         }
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
         Optional<Kit> kit = SavedKits.getSavedKits(ctx.getSource().getServer()).getKitFromId(kitId);
 
         if (kit.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
         Optional<Duel> duel = DuelManager.INSTANCE.createDuelFromGroup(group.get(), kit.get(), false);
 
         if (duel.isPresent()) { // this should always be true, really
             for (ServerPlayer member : duel.get().getPlayers()) {
-                PlayerFeedback.playDuelSound(member);
+                CommandFeedback.playDuelSound(member);
             }
         }
 
@@ -180,19 +178,19 @@ public class DuelCommand {
         Optional<Duel> duel = DuelManager.INSTANCE.getDuel(src);
 
         if (duel.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_IN_DUEL.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_IN_DUEL.create();
         }
 
         Optional<Group> group = GroupManager.INSTANCE.getGroup(src);
         if (group.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_IN_GROUP.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_IN_GROUP.create();
         }
 
         if (group.get().getOwner() != src) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_NOT_GROUP_OWNER.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_NOT_GROUP_OWNER.create();
         }
 
 

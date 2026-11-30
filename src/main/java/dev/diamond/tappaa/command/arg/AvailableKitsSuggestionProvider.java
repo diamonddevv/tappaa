@@ -1,4 +1,4 @@
-package dev.diamond.tappaa.duel;
+package dev.diamond.tappaa.command.arg;
 
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;

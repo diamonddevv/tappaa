@@ -7,7 +7,8 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.diamond.tappaa.TappaaUtil;
-import dev.diamond.tappaa.duel.AvailableKitsSuggestionProvider;
+import dev.diamond.tappaa.command.arg.AvailableKitsSuggestionProvider;
+import dev.diamond.tappaa.command.arg.KitValidSlotArgumentProvider;
 import dev.diamond.tappaa.duel.Kit;
 import dev.diamond.tappaa.serial.SavedKits;
 import net.minecraft.ChatFormatting;
@@ -41,7 +42,7 @@ public class KitCommand {
                 ).then(
                         literal("additem").then(
                                 KitCommand.kitArgument(true).then(
-                                        argument("slot", SlotArgument.slot()).executes(KitCommand::kitClearSlot).then(
+                                        KitValidSlotArgumentProvider.kitSlotArgument().executes(KitCommand::kitClearSlot).then(
                                                 argument("item", ItemArgument.item(ctx)).executes(KitCommand::kitSetItem).then(
                                                         argument("count", IntegerArgumentType.integer(0)).executes(KitCommand::kitSetItem)
                                                 )
@@ -51,12 +52,14 @@ public class KitCommand {
                 ).then(
                         literal("removeitem").then(
                                 KitCommand.kitArgument(true).then(
-                                        argument("slot", SlotArgument.slot()).executes(KitCommand::kitClearSlot)
+                                        KitValidSlotArgumentProvider.kitSlotArgument().executes(KitCommand::kitClearSlot)
                                 )
                         )
                 ).then(
                         literal("create").then(
-                                argument("id", IdentifierArgument.id()).executes(KitCommand::kitCreate)
+                                argument("id", IdentifierArgument.id()).executes(KitCommand::kitCreate).then(
+                                        KitCommand.kitArgument(false, "template").executes(KitCommand::kitCreateWithTemplate)
+                                )
                         )
                 ).then(
                         literal("delete").then(
@@ -66,7 +69,7 @@ public class KitCommand {
                 ).then(
                         literal("fromheld").then(
                                 KitCommand.kitArgument(true).then(
-                                        argument("slot", SlotArgument.slot()).then(
+                                        KitValidSlotArgumentProvider.kitSlotArgument().then(
                                                 argument("from", EntityArgument.player()).executes(KitCommand::kitSetItemHeld)
                                         )
                                 )
@@ -95,6 +98,10 @@ public class KitCommand {
                                         )
                                 )
                         )
+                ).then(
+                        literal("info").then(
+                                KitCommand.kitArgument(false).executes(KitCommand::showKitInfo)
+                        )
                 )
         );
     }
@@ -104,31 +111,36 @@ public class KitCommand {
                 .suggests(new AvailableKitsSuggestionProvider(excludeImmutable));
     }
 
+    public static RequiredArgumentBuilder<CommandSourceStack, Identifier> kitArgument(boolean excludeImmutable, String name) {
+        return argument(name, IdentifierArgument.id())
+                .suggests(new AvailableKitsSuggestionProvider(excludeImmutable));
+    }
+
     private static int kitFromPlayer(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
+        CommandSourceStack src = ctx.getSource();
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
         if (kit.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
         if (!kit.get().isMutable()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
         }
 
         ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
         kit.get().setStacks(Kit.copyPlayerInventory(target));
         kits.saveKit(kitId, kit.get(), true);
 
-        PlayerFeedback.playYaySound(src);
+        CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Items in kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
                 .append(Component.literal(" updated to ").withStyle(ChatFormatting.GREEN))
                 .append(TappaaUtil.playerTextComponent(target,ChatFormatting.GOLD))
                 .append(Component.literal("'s inventory.").withStyle(ChatFormatting.GREEN))
@@ -138,23 +150,23 @@ public class KitCommand {
     }
 
     private static int kitSetItem(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
+        CommandSourceStack src = ctx.getSource();
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
         if (kit.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
         if (!kit.get().isMutable()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
         }
 
-        int slot = SlotArgument.getSlot(ctx, "slot");
+        int slot = KitValidSlotArgumentProvider.parseAndGetSlot(ctx);
         ItemInput item = ItemArgument.getItem(ctx, "item");
 
         int count;
@@ -168,19 +180,19 @@ public class KitCommand {
 
 
         if (!Kit.isSlotOkay(slot)) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_BAD_SLOT.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_BAD_SLOT.create();
         }
 
         kit.get().setItem(slot, stack);
         kits.saveKit(kitId, kit.get(), true);
 
-        PlayerFeedback.playYaySound(src);
+        CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Added ").withStyle(ChatFormatting.GREEN))
                 .append(TappaaUtil.itemStackComponent(stack)) // item
                 .append(Component.literal(" to kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );
 
@@ -188,37 +200,37 @@ public class KitCommand {
     }
 
     private static int kitClearSlot(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
+        CommandSourceStack src = ctx.getSource();
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
         if (kit.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
         if (!kit.get().isMutable()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
         }
 
-        int slot = SlotArgument.getSlot(ctx, "slot");
+        int slot = KitValidSlotArgumentProvider.parseAndGetSlot(ctx);
 
 
         if (!Kit.isSlotOkay(slot)) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_BAD_SLOT.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_BAD_SLOT.create();
         }
 
         kit.get().clearItem(slot);
         kits.saveKit(kitId, kit.get(), true);
 
-        PlayerFeedback.playYaySound(src);
+        CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Cleared slot in kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );
 
@@ -226,41 +238,41 @@ public class KitCommand {
     }
 
     private static int kitSetItemHeld(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
+        CommandSourceStack src = ctx.getSource();
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
         if (kit.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
         if (!kit.get().isMutable()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
         }
 
-        int slot = SlotArgument.getSlot(ctx, "slot");
+        int slot = KitValidSlotArgumentProvider.parseAndGetSlot(ctx);
         ServerPlayer target = EntityArgument.getPlayer(ctx, "from");
 
         ItemStack stack = target.getMainHandItem();
 
         if (!Kit.isSlotOkay(slot)) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_BAD_SLOT.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_BAD_SLOT.create();
         }
 
         kit.get().setItem(slot, stack);
         kits.saveKit(kitId, kit.get(), true);
 
-        PlayerFeedback.playYaySound(src);
+        CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Added ").withStyle(ChatFormatting.GREEN))
                 .append(TappaaUtil.itemStackComponent(stack)) // item
                 .append(Component.literal(" to kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );
 
@@ -268,61 +280,97 @@ public class KitCommand {
     }
 
     private static int kitCreate(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
+        CommandSourceStack src = ctx.getSource();
 
         Identifier id = IdentifierArgument.getId(ctx, "id");
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
 
         if (kits.idExists(id)) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_KIT_ALREADY_EXISTS.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_ALREADY_EXISTS.create();
         }
 
         Kit template = Kit.emptyKit();
         template.withMutable(true);
+        if (src.isPlayer()) template.withAuthor(src.getPlayer().getUUID());
         kits.saveKit(id, template, false);
 
-        PlayerFeedback.playYaySound(src);
+        CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
-                .append(Component.literal("Created new empty kit as [").withStyle(ChatFormatting.GREEN))
-                .append(Component.literal(id.toString()).withStyle(ChatFormatting.YELLOW))
-                .append(Component.literal("].").withStyle(ChatFormatting.GREEN))
+                .append(Component.literal("Created new empty kit as ").withStyle(ChatFormatting.GREEN))
+                .append(TappaaUtil.kitComponent(src.getServer(), id, template))
+                .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
+        );
+
+        return 1;
+    }
+
+    private static int kitCreateWithTemplate(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+
+        Identifier id = IdentifierArgument.getId(ctx, "id");
+        SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
+
+        if (kits.idExists(id)) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_ALREADY_EXISTS.create();
+        }
+
+        Identifier templateId = IdentifierArgument.getId(ctx, "template");
+        Optional<Kit> template = kits.getKitFromId(templateId);
+
+        if (template.isEmpty()) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
+        }
+
+        template.get().withMutable(true);
+        if (src.isPlayer()) template.get().withAuthor(src.getPlayer().getUUID());
+        kits.saveKit(id, template.get(), false);
+
+        CommandFeedback.playYaySound(src);
+        src.sendSystemMessage(Component.empty()
+                .append(Component.literal("Created new kit as ").withStyle(ChatFormatting.GREEN))
+                .append(TappaaUtil.kitComponent(src.getServer(), id, template.get()))
+                .append(Component.literal(" using template ").withStyle(ChatFormatting.GREEN))
+                .append(TappaaUtil.kitComponent(src.getServer(), templateId, kits.getKitFromId(templateId).orElseThrow()))
+                .append(Component.literal(" .").withStyle(ChatFormatting.GREEN))
         );
 
         return 1;
     }
 
     private static int kitDelete(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
+        CommandSourceStack src = ctx.getSource();
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
         if (kit.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
         if (!kit.get().isMutable()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_DELETE_KIT.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_DELETE_KIT.create();
         }
 
         boolean success = kits.remove(kitId);
 
         if (success) {
-            PlayerFeedback.playYaySound(src);
+            CommandFeedback.playYaySound(src);
             src.sendSystemMessage(Component.empty()
                     .append(Component.literal("Deleted kit ").withStyle(ChatFormatting.GREEN))
-                    .append(TappaaUtil.kitComponent(kitId, kit.get()))
+                    .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
                     .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
             );
         } else {
-            PlayerFeedback.playBadSound(src);
+            CommandFeedback.playBadSound(src);
             src.sendSystemMessage(Component.empty()
                     .append(Component.literal("Failed to delete kit ").withStyle(ChatFormatting.DARK_RED))
-                    .append(TappaaUtil.kitComponent(kitId, kit.get()))
+                    .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
                     .append(Component.literal(" (this is probably a bug :[ ).").withStyle(ChatFormatting.DARK_RED))
             );
         }
@@ -333,20 +381,20 @@ public class KitCommand {
 
 
     private static int modifyLives(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
+        CommandSourceStack src = ctx.getSource();
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
         if (kit.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
         if (!kit.get().isMutable()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
         }
 
         int i = IntegerArgumentType.getInteger(ctx, "lives");
@@ -354,10 +402,10 @@ public class KitCommand {
 
         kits.saveKit(kitId, kit.get(), true);
 
-        PlayerFeedback.playYaySound(src);
+        CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Set lives of kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
                 .append(Component.literal(" to ").withStyle(ChatFormatting.GREEN))
                 .append(Component.literal(String.valueOf(i)).withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
@@ -367,30 +415,30 @@ public class KitCommand {
     }
 
     private static int modifyRespawnTicks(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
+        CommandSourceStack src = ctx.getSource();
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
         if (kit.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
         if (!kit.get().isMutable()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
         }
 
         int i = IntegerArgumentType.getInteger(ctx, "respawnTicks");
         kit.get().withRespawnTicks(i);
         kits.saveKit(kitId, kit.get(), true);
 
-        PlayerFeedback.playYaySound(src);
+        CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Set respawn ticks of kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
                 .append(Component.literal(" to ").withStyle(ChatFormatting.GREEN))
                 .append(Component.literal(String.valueOf(i)).withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal(". (").withStyle(ChatFormatting.GREEN))
@@ -403,30 +451,30 @@ public class KitCommand {
 
 
     private static int modifyOwnItemsFlag(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
+        CommandSourceStack src = ctx.getSource();
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
         if (kit.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
         if (!kit.get().isMutable()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
         }
 
         boolean bl = BoolArgumentType.getBool(ctx, "useOwnItems");
         kit.get().withUsesStacks(bl);
         kits.saveKit(kitId, kit.get(), true);
 
-        PlayerFeedback.playYaySound(src);
+        CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Set kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
                 .append(Component.literal(" to use ").withStyle(ChatFormatting.GREEN))
                 .append(Component.literal(bl ? "each player's own items." : "kit items.").withStyle(ChatFormatting.GREEN))
         );
@@ -435,30 +483,30 @@ public class KitCommand {
     }
 
     private static int modifyUsesAdventure(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
+        CommandSourceStack src = ctx.getSource();
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
         if (kit.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
         if (!kit.get().isMutable()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
         }
 
         boolean bl = BoolArgumentType.getBool(ctx, "useAdventureMode");
         kit.get().withAdventureMode(bl);
         kits.saveKit(kitId, kit.get(), true);
 
-        PlayerFeedback.playYaySound(src);
+        CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Set kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
                 .append(Component.literal(" to use ").withStyle(ChatFormatting.GREEN))
                 .append(Component.literal(bl ? "adventure mode." : "survival mode.").withStyle(ChatFormatting.GREEN))
         );
@@ -467,31 +515,31 @@ public class KitCommand {
     }
 
     private static int modifySpreadRadius(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
+        CommandSourceStack src = ctx.getSource();
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
         if (kit.isEmpty()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_KIT_DOESNT_EXIST.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
         if (!kit.get().isMutable()) {
-            PlayerFeedback.playBadSound(src);
-            throw PlayerFeedback.ERROR_CANT_EDIT_KIT.create();
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
         }
 
         int i = IntegerArgumentType.getInteger(ctx, "radius");
         kit.get().withSpreadDistance(i);
         kits.saveKit(kitId, kit.get(), true);
 
-        PlayerFeedback.playYaySound(src);
+        CommandFeedback.playYaySound(src);
         if (i > 0) {
             src.sendSystemMessage(Component.empty()
                     .append(Component.literal("Set spawn spread radius of kit ").withStyle(ChatFormatting.GREEN))
-                    .append(TappaaUtil.kitComponent(kitId, kit.get()))
+                    .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
                     .append(Component.literal(" to ").withStyle(ChatFormatting.GREEN))
                     .append(Component.literal(String.valueOf(i)).withStyle(ChatFormatting.YELLOW))
                     .append(Component.literal(" blocks.").withStyle(ChatFormatting.GREEN))
@@ -499,7 +547,7 @@ public class KitCommand {
         } else {
             src.sendSystemMessage(Component.empty()
                     .append(Component.literal("Removed spawn spread radius of kit ").withStyle(ChatFormatting.GREEN))
-                    .append(TappaaUtil.kitComponent(kitId, kit.get()))
+                    .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
                     .append(Component.literal(" (players will start from their own positions)").withStyle(ChatFormatting.GREEN))
             );
         }
@@ -507,5 +555,27 @@ public class KitCommand {
         return 1;
     }
 
+
+    private static int showKitInfo(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+
+        Identifier kitId = IdentifierArgument.getId(ctx, "kit");
+        SavedKits kits = SavedKits.getSavedKits(src.getServer());
+        Optional<Kit> kit = kits.getKitFromId(kitId);
+
+        if (kit.isEmpty()) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
+        }
+
+        CommandFeedback.playYaySound(src);
+        src.sendSystemMessage(Component.empty()
+                .append(Component.literal("[").withStyle(ChatFormatting.GREEN))
+                .append(Component.literal(kitId.toString()).withStyle(ChatFormatting.YELLOW))
+                .append(Component.literal("]").withStyle(ChatFormatting.GREEN)));
+        src.sendSystemMessage(TappaaUtil.kitInfoComponent(src.getServer(), kit.get()));
+
+        return 1;
+    }
 
 }

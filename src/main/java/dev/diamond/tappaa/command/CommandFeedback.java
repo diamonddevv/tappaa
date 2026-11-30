@@ -2,14 +2,18 @@ package dev.diamond.tappaa.command;
 
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import dev.diamond.tappaa.TappaaUtil;
+import dev.diamond.tappaa.duel.Kit;
 import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupRequest;
 import dev.diamond.tappaa.group.QuickDuelGroup;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 
@@ -30,7 +34,7 @@ import net.minecraft.sounds.SoundEvents;
  *
  *  Method descriptions should try to include the intended translation key, for when that is written.
  */
-public class PlayerFeedback {
+public class CommandFeedback {
 
     public static final SimpleCommandExceptionType ERROR_FUCK_YOU = new SimpleCommandExceptionType(Component.literal("This command deliberately threw an error. It's probably getting reworked."));
     public static final SimpleCommandExceptionType ERROR_ALREADY_IN_GROUP = new SimpleCommandExceptionType(Component.literal("You are already in a group!"));
@@ -85,7 +89,7 @@ public class PlayerFeedback {
     /**
      * WILL NEED EXTRA WORK
      */
-    public static Component target_InvitedToGroupRequest(Group group, boolean duel) {
+    public static Component target_InvitedToGroupRequest(Group group, boolean duel, MinecraftServer server, Identifier kitId, Kit kit) {
 
         String acceptCommand = "group accept " + group.getGroupUuid();
         String declineCommand = "group decline " + group.getGroupUuid();
@@ -95,6 +99,11 @@ public class PlayerFeedback {
                 .append(Component.literal(
                         " has invited you to " + (duel ? "a duel." : "join their group.")
                 ).withColor(TextColor.GREEN))
+                .append(duel ? (
+                        Component.empty()
+                        .append(Component.literal("\nKit: ")).withStyle(ChatFormatting.GRAY)
+                        .append(TappaaUtil.kitComponent(server, kitId, kit))
+                ).withStyle(ChatFormatting.ITALIC) : Component.empty())
                 .append(Component.literal(
                         (group.invitesExpire() ? " [Invite expires in " + ((int) Math.floor(GroupRequest.REQUEST_TIMEOUT_DURATION / 20f)) + "s]" : "uagwdkujaf") + "\n"
                 ).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY))
@@ -215,6 +224,14 @@ public class PlayerFeedback {
 
     public static void playBadSound(ServerPlayer target) {
         TappaaUtil.playSoundToPlayer(target, SoundEvents.NOTE_BLOCK_BASS.value(), 1f, 1.0f);
+    }
+
+    public static void playYaySound(CommandSourceStack target) {
+        if (target.isPlayer()) playYaySound(target.getPlayer());
+    }
+
+    public static void playBadSound(CommandSourceStack target) {
+        if (target.isPlayer()) playBadSound(target.getPlayer());
     }
 
     public static void playDuelSound(ServerPlayer target) {

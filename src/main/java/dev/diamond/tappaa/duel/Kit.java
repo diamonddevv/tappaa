@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.serial.SavedKits;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -24,15 +25,14 @@ public class Kit {
     //       the best way might be with some nbt fuckery, store which slot an item WAS in when they were given
     //       then when they die, check what slot it is in now, back reference the old slot to fetch the item and
     //       put it in the new one
+    //       -
+    //       alternate option; add sgui as a dependency. almost definetely something i want to use anyway, and im already
+    //       using other dependencies. if i can jij it its okie dokie.
 
     // todo: potentially readd ui to customise kit items, using a hacked-up version of creative mode and the players inventory
 
     // todo: add name field for display
 
-    // todo: add author uuid field - how do we solve the builtin kits with no author? do i just default to my username?
-    //       also, how do we resolve the component of an offline player?
-
-    // todo: tell player     the kit when requested quick duel
 
     public static final int HELMET_SLOT = 39;
     public static final int CHESTPLATE_SLOT = 38;
@@ -40,19 +40,20 @@ public class Kit {
     public static final int BOOTS_SLOT = 36;
     public static final int OFFHAND_SLOT = 40;
 
-    private static final int INVENTORY_SLOTS_OFFSET = 9;
-    private static final int HOTBAR_SLOTS_OFFSET = 0;
-    private static final int HOTBAR_SLOTS = 9;
-    private static final int INVENTORY_SLOTS = 27;
+    public static final int INVENTORY_SLOTS_OFFSET = 9;
+    public static final int HOTBAR_SLOTS_OFFSET = 0;
+    public static final int HOTBAR_SLOTS = 9;
+    public static final int INVENTORY_SLOTS = 27;
 
     public static final Codec<Kit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             SavedKits.IndexedItemStack.CODEC.listOf().fieldOf("stacks").forGetter(Kit::getIndexedStackList),
-            Codec.INT.fieldOf("lives")           .forGetter(Kit::getLives),
-            Codec.INT.fieldOf("respawn_ticks")   .forGetter(Kit::getRespawnTicks),
-            Codec.BOOL.fieldOf("uses_stacks")    .forGetter(Kit::getUsesStacks),
-            Codec.BOOL.fieldOf("mutable")        .forGetter(Kit::isMutable),
-            Codec.BOOL.fieldOf("adventure")      .forGetter(Kit::getUsesAdventure),
-            Codec.INT.fieldOf("spread_distance") .forGetter(Kit::getSpreadDistance)
+            Codec.INT .fieldOf("lives")             .forGetter(Kit::getLives),
+            Codec.INT .fieldOf("respawn_ticks")     .forGetter(Kit::getRespawnTicks),
+            Codec.BOOL.fieldOf("uses_stacks")       .forGetter(Kit::getUsesStacks),
+            Codec.BOOL.fieldOf("mutable")           .forGetter(Kit::isMutable),
+            Codec.BOOL.fieldOf("adventure")         .forGetter(Kit::getUsesAdventure),
+            Codec.INT .fieldOf("spread_distance")   .forGetter(Kit::getSpreadDistance),
+            UUIDUtil.CODEC.optionalFieldOf("author").forGetter(Kit::getAuthorUuid)
     ).apply(instance, Kit::decodec));
 
     public static final int DEFAULT_KIT_LIVES = 3;
@@ -70,6 +71,7 @@ public class Kit {
     private boolean mutable;
     private boolean usesAdventureMode;
     private int spreadDistance;
+    private Optional<UUID> authorUuid;
 
     public Kit() {
         this.items = new HashMap<>();
@@ -80,9 +82,10 @@ public class Kit {
         this.mutable = false;
         this.usesAdventureMode = false;
         this.spreadDistance = 0;
+        this.authorUuid = Optional.empty();
     }
 
-    private static Kit decodec(List<SavedKits.IndexedItemStack> stacks, int lives, int respawnTicks, boolean usesStacks, boolean overwriteable, boolean adventure, int spreadDistance) {
+    private static Kit decodec(List<SavedKits.IndexedItemStack> stacks, int lives, int respawnTicks, boolean usesStacks, boolean overwriteable, boolean adventure, int spreadDistance, Optional<UUID> authorUuid) {
         Kit kit = Kit.fromIndexedStacks(stacks);
         kit.lives = lives;
         kit.respawnTicks = respawnTicks;
@@ -90,6 +93,7 @@ public class Kit {
         kit.mutable = overwriteable;
         kit.usesAdventureMode = adventure;
         kit.spreadDistance = spreadDistance;
+        kit.authorUuid = authorUuid;
         return kit;
     }
 
@@ -173,6 +177,16 @@ public class Kit {
         return this;
     }
 
+    public Kit withAuthor(UUID uuid) {
+        this.authorUuid = Optional.of(uuid);
+        return this;
+    }
+
+    public Kit withNoAuthor() {
+        this.authorUuid = Optional.empty();
+        return this;
+    }
+
     public Kit withHelmet(ItemStack stack) {
         setItem(HELMET_SLOT, stack);
         return this;
@@ -241,6 +255,7 @@ public class Kit {
         return newStack;
     }
 
+
     private List<SavedKits.IndexedItemStack> getIndexedStackList() {
         List<SavedKits.IndexedItemStack> stacks = new ArrayList<>();
         for (int slot : items.keySet()) {
@@ -273,6 +288,11 @@ public class Kit {
         return spreadDistance;
     }
 
+    public Optional<UUID> getAuthorUuid() {
+        return authorUuid;
+    }
+
+
     public void copyToPlayer(ServerPlayer player) {
 
         for (int i : this.items.keySet()) {
@@ -304,7 +324,9 @@ public class Kit {
                 .withUsesStacks(true)
                 .withAdventureMode(true)
                 .withSpreadDistance(0)
+
                 .withMutable(false)
+                .withNoAuthor()
 
                 .withHelmet(new ItemStack(Items.IRON_HELMET))
                 .withChestplate(new ItemStack(Items.IRON_CHESTPLATE))
@@ -329,7 +351,9 @@ public class Kit {
                 .withUsesStacks(true)
                 .withAdventureMode(false)
                 .withSpreadDistance(0)
-                .withMutable(false);
+
+                .withMutable(false)
+                .withNoAuthor();
     }
 
     public static Kit defaultNoStackKit() {
@@ -339,6 +363,8 @@ public class Kit {
                 .withUsesStacks(false)
                 .withAdventureMode(false)
                 .withSpreadDistance(0)
-                .withMutable(false);
+
+                .withMutable(false)
+                .withNoAuthor();
     }
 }
