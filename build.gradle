@@ -34,6 +34,7 @@ dependencies {
 
 	// fantasy ; handles worlds/dimensions ; jij'd
 	include(implementation("xyz.nucleoid:fantasy:${project.fantasy_version}"))
+	include(implementation("xyz.nucleoid:map-templates:${project.nucleoid_map_templates_version}"))
 }
 
 processResources {

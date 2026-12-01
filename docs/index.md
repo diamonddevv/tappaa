@@ -46,12 +46,19 @@ while the mod is designed to be used within SMPs and on servers, the mod manipul
 
 [Licensed under MIT License](https://github.com/diamonddevv/tappaa/blob/26.3/LICENSE).
 
+### external libraries used:
+
+| Library Used                                                                                                      | Author                              |
+|-------------------------------------------------------------------------------------------------------------------|-------------------------------------|
+| [Fabric API](https://github.com/FabricMC/fabric-api)                                                              | [Fabric](https://fabricmc.net/)     |
+| [Fantasy](https://github.com/NucleoidMC/fantasy)<br/>[map-templates](https://github.com/NucleoidMC/map-templates) | [NucleoidMC](https://nucleoid.xyz/) |
+
+
 # credits
 
-| Library Used                                                 | Author                            |
-|--------------------------------------------------------------|-----------------------------------|
-| [Fabric API](https://github.com/FabricMC/fabric-api)         | [Fabric](https://fabricmc.net/)   |
-| [Fantasy](https://github.com/NucleoidMC/fantasy)             | [Nucleoid](https://nucleoid.xyz/) |
+| Thanks to                           | for..   |
+|-------------------------------------|---------|
+| DrNec<br/>Akricap<br/>half_a_person | testing |
 
 <hr>
 <i>made in scotland with <3</i>

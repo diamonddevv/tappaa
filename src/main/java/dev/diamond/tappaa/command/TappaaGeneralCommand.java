@@ -64,7 +64,7 @@ public class TappaaGeneralCommand {
                         ).then(
                                 literal("mmmmmossssss").executes(TappaaGeneralCommand::devTestWorldTp)
                         ).then(
-                                literal("housemd").executes(TappaaGeneralCommand::devTestWorldHouseTp)
+                                literal("nothing").executes(TappaaGeneralCommand::devTestVoidWorld)
                         )
                 )
         );
@@ -303,9 +303,9 @@ public class TappaaGeneralCommand {
         return 1;
     }
 
-    private static int devTestWorldHouseTp(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    private static int devTestVoidWorld(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         try {
-            ILikeMossItsANiceBlock.worldWithLiterallyOnlyAHouse(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException());
+            ILikeMossItsANiceBlock.heyJimmyGimmeAWorldWithNothin(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException());
         } catch (Exception e) {
             Tappaa.LOGGER.error("FUCK", e);
         }
