@@ -88,6 +88,7 @@ public class ILikeMossItsANiceBlock {
                 .get(house)
                 .orElseThrow();
 
+        // this sucks balls i hate it, ill fix it and make it nicer when i come to doing this properly
         BlockPos origin = new BlockPos(0, 0, 0);
         ChunkPos min = ChunkPos.containing(origin);
         ChunkPos max = ChunkPos.containing(origin.offset(template.getSize()));
@@ -96,7 +97,6 @@ public class ILikeMossItsANiceBlock {
                 level.getChunk(cx, cz);
             }
         }
-
 
         template.placeInWorld(level, origin, origin, new StructurePlaceSettings().addProcessor(JigsawReplacementProcessor.INSTANCE), level.getRandom(), Block.UPDATE_CLIENTS);
 
