@@ -24,6 +24,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Collection;
 import java.util.Optional;
 
@@ -37,6 +39,8 @@ public class TappaaGeneralCommand {
 
         dispatcher.register(
                 literal("tappaa").executes(TappaaGeneralCommand::version).then(
+                        literal("help").executes(TappaaGeneralCommand::getHelp)
+                ).then(
                         literal("dev").requires(src -> FabricLoaderImpl.INSTANCE.isDevelopmentEnvironment() || src.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))).then(
                                 literal("forcegroup").then(
                                         argument("players", EntityArgument.players()).executes(TappaaGeneralCommand::devForceCreateGroup)
@@ -64,6 +68,20 @@ public class TappaaGeneralCommand {
                         )
                 )
         );
+    }
+
+    private static int getHelp(CommandContext<CommandSourceStack> ctx) {
+        try {
+            ctx.getSource().sendSystemMessage(Component.empty()
+                    .append(Component.literal("tappaa docs: "))
+                    .append(Component.literal("[click]").withStyle(ChatFormatting.BOLD, ChatFormatting.UNDERLINE, ChatFormatting.YELLOW)
+                            .withStyle(Style.EMPTY.withClickEvent(new ClickEvent.OpenUrl(new URI("https://diamonddevv.github.io/tappaa/")))))
+            );
+        } catch (URISyntaxException e) {
+            throw new RuntimeException(e);
+        }
+
+        return 1;
     }
 
     private static int version(CommandContext<CommandSourceStack> ctx) {
