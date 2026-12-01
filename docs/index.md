@@ -47,12 +47,6 @@ while the mod is designed to be used within SMPs and on servers, the mod manipul
 [Licensed under MIT License](https://github.com/diamonddevv/tappaa/blob/26.3/LICENSE).
 
 # credits
-| Credit      | Name(s)                       |
-|-------------|-------------------------------|
-| Testing     | DrNec, half_a_person, Akricap |
-| Development | Fynn Chapman (diamonddev)     |
-
-<br>
 
 | Library Used                                                 | Author                            |
 |--------------------------------------------------------------|-----------------------------------|
