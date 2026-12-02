@@ -84,4 +84,43 @@ public class ILikeMossItsANiceBlock {
 
     }
 
+    // my death was.. greatly exagerrated
+    public static void worldWithLiterallyOnlyAHouse(MinecraftServer server, ServerPlayer player) {
+        Fantasy fantasyApi = Fantasy.get(server);
+
+        Identifier house = Identifier.tryParse("village/plains/houses/plains_small_house_1");
+
+        RuntimeLevelConfig levelConfig = new RuntimeLevelConfig()
+                .setDifficulty(Difficulty.NORMAL)
+                .setGenerator(new VoidChunkGenerator(server))
+                .setGameRule(GameRules.ADVANCE_TIME, false)
+                .setGameRule(GameRules.ADVANCE_WEATHER, false)
+                .setGameRule(GameRules.SPAWN_MOBS, false)
+                .setFlat(true)
+                .setSeed(0L);
+
+        RuntimeLevelHandle handle = fantasyApi.openTemporaryLevel(levelConfig);
+        ServerLevel level = handle.asLevel();
+
+
+        StructureTemplate template = server.getStructureTemplateManager()
+                .get(house)
+                .orElseThrow();
+
+        // this sucks balls i hate it, ill fix it and make it nicer when i come to doing this properly
+        BlockPos origin = new BlockPos(0, 0, 0);
+        ChunkPos min = ChunkPos.containing(origin);
+        ChunkPos max = ChunkPos.containing(origin.offset(template.getSize()));
+        for (int cx = min.x(); cx <= max.x(); cx++) {
+            for (int cz = min.z(); cz <= max.z(); cz++) {
+                level.getChunk(cx, cz);
+            }
+        }
+
+        template.placeInWorld(level, origin, origin, new StructurePlaceSettings().addProcessor(JigsawReplacementProcessor.INSTANCE), level.getRandom(), Block.UPDATE_CLIENTS);
+
+        Duel.teleport(player, handle.asLevel(), new Vec3(0, 1, 0));
+
+    }
+
 }
