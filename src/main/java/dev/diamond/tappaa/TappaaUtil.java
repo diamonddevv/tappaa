@@ -75,17 +75,30 @@ public class TappaaUtil {
     public static MutableComponent kitComponent(MinecraftServer server, Identifier kitId, Kit kit) {
         return (Component.empty()
                 .append(Component.literal("[").withStyle(ChatFormatting.GREEN))
-                .append(Component.literal(kitId.toString()).withStyle(ChatFormatting.YELLOW))
+                .append(
+                        Component.empty()
+                                .append(
+                                        kit.getTitle().isPresent() ?
+                                                kit.getTitle().get() :
+                                                Component.literal(kitId.toString())
+                                ).withStyle(ChatFormatting.YELLOW)
+                )
                 .append(Component.literal("]").withStyle(ChatFormatting.GREEN))
-        ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(kitInfoComponent(server, kit))));
+        ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(kitInfoComponent(server, kitId, kit))));
     }
 
-    public static MutableComponent kitInfoComponent(MinecraftServer server, Kit kit) {
+    public static MutableComponent kitInfoComponent(MinecraftServer server, Identifier kitId, Kit kit) {
         MutableComponent component = Component.empty();
 
         if (kit.getAuthorUuid().isPresent()) {
             component.append("Author: ");
             component.append(offlinePlayerComponent(server, kit.getAuthorUuid().get()));
+            component.append("\n");
+        }
+
+        if (kit.getTitle().isEmpty()) {
+            component.append("Identifier: ");
+            component.append(kitId.toString());
             component.append("\n");
         }
 

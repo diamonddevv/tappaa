@@ -15,6 +15,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.commands.arguments.SlotArgument;
@@ -95,6 +96,10 @@ public class KitCommand {
                                 ).then(
                                         literal("spread").then(
                                                 argument("radius", IntegerArgumentType.integer(0, 100)).executes(KitCommand::modifySpreadRadius)
+                                        )
+                                ).then(
+                                        literal("title").then(
+                                                argument("component", ComponentArgument.textComponent(ctx)).executes(KitCommand::modifyTitle)
                                         )
                                 )
                         )
@@ -292,6 +297,7 @@ public class KitCommand {
 
         Kit template = Kit.emptyKit();
         template.withMutable(true);
+        template.withNoTitle();
         if (src.isPlayer()) template.withAuthor(src.getPlayer().getUUID());
         kits.saveKit(id, template, false);
 
@@ -325,6 +331,7 @@ public class KitCommand {
         }
 
         template.get().withMutable(true);
+        template.get().withNoTitle();
         if (src.isPlayer()) template.get().withAuthor(src.getPlayer().getUUID());
         kits.saveKit(id, template.get(), false);
 
@@ -555,6 +562,38 @@ public class KitCommand {
         return 1;
     }
 
+    private static int modifyTitle(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+
+        Identifier kitId = IdentifierArgument.getId(ctx, "kit");
+        SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
+        Optional<Kit> kit = kits.getKitFromId(kitId);
+
+        if (kit.isEmpty()) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
+        }
+
+        if (!kit.get().isMutable()) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
+        }
+
+        Component c = ComponentArgument.getResolvedComponent(ctx, "component");
+        kit.get().withTitle(c);
+
+        kits.saveKit(kitId, kit.get(), true);
+
+        CommandFeedback.playYaySound(src);
+        src.sendSystemMessage(Component.empty()
+                .append(Component.literal("Set title of kit ").withStyle(ChatFormatting.GREEN))
+                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
+        );
+
+        return 1;
+    }
+
 
     private static int showKitInfo(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack src = ctx.getSource();
@@ -571,9 +610,13 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("[").withStyle(ChatFormatting.GREEN))
-                .append(Component.literal(kitId.toString()).withStyle(ChatFormatting.YELLOW))
+                .append(Component.empty().append(
+                        kit.get().getTitle().isPresent() ?
+                                kit.get().getTitle().get() :
+                                Component.literal(kitId.toString())
+                ).withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal("]").withStyle(ChatFormatting.GREEN)));
-        src.sendSystemMessage(TappaaUtil.kitInfoComponent(src.getServer(), kit.get()));
+        src.sendSystemMessage(TappaaUtil.kitInfoComponent(src.getServer(), kitId, kit.get()));
 
         return 1;
     }

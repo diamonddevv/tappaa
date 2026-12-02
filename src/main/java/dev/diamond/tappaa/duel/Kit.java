@@ -6,6 +6,8 @@ import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.serial.SavedKits;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,7 +16,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import org.jspecify.annotations.NonNull;
 
+import java.awt.*;
 import java.util.*;
+import java.util.List;
 import java.util.function.Predicate;
 
 public class Kit {
@@ -33,6 +37,7 @@ public class Kit {
 
     // todo: add name field for display
 
+    // todo: add attributes and status effects to kits
 
     public static final int HELMET_SLOT = 39;
     public static final int CHESTPLATE_SLOT = 38;
@@ -53,7 +58,9 @@ public class Kit {
             Codec.BOOL.fieldOf("mutable")           .forGetter(Kit::isMutable),
             Codec.BOOL.fieldOf("adventure")         .forGetter(Kit::getUsesAdventure),
             Codec.INT .fieldOf("spread_distance")   .forGetter(Kit::getSpreadDistance),
-            UUIDUtil.CODEC.optionalFieldOf("author").forGetter(Kit::getAuthorUuid)
+
+            UUIDUtil.CODEC.optionalFieldOf("author").forGetter(Kit::getAuthorUuid),
+            ComponentSerialization.CODEC.optionalFieldOf("title").forGetter(Kit::getTitle)
     ).apply(instance, Kit::decodec));
 
     public static final int DEFAULT_KIT_LIVES = 3;
@@ -72,6 +79,7 @@ public class Kit {
     private boolean usesAdventureMode;
     private int spreadDistance;
     private Optional<UUID> authorUuid;
+    private Optional<Component> title;
 
     public Kit() {
         this.items = new HashMap<>();
@@ -83,10 +91,12 @@ public class Kit {
         this.usesAdventureMode = false;
         this.spreadDistance = 0;
         this.authorUuid = Optional.empty();
+        this.title = Optional.empty();
     }
 
-    private static Kit decodec(List<SavedKits.IndexedItemStack> stacks, int lives, int respawnTicks, boolean usesStacks, boolean overwriteable, boolean adventure, int spreadDistance, Optional<UUID> authorUuid) {
+    private static Kit decodec(List<SavedKits.IndexedItemStack> stacks, int lives, int respawnTicks, boolean usesStacks, boolean overwriteable, boolean adventure, int spreadDistance, Optional<UUID> authorUuid, Optional<Component> title) {
         Kit kit = Kit.fromIndexedStacks(stacks);
+
         kit.lives = lives;
         kit.respawnTicks = respawnTicks;
         kit.usesStacks = usesStacks;
@@ -94,6 +104,8 @@ public class Kit {
         kit.usesAdventureMode = adventure;
         kit.spreadDistance = spreadDistance;
         kit.authorUuid = authorUuid;
+        kit.title = title;
+
         return kit;
     }
 
@@ -184,6 +196,16 @@ public class Kit {
 
     public Kit withNoAuthor() {
         this.authorUuid = Optional.empty();
+        return this;
+    }
+
+    public Kit withTitle(Component title) {
+        this.title = Optional.of(title);
+        return this;
+    }
+
+    public Kit withNoTitle() {
+        this.title = Optional.empty();
         return this;
     }
 
@@ -292,6 +314,9 @@ public class Kit {
         return authorUuid;
     }
 
+    public Optional<Component> getTitle() {
+        return title;
+    }
 
     public void copyToPlayer(ServerPlayer player) {
 
@@ -326,6 +351,7 @@ public class Kit {
                 .withSpreadDistance(0)
 
                 .withMutable(false)
+                .withTitle(Component.translatableWithFallback("kit.tappaa.default", "Default"))
                 .withNoAuthor()
 
                 .withHelmet(new ItemStack(Items.IRON_HELMET))
@@ -353,6 +379,7 @@ public class Kit {
                 .withSpreadDistance(0)
 
                 .withMutable(false)
+                .withNoTitle()
                 .withNoAuthor();
     }
 
@@ -365,6 +392,7 @@ public class Kit {
                 .withSpreadDistance(0)
 
                 .withMutable(false)
+                .withTitle(Component.translatableWithFallback("kit.tappaa.default_own_items", "Default Own Items"))
                 .withNoAuthor();
     }
 }
