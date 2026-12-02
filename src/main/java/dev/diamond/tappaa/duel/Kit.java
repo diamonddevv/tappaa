@@ -16,7 +16,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import org.jspecify.annotations.NonNull;
 
-import java.awt.*;
 import java.util.*;
 import java.util.List;
 import java.util.function.Predicate;
@@ -29,15 +28,13 @@ public class Kit {
     //       the best way might be with some nbt fuckery, store which slot an item WAS in when they were given
     //       then when they die, check what slot it is in now, back reference the old slot to fetch the item and
     //       put it in the new one
-    //       -
+
+    // todo: potentially readd ui to customise kit items, using a hacked-up version of creative mode and the players inventory
     //       alternate option; add sgui as a dependency. almost definetely something i want to use anyway, and im already
     //       using other dependencies. if i can jij it its okie dokie.
 
-    // todo: potentially readd ui to customise kit items, using a hacked-up version of creative mode and the players inventory
-
-    // todo: add name field for display
-
-    // todo: add attributes and status effects to kits
+    // todo: add attributes to kits
+    // todo: add status effects to kits
 
     public static final int HELMET_SLOT = 39;
     public static final int CHESTPLATE_SLOT = 38;
@@ -67,6 +64,7 @@ public class Kit {
     public static final int DEFAULT_KIT_RESPAWN_TICKS = 5 * 20;
 
     private static final String IS_OF_KIT_CUSTOM_DATA_TAG = Tappaa.id("is_of_kit").toString();
+    private static final String KIT_SLOT_CUSTOM_DATA_TAG = Tappaa.id("kit_slot").toString();
 
     private static final Identifier DEFAULT_KIT_ID = Tappaa.id("default");
     private static final Identifier DEFAULT_NO_STACK_KIT_ID = Tappaa.id("no_kit"); // ironically, no kit is a kit
@@ -136,10 +134,10 @@ public class Kit {
         return stacks;
     }
 
-    public static void restorePlayerInventory(ServerPlayer player, HashMap<Integer, ItemStack> stacks, boolean modifiedNbt) {
+    public static void populatePlayerInventory(ServerPlayer player, HashMap<Integer, ItemStack> stacks, boolean modifiedNbt) {
         for (int slot : stacks.keySet()) {
             ItemStack stack = stacks.get(slot);
-            player.getInventory().setItem(slot, modifiedNbt ? Kit.withModifiedDuelNbt(stack) : stack);
+            player.getInventory().setItem(slot, modifiedNbt ? Kit.withModifiedDuelNbt(stack, slot) : stack);
         }
     }
 
@@ -271,9 +269,12 @@ public class Kit {
         return stack;
     }
 
-    private static ItemStack withModifiedDuelNbt(ItemStack stack) {
+    private static ItemStack withModifiedDuelNbt(ItemStack stack, int intendedSlot) {
         ItemStack newStack = stack.copy();
-        CustomData.update(DataComponents.CUSTOM_DATA, newStack, nbt -> nbt.putBoolean(IS_OF_KIT_CUSTOM_DATA_TAG, true));
+        CustomData.update(DataComponents.CUSTOM_DATA, newStack, nbt -> {
+            nbt.putBoolean(IS_OF_KIT_CUSTOM_DATA_TAG, true);
+            nbt.putInt(KIT_SLOT_CUSTOM_DATA_TAG, intendedSlot);
+        });
         return newStack;
     }
 

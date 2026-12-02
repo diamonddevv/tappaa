@@ -24,6 +24,7 @@ import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
@@ -98,7 +99,7 @@ public class KitCommand {
                                                 argument("radius", IntegerArgumentType.integer(0, 100)).executes(KitCommand::modifySpreadRadius)
                                         )
                                 ).then(
-                                        literal("title").then(
+                                        literal("title").executes(KitCommand::clearTitle).then(
                                                 argument("component", ComponentArgument.textComponent(ctx)).executes(KitCommand::modifyTitle)
                                         )
                                 )
@@ -121,6 +122,53 @@ public class KitCommand {
                 .suggests(new AvailableKitsSuggestionProvider(excludeImmutable));
     }
 
+    public static void assertKitOwner(CommandContext<CommandSourceStack> ctx, Kit kit) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+        if (kit.getAuthorUuid().isPresent()) {
+            if (src.isPlayer()) {
+                if (!src.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+                    if (kit.getAuthorUuid().get() != src.getPlayer().getUUID()) {
+                        CommandFeedback.playBadSound(src);
+                        throw CommandFeedback.ERROR_CANT_EDIT_KIT_NO_PERMISSION.create();
+                    }
+                }
+            }
+        }
+    }
+
+    public static void assertSlotOkay(CommandContext<CommandSourceStack> ctx, int slot) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+        if (!Kit.isSlotOkay(slot)) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_BAD_SLOT.create();
+        }
+    }
+
+    public static void assertKitExists(CommandContext<CommandSourceStack> ctx, Optional<Kit> kit) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+        if (kit.isEmpty()) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
+        }
+    }
+
+    public static void assertKitMutable(CommandContext<CommandSourceStack> ctx, Kit kit) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+        if (!kit.isMutable()) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
+        }
+    }
+
+    public static void assertKitDeletable(CommandContext<CommandSourceStack> ctx, Kit kit) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+        if (!kit.isMutable()) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_CANT_DELETE_KIT.create();
+        }
+    }
+
+
     private static int kitFromPlayer(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack src = ctx.getSource();
 
@@ -128,15 +176,9 @@ public class KitCommand {
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
-        if (kit.isEmpty()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
-        }
-
-        if (!kit.get().isMutable()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
-        }
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
 
         ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
         kit.get().setStacks(Kit.copyPlayerInventory(target));
@@ -161,15 +203,9 @@ public class KitCommand {
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
-        if (kit.isEmpty()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
-        }
-
-        if (!kit.get().isMutable()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
-        }
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
 
         int slot = KitValidSlotArgumentProvider.parseAndGetSlot(ctx);
         ItemInput item = ItemArgument.getItem(ctx, "item");
@@ -211,15 +247,9 @@ public class KitCommand {
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
-        if (kit.isEmpty()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
-        }
-
-        if (!kit.get().isMutable()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
-        }
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
 
         int slot = KitValidSlotArgumentProvider.parseAndGetSlot(ctx);
 
@@ -249,25 +279,16 @@ public class KitCommand {
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
-        if (kit.isEmpty()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
-        }
-
-        if (!kit.get().isMutable()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
-        }
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
 
         int slot = KitValidSlotArgumentProvider.parseAndGetSlot(ctx);
         ServerPlayer target = EntityArgument.getPlayer(ctx, "from");
 
         ItemStack stack = target.getMainHandItem();
 
-        if (!Kit.isSlotOkay(slot)) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_BAD_SLOT.create();
-        }
+        KitCommand.assertSlotOkay(ctx, slot);
 
         kit.get().setItem(slot, stack);
         kits.saveKit(kitId, kit.get(), true);
@@ -354,15 +375,9 @@ public class KitCommand {
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
-        if (kit.isEmpty()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
-        }
-
-        if (!kit.get().isMutable()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_CANT_DELETE_KIT.create();
-        }
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitDeletable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
 
         boolean success = kits.remove(kitId);
 
@@ -394,15 +409,9 @@ public class KitCommand {
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
-        if (kit.isEmpty()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
-        }
-
-        if (!kit.get().isMutable()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
-        }
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
 
         int i = IntegerArgumentType.getInteger(ctx, "lives");
         kit.get().withLives(i);
@@ -428,15 +437,9 @@ public class KitCommand {
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
-        if (kit.isEmpty()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
-        }
-
-        if (!kit.get().isMutable()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
-        }
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
 
         int i = IntegerArgumentType.getInteger(ctx, "respawnTicks");
         kit.get().withRespawnTicks(i);
@@ -464,15 +467,9 @@ public class KitCommand {
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
-        if (kit.isEmpty()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
-        }
-
-        if (!kit.get().isMutable()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
-        }
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
 
         boolean bl = BoolArgumentType.getBool(ctx, "useOwnItems");
         kit.get().withUsesStacks(bl);
@@ -496,15 +493,9 @@ public class KitCommand {
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
-        if (kit.isEmpty()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
-        }
-
-        if (!kit.get().isMutable()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
-        }
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
 
         boolean bl = BoolArgumentType.getBool(ctx, "useAdventureMode");
         kit.get().withAdventureMode(bl);
@@ -528,15 +519,9 @@ public class KitCommand {
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
-        if (kit.isEmpty()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
-        }
-
-        if (!kit.get().isMutable()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
-        }
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
 
         int i = IntegerArgumentType.getInteger(ctx, "radius");
         kit.get().withSpreadDistance(i);
@@ -569,15 +554,9 @@ public class KitCommand {
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
-        if (kit.isEmpty()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
-        }
-
-        if (!kit.get().isMutable()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_CANT_EDIT_KIT.create();
-        }
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
 
         Component c = ComponentArgument.getResolvedComponent(ctx, "component");
         kit.get().withTitle(c);
@@ -594,6 +573,31 @@ public class KitCommand {
         return 1;
     }
 
+    private static int clearTitle(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+
+        Identifier kitId = IdentifierArgument.getId(ctx, "kit");
+        SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
+        Optional<Kit> kit = kits.getKitFromId(kitId);
+
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
+
+        kit.get().withNoTitle();
+
+        kits.saveKit(kitId, kit.get(), true);
+
+        CommandFeedback.playYaySound(src);
+        src.sendSystemMessage(Component.empty()
+                .append(Component.literal("Cleared title of kit ").withStyle(ChatFormatting.GREEN))
+                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
+        );
+
+        return 1;
+    }
+
 
     private static int showKitInfo(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack src = ctx.getSource();
@@ -602,10 +606,7 @@ public class KitCommand {
         SavedKits kits = SavedKits.getSavedKits(src.getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
-        if (kit.isEmpty()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
-        }
+        KitCommand.assertKitExists(ctx, kit);
 
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()

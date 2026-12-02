@@ -36,32 +36,33 @@ import net.minecraft.sounds.SoundEvents;
  */
 public class CommandFeedback {
 
-    public static final SimpleCommandExceptionType ERROR_FUCK_YOU = new SimpleCommandExceptionType(Component.literal("This command deliberately threw an error. It's probably getting reworked."));
-    public static final SimpleCommandExceptionType ERROR_ALREADY_IN_GROUP = new SimpleCommandExceptionType(Component.literal("You are already in a group!"));
-    public static final SimpleCommandExceptionType ERROR_NOT_IN_GROUP = new SimpleCommandExceptionType(Component.literal("You are not in a group!"));
-    public static final SimpleCommandExceptionType ERROR_NOT_IN_DUEL = new SimpleCommandExceptionType(Component.literal("You are not in a duel!"));
-    public static final SimpleCommandExceptionType ERROR_OTHER_NOT_IN_GROUP = new SimpleCommandExceptionType(Component.literal("That player is not in a group!"));
-    public static final SimpleCommandExceptionType ERROR_OTHER_NOT_IN_DUEL = new SimpleCommandExceptionType(Component.literal("That player is not in a duel!"));
-    public static final SimpleCommandExceptionType ERROR_NOT_GROUP_OWNER = new SimpleCommandExceptionType(Component.literal("You are not the owner of this group!"));
-    public static final SimpleCommandExceptionType ERROR_GROUP_OWNER_CANT_LEAVE = new SimpleCommandExceptionType(Component.literal("You can't leave your own group!"));
-    public static final SimpleCommandExceptionType ERROR_GROUP_DOESNT_EXIST = new SimpleCommandExceptionType(Component.literal("That group does not exist!"));
-    public static final SimpleCommandExceptionType ERROR_NOT_INVITED = new SimpleCommandExceptionType(Component.literal("You aren't invited to this group!"));
-    public static final SimpleCommandExceptionType ERROR_CANT_INVITE_SELF = new SimpleCommandExceptionType(Component.literal("You can't invite yourself to a group!"));
-    public static final SimpleCommandExceptionType ERROR_CANT_DUEL_SELF = new SimpleCommandExceptionType(Component.literal("You can't duel yourself!"));
-    public static final SimpleCommandExceptionType ERROR_PLAYER_ALREADY_IN_GROUP = new SimpleCommandExceptionType(Component.literal("This player is already in your group!"));
-    public static final SimpleCommandExceptionType ERROR_CANT_KICK_NON_MEMBER = new SimpleCommandExceptionType(Component.literal("You can't kick someone who isn't in your party!"));
-    public static final SimpleCommandExceptionType ERROR_CANT_KICK_SELF = new SimpleCommandExceptionType(Component.literal("You can't kick yourself!"));
-    public static final SimpleCommandExceptionType ERROR_ALREADY_IN_DUEL = new SimpleCommandExceptionType(Component.literal("Your group is already in a duel!"));
-    public static final SimpleCommandExceptionType ERROR_OTHER_IN_GROUP = new SimpleCommandExceptionType(Component.literal("That player is already in a group!"));
-    public static final SimpleCommandExceptionType ERROR_OTHER_IN_DUEL = new SimpleCommandExceptionType(Component.literal("That player is busy in a duel!"));
-    public static final SimpleCommandExceptionType ERROR_CANT_EDIT_KIT = new SimpleCommandExceptionType(Component.literal("You can't edit this kit!"));
-    public static final SimpleCommandExceptionType ERROR_CANT_INVITE_NOW = new SimpleCommandExceptionType(Component.literal("You can't invite players to your group right now!"));
-    public static final SimpleCommandExceptionType ERROR_BAD_SLOT = new SimpleCommandExceptionType(Component.literal("You can't edit into that slot!"));
-    public static final SimpleCommandExceptionType ERROR_NOT_ENOUGH_PLAYERS = new SimpleCommandExceptionType(Component.literal("There aren't enough players in the group!"));
-    public static final SimpleCommandExceptionType ERROR_NOT_ENOUGH_TARGETS_FOR_INVITE = new SimpleCommandExceptionType(Component.literal("You must specify at least one player!"));
-    public static final SimpleCommandExceptionType ERROR_KIT_DOESNT_EXIST = new SimpleCommandExceptionType(Component.literal("That kit does not exist!"));
-    public static final SimpleCommandExceptionType ERROR_KIT_ALREADY_EXISTS = new SimpleCommandExceptionType(Component.literal("A kit already exists with that id!"));
-    public static final SimpleCommandExceptionType ERROR_CANT_DELETE_KIT = new SimpleCommandExceptionType(Component.literal("That kit can't be deleted!"));
+    public static final SimpleCommandExceptionType ERROR_FUCK_YOU                       = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.general.fuck_you", "This command deliberately threw an error. It's probably getting reworked."));
+    public static final SimpleCommandExceptionType ERROR_ALREADY_IN_GROUP               = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.already_in", "You are already in a group!"));
+    public static final SimpleCommandExceptionType ERROR_NOT_IN_GROUP                   = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.not_in", "You are not in a group!"));
+    public static final SimpleCommandExceptionType ERROR_NOT_INVITED                    = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.no_invite", "You aren't invited to this group!"));
+    public static final SimpleCommandExceptionType ERROR_CANT_INVITE_SELF               = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.invite_self", "You can't invite yourself to a group!"));
+    public static final SimpleCommandExceptionType ERROR_CANT_INVITE_NOW                = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.cant_invite_now", "You can't invite players to your group right now!"));
+    public static final SimpleCommandExceptionType ERROR_PLAYER_ALREADY_IN_GROUP        = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.invite_existing_member", "This player is already in your group!"));
+    public static final SimpleCommandExceptionType ERROR_NOT_ENOUGH_TARGETS_FOR_INVITE  = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.not_enough_invite_targets", "You must specify at least one player!"));
+    public static final SimpleCommandExceptionType ERROR_CANT_KICK_NON_MEMBER           = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.kick_non_member", "You can't kick someone who isn't in your party!"));
+    public static final SimpleCommandExceptionType ERROR_CANT_KICK_SELF                 = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.kick_self", "You can't kick yourself!"));
+    public static final SimpleCommandExceptionType ERROR_GROUP_OWNER_CANT_LEAVE         = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.cant_leave_own", "You can't leave your own group!"));
+    public static final SimpleCommandExceptionType ERROR_OTHER_NOT_IN_GROUP             = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.other_not_in", "That player is not in a group!"));
+    public static final SimpleCommandExceptionType ERROR_GROUP_DOESNT_EXIST             = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.missing", "That group does not exist!"));
+    public static final SimpleCommandExceptionType ERROR_NOT_GROUP_OWNER                = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.not_owner", "You are not the owner of this group!"));
+    public static final SimpleCommandExceptionType ERROR_ALREADY_IN_DUEL                = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.already_dueling", "Your group is already in a duel!"));
+    public static final SimpleCommandExceptionType ERROR_OTHER_IN_GROUP                 = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.other_unavailable", "That player is already in a group!"));
+    public static final SimpleCommandExceptionType ERROR_OTHER_NOT_IN_DUEL              = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.duel.other_not_in", "That player is not in a duel!"));
+    public static final SimpleCommandExceptionType ERROR_NOT_IN_DUEL                    = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.duel.not_in", "You are not in a duel!"));
+    public static final SimpleCommandExceptionType ERROR_CANT_DUEL_SELF                 = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.duel.invite_self", "You can't duel yourself!"));
+    public static final SimpleCommandExceptionType ERROR_NOT_ENOUGH_PLAYERS             = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.duel.not_enough_players", "There aren't enough players in the group!"));
+    public static final SimpleCommandExceptionType ERROR_OTHER_IN_DUEL                  = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.duel_other_unavailable", "That player is busy in a duel!"));
+    public static final SimpleCommandExceptionType ERROR_KIT_ALREADY_EXISTS             = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.kit.already_exists", "A kit already exists with that id!"));
+    public static final SimpleCommandExceptionType ERROR_KIT_DOESNT_EXIST               = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.kit.missing", "That kit does not exist!"));
+    public static final SimpleCommandExceptionType ERROR_CANT_EDIT_KIT                  = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.kit.cant_edit", "You can't edit this kit!"));
+    public static final SimpleCommandExceptionType ERROR_CANT_DELETE_KIT                = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.kit.cant_delete", "That kit can't be deleted!"));
+    public static final SimpleCommandExceptionType ERROR_CANT_EDIT_KIT_NO_PERMISSION    = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.kit.not_owner", "You can't edit this kit, you didn't make it!"));
+    public static final SimpleCommandExceptionType ERROR_BAD_SLOT                       = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.kit.bad_slot", "You can't edit into that slot!"));
 
     /**
      * msg.tappaa.group.invited.source

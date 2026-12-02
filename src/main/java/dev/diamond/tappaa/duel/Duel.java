@@ -221,7 +221,7 @@ public class Duel {
 
             Kit.clearPlayerOfKitItems(player);
             List<ItemStack> stacks = Kit.getCopyOfItems(player);
-            Kit.restorePlayerInventory(player, state.getPreDuelItems(), false);
+            Kit.populatePlayerInventory(player, state.getPreDuelItems(), false);
             stacks.forEach(player.getInventory()::add);
 
             teleport(player, state.getPreDuelLevel(), state.getPreDuelPosition());
@@ -239,7 +239,7 @@ public class Duel {
                 kit.copyToPlayer(player);
             } else {
                 withState(player, state -> {
-                    Kit.restorePlayerInventory(player, state.getPreDuelItems(), true);
+                    Kit.populatePlayerInventory(player, state.getPreDuelItems(), true);
                 });
             }
             player.sendSystemMessage(Component.literal("Starting duel!").withStyle(ChatFormatting.YELLOW));
@@ -321,7 +321,7 @@ public class Duel {
             kit.copyToPlayer(player); // copy all the items that were in the kit, including empty slots, to the player
         } else {
             // restore to pre-duel inventory as if it were the kit
-            Kit.restorePlayerInventory(player, duelState.getPreDuelItems(), true);
+            Kit.populatePlayerInventory(player, duelState.getPreDuelItems(), true);
         }
         stacks.forEach(player.getInventory()::add); // give back the remaining items, which are items that they picked up during the duel.
 
