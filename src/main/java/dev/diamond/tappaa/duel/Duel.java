@@ -34,8 +34,6 @@ import java.util.function.Predicate;
 
 public class Duel {
 
-    // todo: suppress ALL advancements to players in duels
-
     public static final AttachmentType<UUID> DUEL_ID_ATTACHMENT = AttachmentRegistry.create(
             Tappaa.id("duel_id"),
             builder -> builder
