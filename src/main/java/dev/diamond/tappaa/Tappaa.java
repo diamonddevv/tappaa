@@ -17,6 +17,8 @@ public class Tappaa implements ModInitializer {
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
+	// todo: add config files
+
 	@Override
 	public void onInitialize() {
 
@@ -54,7 +56,10 @@ public class Tappaa implements ModInitializer {
 				"stop downloading simple trims its not even good",
 				"fynn",
 				"i split the commands",
-				"thanks to the people who helped test!"
+				"thanks to the people who helped test!",
+				"check the wiki",
+				"i am once again breaking the kit format",
+				"ILikeMossItsANiceBlock.java"
 		};
 
 		return lines[Math.toIntExact(l % lines.length)];

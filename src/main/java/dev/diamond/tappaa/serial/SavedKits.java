@@ -67,11 +67,4 @@ public class SavedKits extends SavedData {
     public static SavedKits getSavedKits(MinecraftServer server) {
         return server.getDataStorage().computeIfAbsent(TYPE);
     }
-
-    public record IndexedItemStack(int idx, ItemStack stack) {
-        public static final Codec<IndexedItemStack> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.INT.fieldOf("idx").forGetter(IndexedItemStack::idx),
-                ItemStack.CODEC.fieldOf("stack").forGetter(IndexedItemStack::stack)
-        ).apply(instance, IndexedItemStack::new));
-    }
 }

@@ -9,6 +9,7 @@ import dev.diamond.tappaa.duel.*;
 import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.maailma.ILikeMossItsANiceBlock;
+import dev.diamond.tappaa.serial.SavedKits;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.impl.FabricLoaderImpl;
 import net.minecraft.ChatFormatting;
@@ -16,10 +17,12 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -65,6 +68,10 @@ public class TappaaGeneralCommand {
                                 literal("mmmmmossssss").executes(TappaaGeneralCommand::devTestWorldTp)
                         ).then(
                                 literal("nothing").executes(TappaaGeneralCommand::devTestVoidWorld)
+                        ).then(
+                                literal("kitinspect").then(
+                                        KitCommand.kitArgument(false).executes(TappaaGeneralCommand::devInspectKit)
+                                )
                         )
                 )
         );
@@ -309,6 +316,26 @@ public class TappaaGeneralCommand {
         } catch (Exception e) {
             Tappaa.LOGGER.error("FUCK", e);
         }
+        return 1;
+    }
+
+    private static int devInspectKit(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+
+        Identifier kitId = IdentifierArgument.getId(ctx, "kit");
+        SavedKits kits = SavedKits.getSavedKits(src.getServer());
+        Optional<Kit> kit = kits.getKitFromId(kitId);
+
+        KitCommand.assertKitExists(ctx, kit);
+
+        CommandFeedback.playYaySound(src);
+        src.sendSystemMessage(
+                Component.empty()
+                        .append(Component.literal("Inspecting kit "))
+                        .append(TappaaUtil.kitComponent(ctx.getSource().getServer(), kitId, kit.get()))
+                        .append(Component.literal(". (This does nothing so far)"))
+        );
+
         return 1;
     }
 }

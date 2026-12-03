@@ -315,13 +315,13 @@ public class Duel {
         player.removeAllEffects();
         teleport(player, duelState.getDuelLevel(), duelState.getDuelSpawnPosition());
 
-        Kit.clearPlayerOfKitItems(player); // remove items that were part of the kit..
+        Kit.clearPlayerOfKitTaggedItems(player); // remove items that were part of the kit..
         List<ItemStack> stacks = Kit.getCopyOfItems(player); // copy all the items the player has left..
         if (this.kit.getUsesStacks()) {
             kit.copyToPlayer(player); // copy all the items that were in the kit, including empty slots, to the player
         } else {
             // restore to pre-duel inventory as if it were the kit
-            Kit.populatePlayerInventory(player, duelState.getPreDuelItems(), true);
+            Kit.setPlayerInventory(player, duelState.getPreDuelItems(), true);
         }
         stacks.forEach(player.getInventory()::add); // give back the remaining items, which are items that they picked up during the duel.
 

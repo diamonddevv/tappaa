@@ -18,7 +18,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.commands.arguments.SlotArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemInput;
 import net.minecraft.network.chat.Component;
@@ -181,7 +180,7 @@ public class KitCommand {
         KitCommand.assertKitOwner(ctx, kit.get());
 
         ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
-        kit.get().setStacks(Kit.copyPlayerInventory(target));
+        kit.get().setStacks(Kit.getPlayerInventoryCopied(target));
         kits.saveKit(kitId, kit.get(), true);
 
         CommandFeedback.playYaySound(src);
