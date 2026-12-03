@@ -1,6 +1,7 @@
 package dev.diamond.tappaa.duel;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.serial.SavedKits;
@@ -47,8 +48,17 @@ public class Kit {
     public static final int HOTBAR_SLOTS = 9;
     public static final int INVENTORY_SLOTS = 27;
 
+    private static final Codec<Integer> INTEGER_KEY_CODEC = Codec.STRING.comapFlatMap(s -> {
+                try {
+                    return DataResult.success(Integer.parseInt(s));
+                } catch (NumberFormatException e) {
+                    return DataResult.error(() -> "tried to decode some key that wasnt an int: " + s);
+                }
+            },
+            String::valueOf);
+
     public static final Codec<Kit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.unboundedMap(Codec.INT, ItemStack.CODEC).fieldOf("stacks").forGetter(Kit::getMappedItems),
+            Codec.unboundedMap(INTEGER_KEY_CODEC, ItemStack.CODEC).fieldOf("stacks").forGetter(Kit::getMappedItems),
             Codec.INT .fieldOf("lives")             .forGetter(Kit::getLives),
             Codec.INT .fieldOf("respawn_ticks")     .forGetter(Kit::getRespawnTicks),
             Codec.BOOL.fieldOf("uses_stacks")       .forGetter(Kit::getUsesStacks),

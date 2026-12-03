@@ -96,7 +96,7 @@ public class TappaaUtil {
             component.append("\n");
         }
 
-        if (kit.getTitle().isEmpty()) {
+        if (kit.getTitle().isPresent()) {
             component.append("Identifier: ");
             component.append(kitId.toString());
             component.append("\n");
