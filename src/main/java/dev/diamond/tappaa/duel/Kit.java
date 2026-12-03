@@ -48,7 +48,7 @@ public class Kit {
     public static final int INVENTORY_SLOTS = 27;
 
     public static final Codec<Kit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            SavedKits.IndexedItemStack.CODEC.listOf().fieldOf("stacks").forGetter(Kit::getIndexedStackList),
+            Codec.unboundedMap(Codec.INT, ItemStack.CODEC).fieldOf("stacks").forGetter(Kit::getMappedItems),
             Codec.INT .fieldOf("lives")             .forGetter(Kit::getLives),
             Codec.INT .fieldOf("respawn_ticks")     .forGetter(Kit::getRespawnTicks),
             Codec.BOOL.fieldOf("uses_stacks")       .forGetter(Kit::getUsesStacks),
@@ -92,9 +92,10 @@ public class Kit {
         this.title = Optional.empty();
     }
 
-    private static Kit decodec(List<SavedKits.IndexedItemStack> stacks, int lives, int respawnTicks, boolean usesStacks, boolean overwriteable, boolean adventure, int spreadDistance, Optional<UUID> authorUuid, Optional<Component> title) {
-        Kit kit = Kit.fromIndexedStacks(stacks);
+    private static Kit decodec(Map<Integer, ItemStack> stacks, int lives, int respawnTicks, boolean usesStacks, boolean overwriteable, boolean adventure, int spreadDistance, Optional<UUID> authorUuid, Optional<Component> title) {
+        Kit kit = new Kit();
 
+        kit.items = new HashMap<>(stacks);
         kit.lives = lives;
         kit.respawnTicks = respawnTicks;
         kit.usesStacks = usesStacks;
@@ -124,7 +125,7 @@ public class Kit {
         kits.saveKit(DEFAULT_NO_STACK_KIT_ID, defaultNoStackKit(), true);
     }
 
-    public static HashMap<Integer, ItemStack> copyPlayerInventory(ServerPlayer player) {
+    public static HashMap<Integer, ItemStack> getPlayerInventoryCopied(ServerPlayer player) {
         HashMap<Integer, ItemStack> stacks = new HashMap<>();
 
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
@@ -134,14 +135,14 @@ public class Kit {
         return stacks;
     }
 
-    public static void populatePlayerInventory(ServerPlayer player, HashMap<Integer, ItemStack> stacks, boolean modifiedNbt) {
+    public static void setPlayerInventory(ServerPlayer player, HashMap<Integer, ItemStack> stacks, boolean modifiedNbt) {
         for (int slot : stacks.keySet()) {
             ItemStack stack = stacks.get(slot);
             player.getInventory().setItem(slot, modifiedNbt ? Kit.withModifiedDuelNbt(stack, slot) : stack);
         }
     }
 
-    public static void clearPlayerOfKitItems(ServerPlayer player) {
+    public static void clearPlayerOfKitTaggedItems(ServerPlayer player) {
         Predicate<ItemStack> p = stack -> {
             CustomData data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
             Optional<Boolean> bool = data.copyTag().getBoolean(IS_OF_KIT_CUSTOM_DATA_TAG);
@@ -279,12 +280,8 @@ public class Kit {
     }
 
 
-    private List<SavedKits.IndexedItemStack> getIndexedStackList() {
-        List<SavedKits.IndexedItemStack> stacks = new ArrayList<>();
-        for (int slot : items.keySet()) {
-            stacks.add(new SavedKits.IndexedItemStack(slot, getItem(slot)));
-        }
-        return stacks;
+    private Map<Integer, ItemStack> getMappedItems() {
+        return items;
     }
 
     public int getLives() {
@@ -326,17 +323,6 @@ public class Kit {
         }
 
 
-    }
-
-    public static Kit fromIndexedStacks(List<SavedKits.IndexedItemStack> items) {
-        Kit kit = new Kit();
-
-        kit.items.clear();
-        for (SavedKits.IndexedItemStack stack : items) {
-            kit.setItem(stack.idx(), stack.stack());
-        }
-
-        return kit;
     }
 
     public static boolean isSlotOkay(int slot) {

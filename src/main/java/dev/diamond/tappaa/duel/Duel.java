@@ -219,9 +219,9 @@ public class Duel {
             player.setGameMode(state.getPreDuelGamemode());
             resetHealthAndHunger(player);
 
-            Kit.clearPlayerOfKitItems(player);
+            Kit.clearPlayerOfKitTaggedItems(player);
             List<ItemStack> stacks = Kit.getCopyOfItems(player);
-            Kit.populatePlayerInventory(player, state.getPreDuelItems(), false);
+            Kit.setPlayerInventory(player, state.getPreDuelItems(), false);
             stacks.forEach(player.getInventory()::add);
 
             teleport(player, state.getPreDuelLevel(), state.getPreDuelPosition());
@@ -239,7 +239,7 @@ public class Duel {
                 kit.copyToPlayer(player);
             } else {
                 withState(player, state -> {
-                    Kit.populatePlayerInventory(player, state.getPreDuelItems(), true);
+                    Kit.setPlayerInventory(player, state.getPreDuelItems(), true);
                 });
             }
             player.sendSystemMessage(Component.literal("Starting duel!").withStyle(ChatFormatting.YELLOW));

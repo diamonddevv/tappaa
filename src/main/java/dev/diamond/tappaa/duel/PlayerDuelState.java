@@ -3,12 +3,8 @@ package dev.diamond.tappaa.duel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
@@ -48,7 +44,7 @@ public class PlayerDuelState {
         this.duelLevel = duel.getKit().getSpreadDistance() == -1 ? preDuelLevel : duelOwner.level();
         this.duelSpawn = duel.getKit().getSpreadDistance() == -1 ? preDuelPosition : findSpawnPoint(duelOwner.level(), duelOwner.position(), duel.getKit().getSpreadDistance());
 
-        this.preDuelItems = Kit.copyPlayerInventory(player);
+        this.preDuelItems = Kit.getPlayerInventoryCopied(player);
 
         this.kills = 0;
         this.deaths = 0;
