@@ -323,6 +323,9 @@ public class Duel {
             }
             stacks.forEach(player.getInventory()::add); // give back the remaining items, which are items that they picked up during the duel.
 
+            // todo: items are kept again.. its probably because im ignoring empty slots in the kit
+            //       clear all items instead of just kit tagged
+
             state.setAwaitingRespawn(false);
         });
     }
