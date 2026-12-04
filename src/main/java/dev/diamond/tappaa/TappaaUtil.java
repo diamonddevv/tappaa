@@ -13,13 +13,16 @@ import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -147,5 +150,16 @@ public class TappaaUtil {
         String SS = ((secondsLeft < 10) ? "0" : "") + secondsLeft;
 
         return MM + ":" + SS;
+    }
+
+    public static void teleportPlayer(ServerPlayer player, ServerLevel level, Vec3 pos) {
+        player.teleportTo(
+                level,
+                pos.x, pos.y, pos.z,
+                Relative.union(Relative.DELTA, Relative.ROTATION),
+                player.getYRot(),
+                player.getXRot(),
+                false
+        );
     }
 }

@@ -1,5 +1,9 @@
 package dev.diamond.tappaa.duel;
 
+import dev.diamond.tappaa.player.AbstractPlayerState;
+import dev.diamond.tappaa.player.Location;
+import dev.diamond.tappaa.player.PlayerProperties;
+import dev.diamond.tappaa.player.TemporaryPlayerProperty;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -9,17 +13,12 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 
-public class PlayerDuelState {
+public class PlayerDuelState extends AbstractPlayerState {
     private final Duel duel;
-    private final ServerPlayer player;
 
-    private final GameType preDuelGamemode;
+    private final TemporaryPlayerProperty<GameType> gamemodeTempProp;
+    private final TemporaryPlayerProperty<Location> locationTempProp;
 
-    private final ServerLevel preDuelLevel;
-    private final Vec3 preDuelPosition;
-
-    private final ServerLevel duelLevel;
-    private final Vec3 duelSpawn;
 
     private final HashMap<Integer, ItemStack> preDuelItems;
 
@@ -33,16 +32,15 @@ public class PlayerDuelState {
     private int lives;
 
     public PlayerDuelState(Duel duel, ServerPlayer player, int initialLives, ServerPlayer duelOwner) {
+        super(player);
+
         this.duel = duel;
-        this.player = player;
 
-        this.preDuelGamemode = player.gameMode();
-
-        this.preDuelLevel = player.level();
-        this.preDuelPosition = player.position();
-
-        this.duelLevel = duel.getKit().getSpreadDistance() == -1 ? preDuelLevel : duelOwner.level();
-        this.duelSpawn = duel.getKit().getSpreadDistance() == -1 ? preDuelPosition : findSpawnPoint(duelOwner.level(), duelOwner.position(), duel.getKit().getSpreadDistance());
+        this.gamemodeTempProp = new TemporaryPlayerProperty<>(PlayerProperties.GAMEMODE, player, null);
+        this.locationTempProp = new TemporaryPlayerProperty<>(PlayerProperties.LOCATION, player, original -> new Location(
+                duel.getKit().getSpreadDistance() <= 0 ? original.level() : duelOwner.level(),
+                duel.getKit().getSpreadDistance() <= 0 ? original.pos() : findSpawnPoint(duelOwner.level(), duelOwner.position(), duel.getKit().getSpreadDistance())
+        ));
 
         this.preDuelItems = Kit.getPlayerInventoryCopied(player);
 
@@ -121,29 +119,19 @@ public class PlayerDuelState {
         awaitingRespawn = state;
     }
 
-    public GameType getPreDuelGamemode() {
-        return preDuelGamemode;
+    public TemporaryPlayerProperty<GameType> getGamemodeTempProp() {
+        return gamemodeTempProp;
     }
 
-    public Vec3 getPreDuelPosition() {
-        return preDuelPosition;
-    }
-
-    public Vec3 getDuelSpawnPosition() {
-        return duelSpawn;
-    }
-
-    public ServerLevel getPreDuelLevel() {
-        return preDuelLevel;
-    }
-
-    public ServerLevel getDuelLevel() {
-        return duelLevel;
+    public TemporaryPlayerProperty<Location> getLocationTempProp() {
+        return locationTempProp;
     }
 
     public HashMap<Integer, ItemStack> getPreDuelItems() {
         return preDuelItems;
     }
+
+
 
 
 

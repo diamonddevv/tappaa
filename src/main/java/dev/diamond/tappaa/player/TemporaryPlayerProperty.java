@@ -12,15 +12,15 @@ public class TemporaryPlayerProperty<T> {
     private T temporary;
     private final T original;
 
-    public TemporaryPlayerProperty(PlayerProperty<T> manager, ServerPlayer player, Function<T, @Nullable T> temporaryProvider) {
+    public TemporaryPlayerProperty(PlayerProperty<T> manager, ServerPlayer player, @Nullable Function<T, @Nullable T> temporaryProvider) {
         this.manager = manager;
         this.player = player;
 
         this.original = manager.get(player);
-        this.temporary = temporaryProvider.apply(this.original);
+        this.temporary = temporaryProvider == null ? null : temporaryProvider.apply(this.original);
     }
 
-    public void apply(T t) {
+    private void apply(T t) {
         this.manager.apply(this.player, t);
     }
 
@@ -30,14 +30,6 @@ public class TemporaryPlayerProperty<T> {
 
     public void setTemporary(T t) {
         this.temporary = t;
-    }
-
-    public T getTemporary() {
-        return this.temporary;
-    }
-
-    public T getOriginal() {
-        return this.original;
     }
 
     public void revert() {

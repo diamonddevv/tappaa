@@ -14,10 +14,8 @@ import net.minecraft.network.chat.*;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +23,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.*;
@@ -67,9 +64,15 @@ public class Duel {
         this.timerTicks = 0;
 
         this.onEnd = onEnd;
-        
+
+        // create duelstates
         players.forEach(player -> {
-            this.players.put(player.getUUID(), new PlayerDuelState(this, player, this.initialLives, owner));
+            PlayerDuelState state = new PlayerDuelState(this, player, this.initialLives, owner);
+
+            state.getGamemodeTempProp().setTemporary(kit.getUsesAdventure() ? GameType.ADVENTURE : GameType.SURVIVAL);
+
+
+            this.players.put(player.getUUID(), state);
             setDuelAttachment(player);
         });
 
@@ -113,10 +116,6 @@ public class Duel {
         } else {
             return Optional.empty();
         }
-    }
-
-    public boolean testAllPlayerStates(Predicate<PlayerDuelState> state) {
-        return players.values().stream().allMatch(state);
     }
 
     public long countPlayerStates(Predicate<PlayerDuelState> state) {
@@ -216,7 +215,8 @@ public class Duel {
 
     public void restorePlayerToPreDuel(ServerPlayer player) {
         withState(player, state -> {
-            player.setGameMode(state.getPreDuelGamemode());
+            state.getGamemodeTempProp().revert();
+
             resetHealthAndHunger(player);
 
             Kit.clearPlayerOfKitTaggedItems(player);
@@ -224,35 +224,33 @@ public class Duel {
             Kit.setPlayerInventory(player, state.getPreDuelItems(), false);
             stacks.forEach(player.getInventory()::add);
 
-            teleport(player, state.getPreDuelLevel(), state.getPreDuelPosition());
+            state.getLocationTempProp().revert();
         });
     }
 
     public void onPregameStarts() {
         this.pregameTimeTicks = PREGAME_TICKS;
 
-        forEachMemberOfDuel(player -> {
-            player.setGameMode(kit.getUsesAdventure() ? GameType.ADVENTURE: GameType.SURVIVAL);
+        forEachMemberOfDuel(player -> withState(player, state -> {
+            state.getGamemodeTempProp().applyTemporary();
+
             player.removeAllEffects();
             resetHealthAndHunger(player);
             if (this.kit.getUsesStacks()) {
                 kit.copyToPlayer(player);
             } else {
-                withState(player, state -> {
-                    Kit.setPlayerInventory(player, state.getPreDuelItems(), true);
-                });
+                Kit.setPlayerInventory(player, state.getPreDuelItems(), true);
             }
             player.sendSystemMessage(Component.literal("Starting duel!").withStyle(ChatFormatting.YELLOW));
-        });
+
+        }));
     }
 
     public void onPregameEnds() {
-        forEachMemberOfDuel(player -> {
-            withState(player, state -> {
-                resetHealthAndHunger(player);
-                teleport(player, state.getDuelLevel(), state.getDuelSpawnPosition());
-            });
-        });
+        forEachMemberOfDuel(player -> withState(player, state -> {
+            resetHealthAndHunger(player);
+            state.getLocationTempProp().applyTemporary();
+        }));
     }
 
     public void tickPregame() {
@@ -309,23 +307,24 @@ public class Duel {
     }
 
     public void onRespawn(ServerPlayer player) {
-        PlayerDuelState duelState = getDuelState(player);
+        withState(player, state -> {
+            state.getGamemodeTempProp().applyTemporary();
 
-        player.setGameMode(kit.getUsesAdventure() ? GameType.ADVENTURE : GameType.SURVIVAL);
-        player.removeAllEffects();
-        teleport(player, duelState.getDuelLevel(), duelState.getDuelSpawnPosition());
+            player.removeAllEffects();
+            state.getLocationTempProp().applyTemporary();
 
-        Kit.clearPlayerOfKitTaggedItems(player); // remove items that were part of the kit..
-        List<ItemStack> stacks = Kit.getCopyOfItems(player); // copy all the items the player has left..
-        if (this.kit.getUsesStacks()) {
-            kit.copyToPlayer(player); // copy all the items that were in the kit, including empty slots, to the player
-        } else {
-            // restore to pre-duel inventory as if it were the kit
-            Kit.setPlayerInventory(player, duelState.getPreDuelItems(), true);
-        }
-        stacks.forEach(player.getInventory()::add); // give back the remaining items, which are items that they picked up during the duel.
+            Kit.clearPlayerOfKitTaggedItems(player); // remove items that were part of the kit..
+            List<ItemStack> stacks = Kit.getCopyOfItems(player); // copy all the items the player has left..
+            if (this.kit.getUsesStacks()) {
+                kit.copyToPlayer(player); // copy all the items that were in the kit, including empty slots, to the player
+            } else {
+                // restore to pre-duel inventory as if it were the kit
+                Kit.setPlayerInventory(player, state.getPreDuelItems(), true);
+            }
+            stacks.forEach(player.getInventory()::add); // give back the remaining items, which are items that they picked up during the duel.
 
-        duelState.setAwaitingRespawn(false);
+            state.setAwaitingRespawn(false);
+        });
     }
 
     public void resetHealthAndHunger(ServerPlayer player) {
@@ -363,17 +362,6 @@ public class Duel {
         ((FireworkRocketEntityAccessor) firework).tappaa$setFireworkLifetime(0);
         Projectile.spawnProjectile(firework, player.level(), stack);
 
-    }
-
-    public static void teleport(ServerPlayer player, ServerLevel level, Vec3 pos) {
-        player.teleportTo(
-                level,
-                pos.x, pos.y, pos.z,
-                Relative.union(Relative.DELTA, Relative.ROTATION),
-                player.getYHeadRot(),
-                player.getXRot(),
-                false
-        );
     }
 
     public Component resolveFinalLeaderboardComponent(int results) {

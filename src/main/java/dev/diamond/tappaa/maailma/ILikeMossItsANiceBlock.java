@@ -1,6 +1,6 @@
 package dev.diamond.tappaa.maailma;
 
-import dev.diamond.tappaa.duel.Duel;
+import dev.diamond.tappaa.TappaaUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -61,7 +61,7 @@ public class ILikeMossItsANiceBlock {
 
         RuntimeLevelHandle handle = fantasyApi.openTemporaryLevel(levelConfig);
 
-        Duel.teleport(player, handle.asLevel(), new Vec3(0, 1, 0));
+        TappaaUtil.teleportPlayer(player, handle.asLevel(), new Vec3(0, 1, 0));
 
     }
 
@@ -80,7 +80,7 @@ public class ILikeMossItsANiceBlock {
                 .setSeed(0L);
 
         RuntimeLevelHandle handle = fantasyApi.openTemporaryLevel(levelConfig);
-        Duel.teleport(player, handle.asLevel(), new Vec3(0, 0, 0));
+        TappaaUtil.teleportPlayer(player, handle.asLevel(), new Vec3(0, 0, 0));
 
     }
 
@@ -119,7 +119,7 @@ public class ILikeMossItsANiceBlock {
 
         template.placeInWorld(level, origin, origin, new StructurePlaceSettings().addProcessor(JigsawReplacementProcessor.INSTANCE), level.getRandom(), Block.UPDATE_CLIENTS);
 
-        Duel.teleport(player, handle.asLevel(), new Vec3(0, 1, 0));
+        TappaaUtil.teleportPlayer(player, handle.asLevel(), new Vec3(0, 1, 0));
 
     }
 

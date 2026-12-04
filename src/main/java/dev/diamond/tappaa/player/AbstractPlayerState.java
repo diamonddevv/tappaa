@@ -9,6 +9,4 @@ public abstract class AbstractPlayerState {
     public AbstractPlayerState(ServerPlayer player) {
         this.player = player;
     }
-
-    public abstract void revertPropertiesToOriginalState();
 }
