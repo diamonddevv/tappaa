@@ -259,7 +259,7 @@ public class GroupCommand {
             throw CommandFeedback.ERROR_NOT_INVITED.create();
         }
 
-        src.sendSystemMessage(CommandFeedback.source_LeftGroup(group.get()));
+        src.sendSystemMessage(CommandFeedback.source_DeclinedInvite(group.get()));
         CommandFeedback.playBadSound(src);
 
         Component msg = CommandFeedback.broadcast_DeclinedInvite(group.get(), src);

@@ -152,7 +152,7 @@ public class Kit {
         }
     }
 
-    public static void clearPlayerOfKitTaggedItems(ServerPlayer player) {
+    public static void clearPlayerInventory(ServerPlayer player, boolean kitTaggedOnly) {
         Predicate<ItemStack> p = stack -> {
             CustomData data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
             Optional<Boolean> bool = data.copyTag().getBoolean(IS_OF_KIT_CUSTOM_DATA_TAG);
@@ -161,7 +161,7 @@ public class Kit {
 
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
-            if (p.test(stack)) {
+            if (!kitTaggedOnly || p.test(stack)) {
                 player.getInventory().setItem(i, ItemStack.EMPTY);
             }
         }

@@ -54,11 +54,13 @@ while the mod is designed to be used within SMPs and on servers, the mod manipul
 | [Fantasy](https://github.com/NucleoidMC/fantasy)<br/>[map-templates](https://github.com/NucleoidMC/map-templates) | [NucleoidMC](https://nucleoid.xyz/) |
 
 
-# credits
+## testers
+these lovely people help/have helped test the mod. thank you!
 
-| Thanks to                           | for..   |
-|-------------------------------------|---------|
-| DrNec<br/>Akricap<br/>half_a_person | testing |
+|              | thank you!     |                 |
+|--------------|----------------|-----------------|
+| DrNec        | Akricap        | half_a_person   |
+| diamonddev__ | Nova_Quinn1010 |                 |
 
 <hr>
 <i>made in scotland with <3</i>

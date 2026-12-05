@@ -1,4 +1,45 @@
 {
     "kit.tappaa.default": "Default",
-    "kit.tappaa.default_own_items": "Default Own Items"
+    "kit.tappaa.default_own_items": "Default Own Items",
+
+
+    "msg.tappaa.group.invited.single.source": "Invited %s to the group.",
+    "msg.tappaa.group.invited.single.broadcast": "%s invited %s to the group.",
+    "msg.tappaa.group.invited.plural.source": "Invited %s players to the group.",
+    "msg.tappaa.group.invited.plural.broadcast": "%s invited %s players to the group.",
+
+    "msg.tappaa.group.joined.broadcast": "%s joined the group.",
+    "msg.tappaa.group.joined.source": "Joined %s's group.",
+
+    "msg.tappaa.group.left.broadcast": "%s left the group.",
+    "msg.tappaa.group.left.source": "Left %s's group.",
+
+    "msg.tappaa.group.declined.broadcast": "%s declined your group invite.",
+    "msg.tappaa.group.declined.source": "Declined %s's group invite.",
+
+    "msg.tappaa.group.kicked.broadcast": "%s was kicked from the group.",
+    "msg.tappaa.group.kicked.target": "You have been kicked from %s's group.",
+
+    "msg.tappaa.group.expired.broadcast": "%s's invite to the group has expired.",
+    "msg.tappaa.group.expired.target": "Your invite to %s's group has expired.",
+
+    "msg.tappaa.duel.invited.single.source": "Invited %s to the duel.",
+    "msg.tappaa.duel.invited.single.broadcast": "%s invited %s to the duel.",
+    "msg.tappaa.duel.invited.plural.source": "Invited %s players to the duel.",
+    "msg.tappaa.duel.invited.plural.broadcast": "%s invited %s players to the duel.",
+
+    "msg.tappaa.duel.joined.broadcast": "%s joined the duel.",
+    "msg.tappaa.duel.joined.source": "Joined %s's duel.",
+
+    "msg.tappaa.duel.left.broadcast": "%s left the duel.",
+    "msg.tappaa.duel.left.source": "Left %s's duel.",
+
+    "msg.tappaa.duel.declined.broadcast": "%s declined your duel invite.",
+    "msg.tappaa.duel.declined.source": "Declined %s's duel invite.",
+
+    "msg.tappaa.duel.kicked.broadcast": "%s was kicked from the duel.",
+    "msg.tappaa.duel.kicked.target": "You have been kicked from %s's duel.",
+
+    "msg.tappaa.duel.expired.broadcast": "%s's invite to the duel has expired.",
+    "msg.tappaa.duel.expired.target": "Your invite to %s's duel has expired."
 }

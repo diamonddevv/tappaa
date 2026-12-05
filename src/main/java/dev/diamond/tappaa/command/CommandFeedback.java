@@ -154,9 +154,9 @@ public class CommandFeedback {
     }
 
     /**
-     * msg.tappaa.group.left.source
+     * msg.tappaa.group.declined.source
      */
-    public static Component source_LeftGroup(Group group) {
+    public static Component source_DeclinedInvite(Group group) {
         return Component.empty()
                 .append(Component.literal("Declined ").withColor(TextColor.GREEN))
                 .append(TappaaUtil.playerTextComponent(group.getOwner(), ChatFormatting.GOLD))

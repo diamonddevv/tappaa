@@ -3,12 +3,12 @@
   "package": "dev.diamond.tappaa.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "SimpleCriterionTriggerMixin",
     "FireworkRocketEntityAccessor",
     "FireworkRocketEntityMixin",
     "InventoryAccessor",
     "ItemEntityMixin",
-    "ServerPlayerMixin"
+    "ServerPlayerMixin",
+    "SimpleCriterionTriggerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

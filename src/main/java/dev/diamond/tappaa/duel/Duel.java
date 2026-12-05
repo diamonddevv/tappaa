@@ -313,8 +313,9 @@ public class Duel {
             player.removeAllEffects();
             state.getLocationTempProp().applyTemporary();
 
-            Kit.clearPlayerOfKitTaggedItems(player); // remove items that were part of the kit..
+            Kit.clearPlayerInventory(player, true); // remove items that were part of the kit..
             List<ItemStack> stacks = Kit.getCopyOfItems(player); // copy all the items the player has left..
+            Kit.clearPlayerInventory(player, false); // clear them of everything
             if (this.kit.getUsesStacks()) {
                 kit.copyToPlayer(player); // copy all the items that were in the kit, including empty slots, to the player
             } else {
@@ -322,9 +323,6 @@ public class Duel {
                 Kit.setPlayerInventory(player, state.getPreDuelItems(), true);
             }
             stacks.forEach(player.getInventory()::add); // give back the remaining items, which are items that they picked up during the duel.
-
-            // todo: items are kept again.. its probably because im ignoring empty slots in the kit
-            //       clear all items instead of just kit tagged
 
             state.setAwaitingRespawn(false);
         });
