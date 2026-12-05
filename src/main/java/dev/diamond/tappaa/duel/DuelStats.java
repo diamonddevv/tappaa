@@ -1,4 +1,4 @@
-package dev.diamond.tappaa.serial;
+package dev.diamond.tappaa.duel;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

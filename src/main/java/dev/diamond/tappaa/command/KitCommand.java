@@ -3,14 +3,15 @@ package dev.diamond.tappaa.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.command.arg.AvailableKitsSuggestionProvider;
 import dev.diamond.tappaa.command.arg.KitValidSlotArgumentProvider;
-import dev.diamond.tappaa.duel.Kit;
-import dev.diamond.tappaa.serial.SavedKits;
+import dev.diamond.tappaa.kit.Kit;
+import dev.diamond.tappaa.kit.SavedKits;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -18,12 +19,17 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemInput;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
@@ -100,6 +106,37 @@ public class KitCommand {
                                 ).then(
                                         literal("title").executes(KitCommand::clearTitle).then(
                                                 argument("component", ComponentArgument.textComponent(ctx)).executes(KitCommand::modifyTitle)
+                                        )
+                                ).then(
+                                        literal("effects").then(
+                                                literal("add").then(
+                                                        argument("id", StringArgumentType.word()).then(
+                                                                argument("effect", ResourceArgument.resource(ctx, Registries.MOB_EFFECT)).then(
+                                                                        argument("potency", IntegerArgumentType.integer(0, 255)).then(
+                                                                                argument("duration", IntegerArgumentType.integer(0))
+                                                                                        .executes(src -> KitCommand.modifyEffectsAdd(src, IntegerArgumentType.getInteger(src, "duration"), false, false)).then(
+                                                                                                argument("ambient", BoolArgumentType.bool()).then(
+                                                                                                        argument("hidden", BoolArgumentType.bool()).executes(src ->
+                                                                                                                KitCommand.modifyEffectsAdd(src, IntegerArgumentType.getInteger(src, "duration"), BoolArgumentType.getBool(src, "ambient"), BoolArgumentType.getBool(src, "visible")))
+                                                                                                )
+                                                                                        )
+                                                                        ).then(
+                                                                                literal("infinite").executes(src -> KitCommand.modifyEffectsAdd(src, -1, false, false)).then(
+                                                                                        argument("ambient", BoolArgumentType.bool()).then(
+                                                                                                argument("hidden", BoolArgumentType.bool()).executes(src ->
+                                                                                                        KitCommand.modifyEffectsAdd(src, -1, BoolArgumentType.getBool(src, "ambient"), BoolArgumentType.getBool(src, "visible")))
+                                                                                        )
+                                                                                )
+                                                                        )
+                                                                )
+                                                        )
+                                                )
+                                        ).then(
+                                                literal("remove").then(
+                                                        argument("id", StringArgumentType.word()).executes(KitCommand::modifyEffectsRemove)
+                                                )
+                                        ).then(
+                                                literal("clear").executes(KitCommand::modifyEffectsClear)
                                         )
                                 )
                         )
@@ -590,6 +627,84 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Cleared title of kit ").withStyle(ChatFormatting.GREEN))
+                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
+        );
+
+        return 1;
+    }
+
+    private static int modifyEffectsAdd(CommandContext<CommandSourceStack> ctx, int duration, boolean ambient, boolean visible) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+
+        Identifier kitId = IdentifierArgument.getId(ctx, "kit");
+        SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
+        Optional<Kit> kit = kits.getKitFromId(kitId);
+
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
+
+        String id = StringArgumentType.getString(ctx, "id");
+        Holder.Reference<MobEffect> effect = ResourceArgument.getMobEffect(ctx, "effect");
+        int potency = IntegerArgumentType.getInteger(ctx, "potency");
+
+        kit.get().withStatusEffect(id, new MobEffectInstance(effect, duration, potency, ambient, visible));
+        kits.saveKit(kitId, kit.get(), true);
+
+        CommandFeedback.playYaySound(src);
+        src.sendSystemMessage(Component.empty()
+                .append(Component.literal("Added effect to kit ").withStyle(ChatFormatting.GREEN))
+                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
+        );
+
+        return 1;
+    }
+
+    private static int modifyEffectsRemove(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+
+        Identifier kitId = IdentifierArgument.getId(ctx, "kit");
+        SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
+        Optional<Kit> kit = kits.getKitFromId(kitId);
+
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
+
+        String id = StringArgumentType.getString(ctx, "id");
+
+        kit.get().withoutStatusEffect(id);
+        kits.saveKit(kitId, kit.get(), true);
+
+        CommandFeedback.playYaySound(src);
+        src.sendSystemMessage(Component.empty()
+                .append(Component.literal("Removed effect from kit ").withStyle(ChatFormatting.GREEN))
+                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
+        );
+
+        return 1;
+    }
+
+    private static int modifyEffectsClear(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+
+        Identifier kitId = IdentifierArgument.getId(ctx, "kit");
+        SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
+        Optional<Kit> kit = kits.getKitFromId(kitId);
+
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
+
+        kit.get().withoutStatusEffects();
+        kits.saveKit(kitId, kit.get(), true);
+
+        CommandFeedback.playYaySound(src);
+        src.sendSystemMessage(Component.empty()
+                .append(Component.literal("Removed all effects from kit ").withStyle(ChatFormatting.GREEN))
                 .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );

@@ -7,7 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import dev.diamond.tappaa.duel.Kit;
+import dev.diamond.tappaa.kit.Kit;
 import net.minecraft.commands.CommandSourceStack;
 
 import java.util.HashMap;

@@ -1,5 +1,6 @@
 package dev.diamond.tappaa.duel;
 
+import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.player.AbstractPlayerState;
 import dev.diamond.tappaa.player.Location;
 import dev.diamond.tappaa.player.PlayerProperties;

@@ -2,7 +2,7 @@ package dev.diamond.tappaa.group;
 
 import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.command.CommandFeedback;
-import dev.diamond.tappaa.duel.Kit;
+import dev.diamond.tappaa.kit.Kit;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;

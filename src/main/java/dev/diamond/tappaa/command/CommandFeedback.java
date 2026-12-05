@@ -2,7 +2,7 @@ package dev.diamond.tappaa.command;
 
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import dev.diamond.tappaa.TappaaUtil;
-import dev.diamond.tappaa.duel.Kit;
+import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupRequest;
 import dev.diamond.tappaa.group.QuickDuelGroup;

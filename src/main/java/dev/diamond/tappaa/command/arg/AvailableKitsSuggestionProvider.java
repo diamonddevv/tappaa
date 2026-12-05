@@ -4,7 +4,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import dev.diamond.tappaa.serial.SavedKits;
+import dev.diamond.tappaa.kit.SavedKits;
 import net.minecraft.commands.CommandSourceStack;
 
 import java.util.concurrent.CompletableFuture;

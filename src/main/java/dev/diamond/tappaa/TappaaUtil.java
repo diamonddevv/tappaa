@@ -1,7 +1,7 @@
 package dev.diamond.tappaa;
 
 import com.mojang.authlib.GameProfile;
-import dev.diamond.tappaa.duel.Kit;
+import dev.diamond.tappaa.kit.Kit;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;

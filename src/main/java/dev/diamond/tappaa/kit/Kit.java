@@ -1,10 +1,9 @@
-package dev.diamond.tappaa.duel;
+package dev.diamond.tappaa.kit;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.diamond.tappaa.Tappaa;
-import dev.diamond.tappaa.serial.SavedKits;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -12,6 +11,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -35,7 +35,6 @@ public class Kit {
     //       using other dependencies. if i can jij it its okie dokie.
 
     // todo: add attributes to kits
-    // todo: add status effects to kits
 
     public static final int HELMET_SLOT = 39;
     public static final int CHESTPLATE_SLOT = 38;
@@ -65,27 +64,30 @@ public class Kit {
             Codec.BOOL.fieldOf("mutable")           .forGetter(Kit::isMutable),
             Codec.BOOL.fieldOf("adventure")         .forGetter(Kit::getUsesAdventure),
             Codec.INT .fieldOf("spread_distance")   .forGetter(Kit::getSpreadDistance),
+            Codec.unboundedMap(Codec.STRING, MobEffectInstance.CODEC).fieldOf("status_effects").forGetter(Kit::getStatusEffects),
 
             UUIDUtil.CODEC.optionalFieldOf("author").forGetter(Kit::getAuthorUuid),
             ComponentSerialization.CODEC.optionalFieldOf("title").forGetter(Kit::getTitle)
     ).apply(instance, Kit::decodec));
 
     public static final int DEFAULT_KIT_LIVES = 3;
+
     public static final int DEFAULT_KIT_RESPAWN_TICKS = 5 * 20;
-
     private static final String IS_OF_KIT_CUSTOM_DATA_TAG = Tappaa.id("is_of_kit").toString();
+
     private static final String KIT_SLOT_CUSTOM_DATA_TAG = Tappaa.id("kit_slot").toString();
-
     private static final Identifier DEFAULT_KIT_ID = Tappaa.id("default");
-    private static final Identifier DEFAULT_NO_STACK_KIT_ID = Tappaa.id("no_kit"); // ironically, no kit is a kit
 
+    private static final Identifier DEFAULT_NO_STACK_KIT_ID = Tappaa.id("no_kit"); // ironically, no kit is a kit
     public HashMap<Integer, ItemStack> items;
+
     private int lives;
     private int respawnTicks;
     private boolean usesStacks;
     private boolean mutable;
     private boolean usesAdventureMode;
     private int spreadDistance;
+    private HashMap<String, MobEffectInstance> effects;
     private Optional<UUID> authorUuid;
     private Optional<Component> title;
 
@@ -100,9 +102,10 @@ public class Kit {
         this.spreadDistance = 0;
         this.authorUuid = Optional.empty();
         this.title = Optional.empty();
+        this.effects = new HashMap<>();
     }
 
-    private static Kit decodec(Map<Integer, ItemStack> stacks, int lives, int respawnTicks, boolean usesStacks, boolean overwriteable, boolean adventure, int spreadDistance, Optional<UUID> authorUuid, Optional<Component> title) {
+    private static Kit decodec(Map<Integer, ItemStack> stacks, int lives, int respawnTicks, boolean usesStacks, boolean overwriteable, boolean adventure, int spreadDistance, Map<String, MobEffectInstance> effects, Optional<UUID> authorUuid, Optional<Component> title) {
         Kit kit = new Kit();
 
         kit.items = new HashMap<>(stacks);
@@ -112,6 +115,7 @@ public class Kit {
         kit.mutable = overwriteable;
         kit.usesAdventureMode = adventure;
         kit.spreadDistance = spreadDistance;
+        kit.effects = new HashMap<>(effects);
         kit.authorUuid = authorUuid;
         kit.title = title;
 
@@ -195,6 +199,21 @@ public class Kit {
 
     public Kit withSpreadDistance(int spreadDistance) {
         this.spreadDistance = spreadDistance;
+        return this;
+    }
+
+    public Kit withStatusEffect(String id, MobEffectInstance mobEffectInstance) {
+        this.effects.put(id, mobEffectInstance);
+        return this;
+    }
+
+    public Kit withoutStatusEffect(String id) {
+        this.effects.remove(id);
+        return this;
+    }
+
+    public Kit withoutStatusEffects() {
+        this.effects = new HashMap<>();
         return this;
     }
 
@@ -318,6 +337,10 @@ public class Kit {
         return spreadDistance;
     }
 
+    private Map<String, MobEffectInstance> getStatusEffects() {
+        return effects;
+    }
+
     public Optional<UUID> getAuthorUuid() {
         return authorUuid;
     }
@@ -326,10 +349,16 @@ public class Kit {
         return title;
     }
 
-    public void copyToPlayer(ServerPlayer player) {
+
+
+    public void applyKitToPlayer(ServerPlayer player) {
 
         for (int i : this.items.keySet()) {
             player.getInventory().setItem(i, this.getItemForGiving(i));
+        }
+
+        for (MobEffectInstance effect : this.effects.values()) {
+            player.addEffect(effect);
         }
 
 
@@ -346,6 +375,7 @@ public class Kit {
                 .withUsesStacks(true)
                 .withAdventureMode(true)
                 .withSpreadDistance(0)
+                .withoutStatusEffects()
 
                 .withMutable(false)
                 .withTitle(Component.translatableWithFallback("kit.tappaa.default", "Default"))
@@ -374,6 +404,7 @@ public class Kit {
                 .withUsesStacks(true)
                 .withAdventureMode(false)
                 .withSpreadDistance(0)
+                .withoutStatusEffects()
 
                 .withMutable(false)
                 .withNoTitle()
@@ -387,6 +418,7 @@ public class Kit {
                 .withUsesStacks(false)
                 .withAdventureMode(false)
                 .withSpreadDistance(0)
+                .withoutStatusEffects()
 
                 .withMutable(false)
                 .withTitle(Component.translatableWithFallback("kit.tappaa.default_own_items", "Default Own Items"))

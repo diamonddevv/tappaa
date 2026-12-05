@@ -1,13 +1,10 @@
-package dev.diamond.tappaa.serial;
+package dev.diamond.tappaa.kit;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.diamond.tappaa.Tappaa;
-import dev.diamond.tappaa.duel.Kit;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.datafix.DataFixTypes;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 

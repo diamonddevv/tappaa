@@ -2,8 +2,8 @@ package dev.diamond.tappaa.duel;
 
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
+import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.mixin.FireworkRocketEntityAccessor;
-import dev.diamond.tappaa.serial.DuelStats;
 import it.unimi.dsi.fastutil.ints.IntList;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -30,6 +30,8 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public class Duel {
+
+    // todo: add teams. im not sure if this should be a rule on the kit..?
 
     public static final AttachmentType<UUID> DUEL_ID_ATTACHMENT = AttachmentRegistry.create(
             Tappaa.id("duel_id"),
@@ -238,7 +240,7 @@ public class Duel {
             player.removeAllEffects();
             resetHealthAndHunger(player);
             if (this.kit.getUsesStacks()) {
-                kit.copyToPlayer(player);
+                kit.applyKitToPlayer(player);
             } else {
                 Kit.setPlayerInventory(player, state.getPreDuelItems(), true);
             }
@@ -318,7 +320,7 @@ public class Duel {
             List<ItemStack> stacks = Kit.getCopyOfItems(player); // copy all the items the player has left..
             Kit.clearPlayerInventory(player, false); // clear them of everything
             if (this.kit.getUsesStacks()) {
-                kit.copyToPlayer(player); // copy all the items that were in the kit, including empty slots, to the player
+                kit.applyKitToPlayer(player); // copy all the items that were in the kit, including empty slots, to the player
             } else {
                 // restore to pre-duel inventory as if it were the kit
                 Kit.setPlayerInventory(player, state.getPreDuelItems(), true);
