@@ -90,7 +90,7 @@ public class CommandFeedback {
     /**
      * WILL NEED EXTRA WORK
      */
-    public static Component target_InvitedToGroupRequest(Group group, boolean duel, MinecraftServer server, Identifier kitId, Kit kit) {
+    public static Component target_InvitedToGroupRequest(Group group, ServerPlayer target, boolean duel, MinecraftServer server, Identifier kitId, Kit kit) {
 
         String acceptCommand = "group accept " + group.getGroupUuid();
         String declineCommand = "group decline " + group.getGroupUuid();
@@ -103,10 +103,10 @@ public class CommandFeedback {
                 .append(duel ? (
                         Component.empty()
                         .append(Component.literal("\nKit: ")).withStyle(ChatFormatting.GRAY)
-                        .append(TappaaUtil.kitComponent(server, kitId, kit))
+                        .append(TappaaUtil.kitComponent(server, target, kitId, kit))
                 ).withStyle(ChatFormatting.ITALIC) : Component.empty())
                 .append(Component.literal(
-                        (group.invitesExpire() ? " [Invite expires in " + ((int) Math.floor(GroupRequest.REQUEST_TIMEOUT_DURATION / 20f)) + "s]" : "uagwdkujaf") + "\n"
+                        (group.invitesExpire() ? " [Invite expires in " + ((int) Math.floor(GroupRequest.REQUEST_TIMEOUT_DURATION / 20f)) + "s]" : "") + "\n"
                 ).withStyle(ChatFormatting.ITALIC, ChatFormatting.GRAY))
                 .append(Component.literal("[ACCEPT]")
                         .withColor(TextColor.LIGHT_PURPLE)

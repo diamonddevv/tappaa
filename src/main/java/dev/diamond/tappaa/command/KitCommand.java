@@ -223,7 +223,7 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Items in kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(" updated to ").withStyle(ChatFormatting.GREEN))
                 .append(TappaaUtil.playerTextComponent(target,ChatFormatting.GOLD))
                 .append(Component.literal("'s inventory.").withStyle(ChatFormatting.GREEN))
@@ -269,7 +269,7 @@ public class KitCommand {
                 .append(Component.literal("Added ").withStyle(ChatFormatting.GREEN))
                 .append(TappaaUtil.itemStackComponent(stack)) // item
                 .append(Component.literal(" to kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );
 
@@ -301,7 +301,7 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Cleared slot in kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );
 
@@ -334,7 +334,7 @@ public class KitCommand {
                 .append(Component.literal("Added ").withStyle(ChatFormatting.GREEN))
                 .append(TappaaUtil.itemStackComponent(stack)) // item
                 .append(Component.literal(" to kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );
 
@@ -361,7 +361,7 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Created new empty kit as ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), id, template))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), id, template))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );
 
@@ -395,9 +395,9 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Created new kit as ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), id, template.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), id, template.get()))
                 .append(Component.literal(" using template ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), templateId, kits.getKitFromId(templateId).orElseThrow()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), templateId, kits.getKitFromId(templateId).orElseThrow()))
                 .append(Component.literal(" .").withStyle(ChatFormatting.GREEN))
         );
 
@@ -421,14 +421,14 @@ public class KitCommand {
             CommandFeedback.playYaySound(src);
             src.sendSystemMessage(Component.empty()
                     .append(Component.literal("Deleted kit ").withStyle(ChatFormatting.GREEN))
-                    .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                    .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                     .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
             );
         } else {
             CommandFeedback.playBadSound(src);
             src.sendSystemMessage(Component.empty()
                     .append(Component.literal("Failed to delete kit ").withStyle(ChatFormatting.DARK_RED))
-                    .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                    .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                     .append(Component.literal(" (this is probably a bug :[ ).").withStyle(ChatFormatting.DARK_RED))
             );
         }
@@ -457,7 +457,7 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Set lives of kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(" to ").withStyle(ChatFormatting.GREEN))
                 .append(Component.literal(String.valueOf(i)).withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
@@ -484,7 +484,7 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Set respawn ticks of kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(" to ").withStyle(ChatFormatting.GREEN))
                 .append(Component.literal(String.valueOf(i)).withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal(". (").withStyle(ChatFormatting.GREEN))
@@ -514,7 +514,7 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Set kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(" to use ").withStyle(ChatFormatting.GREEN))
                 .append(Component.literal(bl ? "each player's own items." : "kit items.").withStyle(ChatFormatting.GREEN))
         );
@@ -540,7 +540,7 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Set kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(" to use ").withStyle(ChatFormatting.GREEN))
                 .append(Component.literal(bl ? "adventure mode." : "survival mode.").withStyle(ChatFormatting.GREEN))
         );
@@ -567,7 +567,7 @@ public class KitCommand {
         if (i > 0) {
             src.sendSystemMessage(Component.empty()
                     .append(Component.literal("Set spawn spread radius of kit ").withStyle(ChatFormatting.GREEN))
-                    .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                    .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                     .append(Component.literal(" to ").withStyle(ChatFormatting.GREEN))
                     .append(Component.literal(String.valueOf(i)).withStyle(ChatFormatting.YELLOW))
                     .append(Component.literal(" blocks.").withStyle(ChatFormatting.GREEN))
@@ -575,7 +575,7 @@ public class KitCommand {
         } else {
             src.sendSystemMessage(Component.empty()
                     .append(Component.literal("Removed spawn spread radius of kit ").withStyle(ChatFormatting.GREEN))
-                    .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                    .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                     .append(Component.literal(" (players will start from their own positions)").withStyle(ChatFormatting.GREEN))
             );
         }
@@ -602,7 +602,7 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Set title of kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );
 
@@ -627,7 +627,7 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Cleared title of kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );
 
@@ -655,7 +655,7 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Added effect to kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );
 
@@ -681,7 +681,7 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Removed effect from kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );
 
@@ -705,7 +705,7 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Removed all effects from kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), kitId, kit.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );
 
@@ -731,7 +731,7 @@ public class KitCommand {
                                 Component.literal(kitId.toString())
                 ).withStyle(ChatFormatting.YELLOW))
                 .append(Component.literal("]").withStyle(ChatFormatting.GREEN)));
-        src.sendSystemMessage(TappaaUtil.kitInfoComponent(src.getServer(), kitId, kit.get()));
+        src.sendSystemMessage(TappaaUtil.kitInfoComponent(src.getServer(), src.getPlayer(), kitId, kit.get()));
 
         return 1;
     }

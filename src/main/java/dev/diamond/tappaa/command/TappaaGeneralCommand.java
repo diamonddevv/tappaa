@@ -333,7 +333,7 @@ public class TappaaGeneralCommand {
         src.sendSystemMessage(
                 Component.empty()
                         .append(Component.literal("Inspecting kit "))
-                        .append(TappaaUtil.kitComponent(ctx.getSource().getServer(), kitId, kit.get()))
+                        .append(TappaaUtil.kitComponent(ctx.getSource().getServer(), src.getPlayer(), kitId, kit.get()))
                         .append(Component.literal(". (This does nothing so far)"))
         );
 

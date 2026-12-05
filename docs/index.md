@@ -29,7 +29,7 @@ tappaa is a mod designed to facilitate server-style duels between players, all w
 <hr>
 
 <ul style="font-size:18pt;text-align:center;list-style: none">
-    <li> <a href="commands">usage</a> </li>
+    <li> <a href="commands">usage (v0.2.4)</a> </li>
 </ul>
 
 <hr>

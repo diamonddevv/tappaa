@@ -337,7 +337,7 @@ public class Kit {
         return spreadDistance;
     }
 
-    private Map<String, MobEffectInstance> getStatusEffects() {
+    public Map<String, MobEffectInstance> getStatusEffects() {
         return effects;
     }
 

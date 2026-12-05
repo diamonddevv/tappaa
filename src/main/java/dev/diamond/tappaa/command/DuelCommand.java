@@ -111,7 +111,7 @@ public class DuelCommand {
             }
 
             duelGroup.invite(target);
-            target.sendSystemMessage(CommandFeedback.target_InvitedToGroupRequest(duelGroup, true, ctx.getSource().getServer(), kitId, kit.get()));
+            target.sendSystemMessage(CommandFeedback.target_InvitedToGroupRequest(duelGroup, target, true, ctx.getSource().getServer(), kitId, kit.get()));
         }
 
 

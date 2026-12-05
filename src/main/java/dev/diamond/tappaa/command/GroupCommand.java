@@ -147,7 +147,7 @@ public class GroupCommand {
             }
 
             group.get().invite(target);
-            target.sendSystemMessage(CommandFeedback.target_InvitedToGroupRequest(group.get(), false, ctx.getSource().getServer(), null, null));
+            target.sendSystemMessage(CommandFeedback.target_InvitedToGroupRequest(group.get(), target, false, ctx.getSource().getServer(), null, null));
 
 
             group.get().broadcastMessage(CommandFeedback.broadcast_InvitedToGroup(group.get(), target), false);

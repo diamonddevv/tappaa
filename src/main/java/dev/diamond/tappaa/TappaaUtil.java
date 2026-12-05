@@ -17,12 +17,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -75,7 +79,7 @@ public class TappaaUtil {
         ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowItem(ItemStackTemplate.fromStack(stack))));
     }
 
-    public static MutableComponent kitComponent(MinecraftServer server, Identifier kitId, Kit kit) {
+    public static MutableComponent kitComponent(MinecraftServer server, @Nullable ServerPlayer target, Identifier kitId, Kit kit) {
         return (Component.empty()
                 .append(Component.literal("[").withStyle(ChatFormatting.GREEN))
                 .append(
@@ -87,10 +91,10 @@ public class TappaaUtil {
                                 ).withStyle(ChatFormatting.YELLOW)
                 )
                 .append(Component.literal("]").withStyle(ChatFormatting.GREEN))
-        ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(kitInfoComponent(server, kitId, kit))));
+        ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(kitInfoComponent(server, target, kitId, kit))));
     }
 
-    public static MutableComponent kitInfoComponent(MinecraftServer server, Identifier kitId, Kit kit) {
+    public static MutableComponent kitInfoComponent(MinecraftServer server, ServerPlayer target, Identifier kitId, Kit kit) {
         MutableComponent component = Component.empty();
 
         if (kit.getAuthorUuid().isPresent()) {
@@ -113,12 +117,23 @@ public class TappaaUtil {
         if (kit.getSpreadDistance() > 0)
             component.append("Random spawn distance from duel origin: " + kit.getSpreadDistance() + " blocks\n");
 
+        if (!kit.getStatusEffects().isEmpty() && target != null) {
+            component.append("Effects:");
+            for (MobEffectInstance effect : kit.getStatusEffects().values()) {
+                component.append("\n  ");
+                component.append(Component.translatable(
+                        "potion.withDuration",
+                        PotionContents.getPotionDescription(effect.getEffect(), effect.getAmplifier()),
+                        MobEffectUtil.formatDuration(effect, 1, target.level().tickRateManager().tickrate())
+                ).withStyle(effect.getEffect().value().getCategory().getTooltipFormatting()));
+            }
+        }
+
         if (kit.getUsesStacks()) {
             component.append("Items:");
             if (!kit.items.isEmpty()) {
                 for (ItemStack stack : kit.items.values()) {
-                    component.append("\n");
-                    component.append("  ");
+                    component.append("\n  ");
                     component.append(itemStackComponent(stack));
                     component.append(" x ");
                     component.append(String.valueOf(stack.count()));
