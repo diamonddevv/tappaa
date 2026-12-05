@@ -219,8 +219,9 @@ public class Duel {
 
             resetHealthAndHunger(player);
 
-            Kit.clearPlayerOfKitTaggedItems(player);
+            Kit.clearPlayerInventory(player, true);
             List<ItemStack> stacks = Kit.getCopyOfItems(player);
+            Kit.clearPlayerInventory(player, false);
             Kit.setPlayerInventory(player, state.getPreDuelItems(), false);
             stacks.forEach(player.getInventory()::add);
 
