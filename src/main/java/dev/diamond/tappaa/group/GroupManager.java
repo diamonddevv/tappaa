@@ -29,9 +29,9 @@ public class GroupManager {
         return group;
     }
 
-    public Group createQuickDuelGroup(ServerPlayer owner, Kit kit) {
+    public QuickDuelGroup createQuickDuelGroup(ServerPlayer owner, Kit kit) {
         UUID uuid = UUID.randomUUID();
-        Group group = new QuickDuelGroup(uuid, owner, kit);
+        QuickDuelGroup group = new QuickDuelGroup(uuid, owner, kit);
         this.groups.put(uuid, group);
         return group;
     }

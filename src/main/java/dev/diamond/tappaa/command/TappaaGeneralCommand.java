@@ -8,6 +8,7 @@ import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.duel.*;
 import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupManager;
+import dev.diamond.tappaa.group.QuickDuelGroup;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.maailma.ILikeMossItsANiceBlock;
 import dev.diamond.tappaa.kit.SavedKits;
@@ -63,7 +64,9 @@ public class TappaaGeneralCommand {
                                 )
                         ).then(
                                 literal("forceduel").then(
-                                        argument("player", EntityArgument.player()).executes(TappaaGeneralCommand::devForceDuelDirect)
+                                        argument("player", EntityArgument.player()).then(
+                                                KitCommand.kitArgument(false).executes(TappaaGeneralCommand::devForceDuelDirect)
+                                        )
                                 )
                         ).then(
                                 literal("mmmmmossssss").executes(TappaaGeneralCommand::devTestWorldTp)
@@ -237,15 +240,20 @@ public class TappaaGeneralCommand {
             throw CommandFeedback.ERROR_OTHER_IN_DUEL.create();
         }
 
+        Identifier kitId = IdentifierArgument.getId(ctx, "kit");
+        Optional<Kit> kit = SavedKits.getSavedKits(ctx.getSource().getServer()).getKitFromId(kitId);
+
+        KitCommand.assertKitExists(ctx, kit);
+
 
         target.sendSystemMessage(Component.empty()
                 .append(Component.literal("You are forcefully dueling ").withStyle(ChatFormatting.GREEN))
                 .append(TappaaUtil.playerTextComponent(src, ChatFormatting.GOLD))
         );
 
-        Group duelGroup = GroupManager.INSTANCE.createGroup(src);
+        QuickDuelGroup duelGroup = GroupManager.INSTANCE.createQuickDuelGroup(src, kit.get());
         duelGroup.addToGroup(target);
-        DuelManager.INSTANCE.createDuelFromGroup(duelGroup, Kit.defaultKit(), false);
+        DuelManager.INSTANCE.createDuelFromGroup(duelGroup, kit.get(), true);
 
         return 1;
     }

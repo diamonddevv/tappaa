@@ -220,6 +220,7 @@ public class Duel {
             state.getGamemodeTempProp().revert();
 
             resetHealthAndHunger(player);
+            player.removeAllEffects();
 
             Kit.clearPlayerInventory(player, true);
             List<ItemStack> stacks = Kit.getCopyOfItems(player);

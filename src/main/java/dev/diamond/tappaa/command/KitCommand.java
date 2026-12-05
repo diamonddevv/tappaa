@@ -116,14 +116,14 @@ public class KitCommand {
                                                                                 argument("duration", IntegerArgumentType.integer(0))
                                                                                         .executes(src -> KitCommand.modifyEffectsAdd(src, IntegerArgumentType.getInteger(src, "duration"), false, false)).then(
                                                                                                 argument("ambient", BoolArgumentType.bool()).then(
-                                                                                                        argument("hidden", BoolArgumentType.bool()).executes(src ->
+                                                                                                        argument("visible", BoolArgumentType.bool()).executes(src ->
                                                                                                                 KitCommand.modifyEffectsAdd(src, IntegerArgumentType.getInteger(src, "duration"), BoolArgumentType.getBool(src, "ambient"), BoolArgumentType.getBool(src, "visible")))
                                                                                                 )
                                                                                         )
                                                                         ).then(
                                                                                 literal("infinite").executes(src -> KitCommand.modifyEffectsAdd(src, -1, false, false)).then(
                                                                                         argument("ambient", BoolArgumentType.bool()).then(
-                                                                                                argument("hidden", BoolArgumentType.bool()).executes(src ->
+                                                                                                argument("visible", BoolArgumentType.bool()).executes(src ->
                                                                                                         KitCommand.modifyEffectsAdd(src, -1, BoolArgumentType.getBool(src, "ambient"), BoolArgumentType.getBool(src, "visible")))
                                                                                         )
                                                                                 )
@@ -352,7 +352,7 @@ public class KitCommand {
             throw CommandFeedback.ERROR_KIT_ALREADY_EXISTS.create();
         }
 
-        Kit template = Kit.emptyKit();
+        Kit template = Kit.emptyKit().copy();
         template.withMutable(true);
         template.withNoTitle();
         if (src.isPlayer()) template.withAuthor(src.getPlayer().getUUID());
@@ -387,15 +387,16 @@ public class KitCommand {
             throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
-        template.get().withMutable(true);
-        template.get().withNoTitle();
-        if (src.isPlayer()) template.get().withAuthor(src.getPlayer().getUUID());
-        kits.saveKit(id, template.get(), false);
+        Kit newKit = template.get().copy();
+        newKit.withMutable(true);
+        newKit.withNoTitle();
+        if (src.isPlayer()) newKit.withAuthor(src.getPlayer().getUUID());
+        kits.saveKit(id, newKit, false);
 
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Created new kit as ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), id, template.get()))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), id, newKit))
                 .append(Component.literal(" using template ").withStyle(ChatFormatting.GREEN))
                 .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), templateId, kits.getKitFromId(templateId).orElseThrow()))
                 .append(Component.literal(" .").withStyle(ChatFormatting.GREEN))

@@ -364,6 +364,23 @@ public class Kit {
 
     }
 
+    public Kit copy() {
+        Kit kit = new Kit();
+
+        kit.items = new HashMap<>(this.items);
+        kit.lives = this.lives;
+        kit.respawnTicks = this.respawnTicks;
+        kit.usesStacks = this.usesStacks;
+        kit.mutable = this.mutable;
+        kit.usesAdventureMode = this.usesAdventureMode;
+        kit.spreadDistance = this.spreadDistance;
+        kit.effects = new HashMap<>(this.effects);
+        kit.authorUuid = this.authorUuid;
+        kit.title = this.title;
+
+        return kit;
+    }
+
     public static boolean isSlotOkay(int slot) {
         return slot >= 0 && slot <= OFFHAND_SLOT;
     }

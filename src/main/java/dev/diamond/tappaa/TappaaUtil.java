@@ -127,6 +127,7 @@ public class TappaaUtil {
                         MobEffectUtil.formatDuration(effect, 1, target.level().tickRateManager().tickrate())
                 ).withStyle(effect.getEffect().value().getCategory().getTooltipFormatting()));
             }
+            component.append("\n");
         }
 
         if (kit.getUsesStacks()) {
