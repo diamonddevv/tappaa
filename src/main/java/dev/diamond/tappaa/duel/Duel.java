@@ -33,6 +33,8 @@ public class Duel {
 
     // todo: add teams. im not sure if this should be a rule on the kit..?
 
+    // todo: rewrite code that handles giving kit items to use PlayerProperty system. It also still duplicates items that were already on the player before a duel..
+
     public static final AttachmentType<UUID> DUEL_ID_ATTACHMENT = AttachmentRegistry.create(
             Tappaa.id("duel_id"),
             builder -> builder
