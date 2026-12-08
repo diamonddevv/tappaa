@@ -2,6 +2,7 @@ package dev.diamond.tappaa.duel;
 
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
+import dev.diamond.tappaa.group.GroupTeam;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.mixin.FireworkRocketEntityAccessor;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -32,8 +33,12 @@ import java.util.function.Predicate;
 public class Duel {
 
     // todo: add teams. im not sure if this should be a rule on the kit..?
-
-    // todo: rewrite code that handles giving kit items to use PlayerProperty system. It also still duplicates items that were already on the player before a duel..
+    //       okay, so i thought about it. no, they shouldn't be on kits, but they should
+    //       require that you be in a group. this already groups together eligible players,
+    //       and from there you can create teams for players.
+    //       if i can figure out individual glowing, i might add that too. but its not a priority.
+    //       otherwise maybe i could send particles at a player to only some others, but that
+    //       is likely similar if not more complex code for less effect.
 
     public static final AttachmentType<UUID> DUEL_ID_ATTACHMENT = AttachmentRegistry.create(
             Tappaa.id("duel_id"),
@@ -59,6 +64,7 @@ public class Duel {
         this.uuid = uuid;
         this.server = server;
         this.kit = kit;
+
         this.players = new HashMap<>();
 
         this.initialLives = kit.getLives();
@@ -134,10 +140,20 @@ public class Duel {
         getPlayers().forEach(consumer);
     }
 
-    public void checkDuelStatus() {
+    public List<PlayerDuelState> matches(Predicate<PlayerDuelState> statePredicate) {
+        return players.values().stream().filter(statePredicate).toList();
+    }
+
+    public void checkDuelCanEnd() {
         long playersAlive = countPlayerStates(PlayerDuelState::hasRemainingLives);
         if (playersAlive == 1) {
             endDuel(false);
+            return;
+        }
+
+        if (allInTeamAndSameTeamFromStates(matches(PlayerDuelState::hasRemainingLives))) {
+            endDuel(false);
+            return;
         }
     }
 
@@ -160,6 +176,9 @@ public class Duel {
     }
 
     public void endDuel(boolean endedEarly) {
+
+        GroupTeam groupTeam = matches(PlayerDuelState::hasRemainingLives).getFirst().getTeam();
+        boolean teamVictory = groupTeam != null;
 
         Component leaderboardMessage = resolveFinalLeaderboardComponent(3);
 
@@ -213,7 +232,7 @@ public class Duel {
                 state.setAwaitingRespawn(false);
                 restorePlayerToPreDuel(player);
             });
-            checkDuelStatus();
+            checkDuelCanEnd();
         }
     }
 
@@ -311,7 +330,7 @@ public class Duel {
             state.setLastDeathTime(this.timerTicks);
         });
 
-        checkDuelStatus();
+        checkDuelCanEnd();
     }
 
     public void onRespawn(ServerPlayer player) {
@@ -354,6 +373,14 @@ public class Duel {
         withState(killer, PlayerDuelState::incrementKills);
     }
 
+    public boolean allInTeamAndSameTeamFromStates(List<PlayerDuelState> states) {
+        Optional<GroupTeam> target = states.stream().findFirst().map(PlayerDuelState::getTeam);
+        return states.stream().allMatch(state -> {
+            GroupTeam groupTeam = state.getTeam();
+            return target.isPresent() && groupTeam == target.get();
+        });
+    }
+
     public static void spawnKillFirework(ServerPlayer player) {
         List<FireworkExplosion> explosions = new ArrayList<>();
         explosions.add(new FireworkExplosion(FireworkExplosion.Shape.BURST, IntList.of(
@@ -392,9 +419,12 @@ public class Duel {
             if (i >= players.size()) break;
 
             ServerPlayer player = players.get(i);
+            PlayerDuelState state = getDuelState(player);
+            GroupTeam groupTeam = state.getTeam();
 
             component.append(Component.literal((i + 1) + ") ").withStyle(ChatFormatting.YELLOW));
-            component.append(TappaaUtil.playerTextComponent(player, 16, ChatFormatting.GOLD));
+            if (groupTeam != null) component.append(groupTeam.getPrefixComponent()).append(" ");
+            component.append(TappaaUtil.playerTextComponent(player, 16, groupTeam == null ? ChatFormatting.GOLD : groupTeam.getFormatting()));
             component.append(Component.literal(": ").withStyle(ChatFormatting.YELLOW));
             component.append(getStatsDisplayComponent(player, false));
             component.append(Component.literal("\n"));

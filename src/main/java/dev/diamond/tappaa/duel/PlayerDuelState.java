@@ -1,6 +1,7 @@
 package dev.diamond.tappaa.duel;
 
-import dev.diamond.tappaa.kit.Kit;
+import dev.diamond.tappaa.group.GroupManager;
+import dev.diamond.tappaa.group.GroupTeam;
 import dev.diamond.tappaa.player.AbstractPlayerState;
 import dev.diamond.tappaa.player.Location;
 import dev.diamond.tappaa.player.PlayerProperties;
@@ -11,6 +12,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 
@@ -26,6 +28,7 @@ public class PlayerDuelState extends AbstractPlayerState {
     private int deaths;
     private int totemPops;
 
+    private GroupTeam groupTeam;
     private int lastDeathTime;
     private int respawnTimer;
     private boolean awaitingRespawn;
@@ -48,6 +51,7 @@ public class PlayerDuelState extends AbstractPlayerState {
         this.deaths = 0;
         this.totemPops = 0;
 
+        this.groupTeam = GroupManager.INSTANCE.getGroup(player).map(group -> group.getTeam(player)).orElse(null);
         this.respawnTimer = 0;
         this.lastDeathTime = 0;
         this.awaitingRespawn = false;
@@ -89,6 +93,10 @@ public class PlayerDuelState extends AbstractPlayerState {
 
     public int remainingLives() {
         return this.lives;
+    }
+
+    public @Nullable GroupTeam getTeam() {
+        return groupTeam;
     }
 
     public void setRespawnTimer(int ticks) {

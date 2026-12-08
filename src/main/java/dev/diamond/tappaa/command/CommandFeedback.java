@@ -36,6 +36,8 @@ import net.minecraft.sounds.SoundEvents;
  */
 public class CommandFeedback {
 
+    // todo: create language keys for all the errors
+
     public static final SimpleCommandExceptionType ERROR_FUCK_YOU                       = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.general.fuck_you", "This command deliberately threw an error. It's probably getting reworked."));
     public static final SimpleCommandExceptionType ERROR_ALREADY_IN_GROUP               = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.already_in", "You are already in a group!"));
     public static final SimpleCommandExceptionType ERROR_NOT_IN_GROUP                   = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.group.not_in", "You are not in a group!"));

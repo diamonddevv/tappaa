@@ -30,6 +30,7 @@ public class Group {
     private final UUID ownerUuid;
     private final Collection<UUID> memberUuids;
     private final ConcurrentHashMap<UUID, GroupRequest> requests;
+    private final HashMap<UUID, GroupTeam> teams;
 
     public Group(UUID uuid, ServerPlayer owner) {
         this.uuid = uuid;
@@ -41,6 +42,8 @@ public class Group {
         this.requests = new ConcurrentHashMap<>(); // since we need to remove invites on the fly, this needs to be concurrent as to not throw ConcurrentModificationException
         this.duelUuid = null;
         this.invitesExpire = true;
+
+        this.teams = new HashMap<>();
 
         addToGroup(owner);
     }
@@ -133,6 +136,23 @@ public class Group {
             }
         }
     }
+
+    public void addToTeam(GroupTeam groupTeam, ServerPlayer player) {
+        teams.put(player.getUUID(), groupTeam);
+    }
+
+    public void removeFromTeam(ServerPlayer player) {
+        teams.remove(player.getUUID());
+    }
+
+    public boolean isInTeam(GroupTeam groupTeam, ServerPlayer player) {
+        return teams.get(player.getUUID()) == groupTeam;
+    }
+
+    public GroupTeam getTeam(ServerPlayer player) {
+        return teams.getOrDefault(player.getUUID(), null);
+    }
+
 
     public void invite(ServerPlayer player) {
         requests.put(player.getUUID(), new GroupRequest(this, player.getUUID(), this.invitesExpire ? GroupRequest.REQUEST_TIMEOUT_DURATION : -1));

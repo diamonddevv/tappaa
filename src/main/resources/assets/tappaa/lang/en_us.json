@@ -2,6 +2,14 @@
     "kit.tappaa.default": "Default",
     "kit.tappaa.default_own_items": "Default Own Items",
 
+    "team.tappaa.red": "Red Team",
+    "team.tappaa.orange": "Orange Team",
+    "team.tappaa.yellow": "Yellow Team",
+    "team.tappaa.green": "Green Team",
+    "team.tappaa.blue": "Blue Team",
+    "team.tappaa.purple": "Purple Team",
+    "team.tappaa.white": "White Team",
+    "team.tappaa.gray": "Gray Team",
 
     "msg.tappaa.group.invited.single.source": "Invited %s to the group.",
     "msg.tappaa.group.invited.single.broadcast": "%s invited %s to the group.",

@@ -100,6 +100,18 @@ public class DuelManager {
                 if (duel.get().isInPregame()) return false;
 
                 Entity aggressor = damageSource.getEntity();
+
+                if (aggressor instanceof ServerPlayer playerAggressor) {
+                    PlayerDuelState aggressorState = duel.get().getDuelState(playerAggressor);
+                    PlayerDuelState victimState = duel.get().getDuelState(player);
+
+                    if (aggressorState.getTeam() != null && victimState.getTeam() != null) {
+                        if (aggressorState.getTeam() == victimState.getTeam()) {
+                            return false;
+                        }
+                    }
+                }
+
                 return !(aggressor instanceof ServerPlayer aggressorPlayer) ||
                         duel.get().involvesPlayer(aggressorPlayer);
             }

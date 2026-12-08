@@ -5,10 +5,12 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
+import dev.diamond.tappaa.command.arg.TeamSuggestionProvider;
 import dev.diamond.tappaa.duel.*;
 import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.QuickDuelGroup;
+import dev.diamond.tappaa.group.GroupTeam;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.maailma.ILikeMossItsANiceBlock;
 import dev.diamond.tappaa.kit.SavedKits;
@@ -61,6 +63,12 @@ public class TappaaGeneralCommand {
                         ).then(
                                 literal("forceinvite").then(
                                         argument("players", EntityArgument.players()).executes(TappaaGeneralCommand::devForceInvite)
+                                )
+                        ).then(
+                                literal("forceteam").then(
+                                        argument("player", EntityArgument.player()).then(
+                                                TeamSuggestionProvider.teamArgument().executes(TappaaGeneralCommand::devForceTeam)
+                                        ).executes(TappaaGeneralCommand::devForceTeam)
                                 )
                         ).then(
                                 literal("forceduel").then(
@@ -215,10 +223,6 @@ public class TappaaGeneralCommand {
         ServerPlayer src = ctx.getSource().getPlayerOrException();
 
         Optional<Group> group = GroupManager.INSTANCE.getGroup(src);
-        if (group.isPresent()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_ALREADY_IN_GROUP.create();
-        }
 
         Optional<Duel> duel = DuelManager.INSTANCE.getDuel(src);
         if (duel.isPresent()) {
@@ -230,8 +234,10 @@ public class TappaaGeneralCommand {
 
         Optional<Group> targetGroup = GroupManager.INSTANCE.getGroup(target);
         if (targetGroup.isPresent()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_OTHER_IN_GROUP.create();
+            if (!(group.isPresent() && targetGroup.equals(group))) {
+                CommandFeedback.playBadSound(src);
+                throw CommandFeedback.ERROR_OTHER_IN_GROUP.create();
+            }
         }
 
         Optional<Duel> targetDuel = DuelManager.INSTANCE.getDuel(target);
@@ -251,9 +257,60 @@ public class TappaaGeneralCommand {
                 .append(TappaaUtil.playerTextComponent(src, ChatFormatting.GOLD))
         );
 
-        QuickDuelGroup duelGroup = GroupManager.INSTANCE.createQuickDuelGroup(src, kit.get());
-        duelGroup.addToGroup(target);
-        DuelManager.INSTANCE.createDuelFromGroup(duelGroup, kit.get(), true);
+        if (group.isEmpty()) {
+            QuickDuelGroup duelGroup = GroupManager.INSTANCE.createQuickDuelGroup(src, kit.get());
+            duelGroup.addToGroup(target);
+            DuelManager.INSTANCE.createDuelFromGroup(duelGroup, kit.get(), true);
+        } else {
+            if (target != src) group.get().addToGroup(target);
+            DuelManager.INSTANCE.createDuelFromGroup(group.get(), kit.get(), false);
+        }
+
+        return 1;
+    }
+
+    private static int devForceTeam(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer src = ctx.getSource().getPlayerOrException();
+
+
+        ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
+
+        Optional<Group> targetGroup = GroupManager.INSTANCE.getGroup(target);
+        if (targetGroup.isEmpty()) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_OTHER_NOT_IN_GROUP.create();
+        }
+
+        Optional<Duel> targetDuel = DuelManager.INSTANCE.getDuel(target);
+        if (targetDuel.isPresent()) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_OTHER_IN_DUEL.create();
+        }
+
+        GroupTeam groupTeam;
+        try {
+            groupTeam = TeamSuggestionProvider.getTeam(ctx);
+        } catch (Exception _) {
+            groupTeam = null;
+        }
+
+        CommandFeedback.playYaySound(src);
+        if (groupTeam != null) {
+            targetGroup.get().addToTeam(groupTeam, target);
+
+            target.sendSystemMessage(Component.empty()
+                    .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
+                    .append(Component.literal(" is now in ").withStyle(ChatFormatting.GREEN))
+                    .append(groupTeam.getComponent())
+            );
+        } else {
+            targetGroup.get().removeFromTeam(target);
+
+            target.sendSystemMessage(Component.empty()
+                    .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
+                    .append(Component.literal(" is now in no team.").withStyle(ChatFormatting.GREEN))
+            );
+        }
 
         return 1;
     }
@@ -337,14 +394,6 @@ public class TappaaGeneralCommand {
 
         KitCommand.assertKitExists(ctx, kit);
 
-        CommandFeedback.playYaySound(src);
-        src.sendSystemMessage(
-                Component.empty()
-                        .append(Component.literal("Inspecting kit "))
-                        .append(TappaaUtil.kitComponent(ctx.getSource().getServer(), src.getPlayer(), kitId, kit.get()))
-                        .append(Component.literal(". (This does nothing so far)"))
-        );
-
-        return 1;
+        throw CommandFeedback.ERROR_FUCK_YOU.create();
     }
 }

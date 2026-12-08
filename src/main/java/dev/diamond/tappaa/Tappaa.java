@@ -27,7 +27,7 @@ public class Tappaa implements ModInitializer {
 		GroupManager.registerGroupEvents();
 		DuelManager.registerDuelingEvents();
 
-        LOGGER.info("{} (done loading)", pickThingToSayOnLoad(System.currentTimeMillis()));
+        LOGGER.info("{} (done loading tappaa)", pickThingToSayOnLoad(System.currentTimeMillis()));
 	}
 
 	public static Identifier id(String path) {
@@ -59,7 +59,8 @@ public class Tappaa implements ModInitializer {
 				"thanks to the people who helped test!",
 				"check the wiki",
 				"i am once again breaking the kit format",
-				"ILikeMossItsANiceBlock.java"
+				"ILikeMossItsANiceBlock.java",
+				"we got a number one victory royale, yeah tappaa we boutta get down"
 		};
 
 		return lines[Math.toIntExact(l % lines.length)];
