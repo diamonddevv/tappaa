@@ -193,7 +193,7 @@ public class Kit {
 
     public static void setPlayerInventory(ServerPlayer player, HashMap<Integer, ItemStack> stacks) {
         for (int slot : stacks.keySet()) {
-            ItemStack stack = stacks.get(slot);
+            ItemStack stack = stacks.get(slot).copy();
             player.getInventory().setItem(slot, stack);
         }
     }

@@ -353,7 +353,6 @@ public class Duel {
             // the kit ignores empty slots now, so we dont
             // need to give back the items the player gained during the duel
 
-
             // clear player of kit items
             Kit.clearPlayerInventory(player, true);
 

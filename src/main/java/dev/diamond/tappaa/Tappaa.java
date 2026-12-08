@@ -41,6 +41,8 @@ public class Tappaa implements ModInitializer {
 				"what",
 				"bing bong",
 				"yes",
+				"no",
+				"ask again later",
 				"are you proud of me",
 				"anteeksi missä kirjasto on",
 				"this is an entirely serious mod",
@@ -60,7 +62,9 @@ public class Tappaa implements ModInitializer {
 				"check the wiki",
 				"i am once again breaking the kit format",
 				"ILikeMossItsANiceBlock.java",
-				"we got a number one victory royale, yeah tappaa we boutta get down"
+				"we got a number one victory royale, yeah tappaa we boutta get down",
+				"scotland forever",
+				"alba gu bràth"
 		};
 
 		return lines[Math.toIntExact(l % lines.length)];

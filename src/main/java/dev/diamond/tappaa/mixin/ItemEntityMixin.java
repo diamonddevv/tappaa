@@ -47,10 +47,10 @@ public abstract class ItemEntityMixin extends Entity {
                     // players in a duel can only pick up their OWN items
                     // (or items with no owner - mined blocks..)
 
-                    if (owner == null) return; // the item has no owner
-                    if (owner == player                                         // owner is this player trying to pick the item up
+                    if (owner == null) return; // the item has no owner, its fine
+                    if (owner.getUUID() == player.getUUID()                     // owner is this player trying to pick the item up
                             && playerDuel.isPresent()                           // player is in a duel
-                            && itemDuelUuid.get() == playerDuel.get().getUuid() // player's duel matches the item's duel
+                            && itemDuelUuid.get().equals(playerDuel.get().getUuid()) // player's duel matches the item's duel
                     ) return;
 
                     // if neither of the above cases passed, the player cant pick the item up.
