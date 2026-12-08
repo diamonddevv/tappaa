@@ -14,6 +14,7 @@ layout: default
 <a href="https://github.com/diamonddevv/tappaa"> <img alt="Github Repo" src="https://img.shields.io/badge/github-repo-blue?style=flat-square&logo=github&link=https%3A%2F%2Fgithub.com%2Fdiamonddevv%2Ftappaa%2F"> </a>
 <a href="https://modrinth.com/project/XuOmlpzu"> <img alt="Modrinth Version" src="https://img.shields.io/modrinth/v/XuOmlpzu?style=flat-square&logo=modrinth&link=https%3A%2F%2Fmodrinth.com%2Fmod%2FXuOmlpzu"> </a>
 
+<br>
 <a href="https://modrinth.com/mod/fabric-api"> <img alt="Requires Fabric API" src="https://img.shields.io/badge/Requires Fabric%20API-dbd0b4?style=for-the-badge"> </a>
 
 
