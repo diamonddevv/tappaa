@@ -18,7 +18,7 @@ public class PlayerProperties {
         }
 
         @Override
-        public void applyTemporary(ServerPlayer player, Location property) {
+        public void apply(ServerPlayer player, Location property) {
             TappaaUtil.teleportPlayer(player, property.level(), property.pos());
         }
     };
@@ -30,7 +30,7 @@ public class PlayerProperties {
         }
 
         @Override
-        public void applyTemporary(ServerPlayer player, GameType property) {
+        public void apply(ServerPlayer player, GameType property) {
             player.setGameMode(property);
         }
     };
@@ -42,13 +42,9 @@ public class PlayerProperties {
         }
 
         @Override
-        public void applyTemporary(ServerPlayer player, HashMap<Integer, ItemStack> property) {
-            Kit.setPlayerInventory(player, property, true);
-        }
-
-        @Override
-        public void applyReversion(ServerPlayer player, HashMap<Integer, ItemStack> property) {
-            Kit.setPlayerInventory(player, property, false);
+        public void apply(ServerPlayer player, HashMap<Integer, ItemStack> property) {
+            Kit.clearPlayerInventory(player, false);
+            Kit.setPlayerInventory(player, property);
         }
     };
 

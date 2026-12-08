@@ -74,7 +74,7 @@ public class Duel {
             PlayerDuelState state = new PlayerDuelState(this, player, this.initialLives, owner);
 
             state.getGamemodeTempProp().setTemporary(kit.getUsesAdventure() ? GameType.ADVENTURE : GameType.SURVIVAL);
-
+            state.getItemsTempProp().setTemporary(kit.prepareKitItems(player, this));
 
             this.players.put(player.getUUID(), state);
             setDuelAttachment(player);
@@ -224,11 +224,14 @@ public class Duel {
             resetHealthAndHunger(player);
             player.removeAllEffects();
 
-            Kit.clearPlayerInventory(player, true);
-            List<ItemStack> stacks = Kit.getCopyOfItems(player);
-            Kit.clearPlayerInventory(player, false);
-            Kit.setPlayerInventory(player, state.getPreDuelItems(), false);
+
+            // we're putting the player back to what they had before the duel,
+            // so we need to make sure we give them everything they got during the duel
+
+            List<ItemStack> stacks = Kit.getCopyOfItems(player, true);
+            state.getItemsTempProp().revert();
             stacks.forEach(player.getInventory()::add);
+
 
             state.getLocationTempProp().revert();
         });
@@ -242,11 +245,10 @@ public class Duel {
 
             player.removeAllEffects();
             resetHealthAndHunger(player);
-            if (this.kit.getUsesStacks()) {
-                kit.applyKitToPlayer(player);
-            } else {
-                Kit.setPlayerInventory(player, state.getPreDuelItems(), true);
-            }
+            kit.applyKitEffectsToPlayer(player);
+
+            fixPlayerItemsForDueling(player);
+
             player.sendSystemMessage(Component.literal("Starting duel!").withStyle(ChatFormatting.YELLOW));
 
         }));
@@ -318,19 +320,27 @@ public class Duel {
 
             player.removeAllEffects();
             state.getLocationTempProp().applyTemporary();
+            kit.applyKitEffectsToPlayer(player);
 
-            Kit.clearPlayerInventory(player, true); // remove items that were part of the kit..
-            List<ItemStack> stacks = Kit.getCopyOfItems(player); // copy all the items the player has left..
-            Kit.clearPlayerInventory(player, false); // clear them of everything
-            if (this.kit.getUsesStacks()) {
-                kit.applyKitToPlayer(player); // copy all the items that were in the kit, including empty slots, to the player
-            } else {
-                // restore to pre-duel inventory as if it were the kit
-                Kit.setPlayerInventory(player, state.getPreDuelItems(), true);
-            }
-            stacks.forEach(player.getInventory()::add); // give back the remaining items, which are items that they picked up during the duel.
+            fixPlayerItemsForDueling(player);
 
             state.setAwaitingRespawn(false);
+        });
+    }
+
+    public void fixPlayerItemsForDueling(ServerPlayer player) {
+        withState(player, state -> {
+
+            // the kit ignores empty slots now, so we dont
+            // need to give back the items the player gained during the duel
+
+
+            // clear player of kit items
+            Kit.clearPlayerInventory(player, true);
+
+            // apply temporary property, giving back fresh set of kit items
+            state.getItemsTempProp().applyTemporary();
+
         });
     }
 

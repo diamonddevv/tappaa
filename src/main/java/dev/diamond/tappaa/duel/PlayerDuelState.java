@@ -19,9 +19,8 @@ public class PlayerDuelState extends AbstractPlayerState {
 
     private final TemporaryPlayerProperty<GameType> gamemodeTempProp;
     private final TemporaryPlayerProperty<Location> locationTempProp;
+    private final TemporaryPlayerProperty<HashMap<Integer, ItemStack>> itemsTempProp;
 
-
-    private final HashMap<Integer, ItemStack> preDuelItems;
 
     private int kills;
     private int deaths;
@@ -42,8 +41,8 @@ public class PlayerDuelState extends AbstractPlayerState {
                 duel.getKit().getSpreadDistance() <= 0 ? original.level() : duelOwner.level(),
                 duel.getKit().getSpreadDistance() <= 0 ? original.pos() : findSpawnPoint(duelOwner.level(), duelOwner.position(), duel.getKit().getSpreadDistance())
         ));
+        this.itemsTempProp = new TemporaryPlayerProperty<>(PlayerProperties.INVENTORY_CONTENTS, player, null);
 
-        this.preDuelItems = Kit.getPlayerInventoryCopied(player);
 
         this.kills = 0;
         this.deaths = 0;
@@ -128,9 +127,10 @@ public class PlayerDuelState extends AbstractPlayerState {
         return locationTempProp;
     }
 
-    public HashMap<Integer, ItemStack> getPreDuelItems() {
-        return preDuelItems;
+    public TemporaryPlayerProperty<HashMap<Integer, ItemStack>> getItemsTempProp() {
+        return itemsTempProp;
     }
+
 
 
 

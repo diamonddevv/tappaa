@@ -21,7 +21,7 @@ public class TemporaryPlayerProperty<T> {
     }
 
     private void apply(T t) {
-        this.manager.applyTemporary(this.player, t);
+        this.manager.apply(this.player, t);
     }
 
     public void applyTemporary() {

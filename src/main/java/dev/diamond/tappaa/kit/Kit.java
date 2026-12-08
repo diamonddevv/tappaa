@@ -4,6 +4,8 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.diamond.tappaa.Tappaa;
+import dev.diamond.tappaa.duel.Duel;
+import dev.diamond.tappaa.duel.DuelManager;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -15,7 +17,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
-import org.jspecify.annotations.NonNull;
 
 import java.util.*;
 import java.util.List;
@@ -78,6 +79,11 @@ public class Kit {
     private static final String KIT_SLOT_CUSTOM_DATA_TAG = Tappaa.id("kit_slot").toString();
     private static final Identifier DEFAULT_KIT_ID = Tappaa.id("default");
 
+    public static Predicate<ItemStack> IS_PART_OF_KIT = stack -> {
+        CustomData data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+        return data.copyTag().contains(IS_OF_KIT_CUSTOM_DATA_TAG);
+    };
+
     private static final Identifier DEFAULT_NO_STACK_KIT_ID = Tappaa.id("no_kit"); // ironically, no kit is a kit
     public HashMap<Integer, ItemStack> items;
 
@@ -122,10 +128,14 @@ public class Kit {
         return kit;
     }
 
-    public static List<ItemStack> getCopyOfItems(ServerPlayer player) {
+    public static List<ItemStack> getCopyOfItems(ServerPlayer player, boolean excludeKitTagged) {
         List<ItemStack> items = new ArrayList<>();
 
         for (ItemStack item : player.getInventory()) {
+            if (excludeKitTagged && IS_PART_OF_KIT.test(item)) {
+                continue;
+            }
+
             items.add(item.copy());
         }
 
@@ -139,6 +149,38 @@ public class Kit {
         kits.saveKit(DEFAULT_NO_STACK_KIT_ID, defaultNoStackKit(), true);
     }
 
+    public HashMap<Integer, ItemStack> prepareKitItems(ServerPlayer player, Duel duel) {
+        HashMap<Integer, ItemStack> stacks = new HashMap<>();
+
+        HashMap<Integer, ItemStack> source;
+        if (this.getUsesStacks()) {
+            source = this.items;
+        } else {
+            source = getPlayerInventoryCopied(player);
+        }
+
+        for (int slot : source.keySet()) {
+            if (source.containsKey(slot)) {
+                if (source.get(slot) != ItemStack.EMPTY) {
+                    stacks.put(slot, Kit.copiedWithModifiedDuelNbt(
+                            source.getOrDefault(slot, ItemStack.EMPTY), duel, slot
+                    ));
+                }
+            }
+        }
+
+        return stacks;
+
+    }
+
+    public static Optional<UUID> getDuelUuidOfStack(ItemStack stack) {
+        CustomData data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+
+        return data.copyTag().getIntArray(IS_OF_KIT_CUSTOM_DATA_TAG)
+                .map(UUIDUtil::uuidFromIntArray);
+
+    }
+
     public static HashMap<Integer, ItemStack> getPlayerInventoryCopied(ServerPlayer player) {
         HashMap<Integer, ItemStack> stacks = new HashMap<>();
 
@@ -149,23 +191,18 @@ public class Kit {
         return stacks;
     }
 
-    public static void setPlayerInventory(ServerPlayer player, HashMap<Integer, ItemStack> stacks, boolean modifiedNbt) {
+    public static void setPlayerInventory(ServerPlayer player, HashMap<Integer, ItemStack> stacks) {
         for (int slot : stacks.keySet()) {
             ItemStack stack = stacks.get(slot);
-            player.getInventory().setItem(slot, modifiedNbt ? Kit.withModifiedDuelNbt(stack, slot) : stack);
+            player.getInventory().setItem(slot, stack);
         }
     }
 
     public static void clearPlayerInventory(ServerPlayer player, boolean kitTaggedOnly) {
-        Predicate<ItemStack> p = stack -> {
-            CustomData data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
-            Optional<Boolean> bool = data.copyTag().getBoolean(IS_OF_KIT_CUSTOM_DATA_TAG);
-            return bool.orElse(false);
-        };
 
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
-            if (!kitTaggedOnly || p.test(stack)) {
+            if (!kitTaggedOnly || IS_PART_OF_KIT.test(stack)) {
                 player.getInventory().setItem(i, ItemStack.EMPTY);
             }
         }
@@ -293,16 +330,11 @@ public class Kit {
         this.items.remove(slot);
     }
 
-    public @NonNull ItemStack getItemForGiving(int slot) {
-        ItemStack stack = this.getItem(slot).copy();
-        CustomData.update(DataComponents.CUSTOM_DATA, stack, nbt -> nbt.putBoolean(IS_OF_KIT_CUSTOM_DATA_TAG, true));
-        return stack;
-    }
 
-    private static ItemStack withModifiedDuelNbt(ItemStack stack, int intendedSlot) {
+    private static ItemStack copiedWithModifiedDuelNbt(ItemStack stack, Duel duel, int intendedSlot) {
         ItemStack newStack = stack.copy();
         CustomData.update(DataComponents.CUSTOM_DATA, newStack, nbt -> {
-            nbt.putBoolean(IS_OF_KIT_CUSTOM_DATA_TAG, true);
+            nbt.putIntArray(IS_OF_KIT_CUSTOM_DATA_TAG, UUIDUtil.uuidToIntArray(duel.getUuid()));
             nbt.putInt(KIT_SLOT_CUSTOM_DATA_TAG, intendedSlot);
         });
         return newStack;
@@ -350,18 +382,10 @@ public class Kit {
     }
 
 
-
-    public void applyKitToPlayer(ServerPlayer player) {
-
-        for (int i : this.items.keySet()) {
-            player.getInventory().setItem(i, this.getItemForGiving(i));
-        }
-
+    public void applyKitEffectsToPlayer(ServerPlayer player) {
         for (MobEffectInstance effect : this.effects.values()) {
             player.addEffect(effect);
         }
-
-
     }
 
     public Kit copy() {
