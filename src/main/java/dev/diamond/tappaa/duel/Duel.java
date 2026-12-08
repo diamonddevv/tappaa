@@ -249,6 +249,7 @@ public class Duel {
             resetHealthAndHunger(player);
             player.removeAllEffects();
 
+            kit.removeKitAttributes(player);
 
             // we're putting the player back to what they had before the duel,
             // so we need to make sure we give them everything they got during the duel
@@ -344,6 +345,8 @@ public class Duel {
             state.getGamemodeTempProp().applyTemporary();
 
             player.removeAllEffects();
+            kit.removeKitAttributes(player);
+
             state.getLocationTempProp().applyTemporary();
             kit.applyKitEffectsToPlayer(player);
 

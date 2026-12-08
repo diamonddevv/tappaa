@@ -6,14 +6,21 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.duel.Duel;
 import dev.diamond.tappaa.duel.DuelManager;
+import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Unit;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
@@ -35,8 +42,6 @@ public class Kit {
     //       alternate option; add sgui as a dependency. almost definetely something i want to use anyway, and im already
     //       using other dependencies. if i can jij it its okie dokie.
 
-    // todo: add attributes to kits
-
     public static final int HELMET_SLOT = 39;
     public static final int CHESTPLATE_SLOT = 38;
     public static final int LEGGINGS_SLOT = 37;
@@ -55,7 +60,8 @@ public class Kit {
                     return DataResult.error(() -> "tried to decode some key that wasnt an int: " + s);
                 }
             },
-            String::valueOf);
+            String::valueOf
+    );
 
     public static final Codec<Kit> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.unboundedMap(INTEGER_KEY_CODEC, ItemStack.CODEC).fieldOf("stacks").forGetter(Kit::getMappedItems),
@@ -66,6 +72,7 @@ public class Kit {
             Codec.BOOL.fieldOf("adventure")         .forGetter(Kit::getUsesAdventure),
             Codec.INT .fieldOf("spread_distance")   .forGetter(Kit::getSpreadDistance),
             Codec.unboundedMap(Codec.STRING, MobEffectInstance.CODEC).fieldOf("status_effects").forGetter(Kit::getStatusEffects),
+            Codec.unboundedMap(Identifier.CODEC, KitAttributeModifier.CODEC).fieldOf("attributes").forGetter(Kit::getAttributes),
 
             UUIDUtil.CODEC.optionalFieldOf("author").forGetter(Kit::getAuthorUuid),
             ComponentSerialization.CODEC.optionalFieldOf("title").forGetter(Kit::getTitle)
@@ -74,26 +81,28 @@ public class Kit {
     public static final int DEFAULT_KIT_LIVES = 3;
 
     public static final int DEFAULT_KIT_RESPAWN_TICKS = 5 * 20;
+
     private static final String IS_OF_KIT_CUSTOM_DATA_TAG = Tappaa.id("is_of_kit").toString();
-
     private static final String KIT_SLOT_CUSTOM_DATA_TAG = Tappaa.id("kit_slot").toString();
-    private static final Identifier DEFAULT_KIT_ID = Tappaa.id("default");
 
+    private static final Identifier DEFAULT_KIT_ID = Tappaa.id("default");
     public static Predicate<ItemStack> IS_PART_OF_KIT = stack -> {
         CustomData data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         return data.copyTag().contains(IS_OF_KIT_CUSTOM_DATA_TAG);
     };
 
     private static final Identifier DEFAULT_NO_STACK_KIT_ID = Tappaa.id("no_kit"); // ironically, no kit is a kit
-    public HashMap<Integer, ItemStack> items;
 
+    public HashMap<Integer, ItemStack> items;
     private int lives;
+
     private int respawnTicks;
     private boolean usesStacks;
     private boolean mutable;
     private boolean usesAdventureMode;
     private int spreadDistance;
     private HashMap<String, MobEffectInstance> effects;
+    private HashMap<Identifier, KitAttributeModifier> attributes;
     private Optional<UUID> authorUuid;
     private Optional<Component> title;
 
@@ -109,9 +118,10 @@ public class Kit {
         this.authorUuid = Optional.empty();
         this.title = Optional.empty();
         this.effects = new HashMap<>();
+        this.attributes = new HashMap<>();
     }
 
-    private static Kit decodec(Map<Integer, ItemStack> stacks, int lives, int respawnTicks, boolean usesStacks, boolean overwriteable, boolean adventure, int spreadDistance, Map<String, MobEffectInstance> effects, Optional<UUID> authorUuid, Optional<Component> title) {
+    private static Kit decodec(Map<Integer, ItemStack> stacks, int lives, int respawnTicks, boolean usesStacks, boolean overwriteable, boolean adventure, int spreadDistance, Map<String, MobEffectInstance> effects, Map<Identifier, KitAttributeModifier> attributes, Optional<UUID> authorUuid, Optional<Component> title) {
         Kit kit = new Kit();
 
         kit.items = new HashMap<>(stacks);
@@ -122,6 +132,7 @@ public class Kit {
         kit.usesAdventureMode = adventure;
         kit.spreadDistance = spreadDistance;
         kit.effects = new HashMap<>(effects);
+        kit.attributes = new HashMap<>(attributes);
         kit.authorUuid = authorUuid;
         kit.title = title;
 
@@ -254,6 +265,21 @@ public class Kit {
         return this;
     }
 
+    public Kit withAttribute(KitAttributeModifier attribute) {
+        this.attributes.put(attribute.modifier().id(), attribute);
+        return this;
+    }
+
+    public Kit withoutAttribute(Identifier id) {
+        this.attributes.remove(id);
+        return this;
+    }
+
+    public Kit withoutAttributes() {
+        this.attributes = new HashMap<>();
+        return this;
+    }
+
     public Kit withAuthor(UUID uuid) {
         this.authorUuid = Optional.of(uuid);
         return this;
@@ -373,6 +399,10 @@ public class Kit {
         return effects;
     }
 
+    public HashMap<Identifier, KitAttributeModifier> getAttributes() {
+        return attributes;
+    }
+
     public Optional<UUID> getAuthorUuid() {
         return authorUuid;
     }
@@ -385,6 +415,22 @@ public class Kit {
     public void applyKitEffectsToPlayer(ServerPlayer player) {
         for (MobEffectInstance effect : this.effects.values()) {
             player.addEffect(effect);
+        }
+
+        for (KitAttributeModifier attr : this.attributes.values()) {
+            AttributeInstance inst = player.getAttribute(attr.attribute());
+            if (inst != null) {
+                inst.addOrReplacePermanentModifier(attr.modifier());
+            }
+        }
+    }
+
+    public void removeKitAttributes(ServerPlayer player) {
+        for (KitAttributeModifier attr : this.attributes.values()) {
+            AttributeInstance inst = player.getAttribute(attr.attribute());
+            if (inst != null) {
+                inst.removeModifier(attr.modifier().id());
+            }
         }
     }
 
@@ -409,7 +455,25 @@ public class Kit {
         return slot >= 0 && slot <= OFFHAND_SLOT;
     }
 
+    private static ItemStack stack(Item item) {
+        return new ItemStack(item);
+    }
+    private static ItemStack stack(Item item, int count) {
+        return new ItemStack(item, count);
+    }
+    private static ItemStack stack(Item item, DataComponentPatch patch) {
+        return new ItemStack(BuiltInRegistries.ITEM.wrapAsHolder(item), 1, patch);
+    }
+    private static ItemStack stack(Item item, int count, DataComponentPatch patch) {
+        return new ItemStack(BuiltInRegistries.ITEM.wrapAsHolder(item), count, patch);
+    }
+
     public static Kit defaultKit() {
+
+        DataComponentPatch unbreakable = DataComponentPatch.builder()
+                .set(DataComponents.UNBREAKABLE, Unit.INSTANCE)
+                .build();
+
         return new Kit()
                 .withLives(3)
                 .withRespawnTicks(5 * 20)
@@ -417,25 +481,26 @@ public class Kit {
                 .withAdventureMode(true)
                 .withSpreadDistance(0)
                 .withoutStatusEffects()
+                .withoutAttributes()
 
                 .withMutable(false)
                 .withTitle(Component.translatableWithFallback("kit.tappaa.default", "Default"))
                 .withNoAuthor()
 
-                .withHelmet(new ItemStack(Items.IRON_HELMET))
-                .withChestplate(new ItemStack(Items.IRON_CHESTPLATE))
-                .withLeggings(new ItemStack(Items.IRON_LEGGINGS))
-                .withBoots(new ItemStack(Items.IRON_BOOTS))
+                .withHelmet     (stack(Items.IRON_HELMET,       unbreakable))
+                .withChestplate (stack(Items.IRON_CHESTPLATE,   unbreakable))
+                .withLeggings   (stack(Items.IRON_LEGGINGS,     unbreakable))
+                .withBoots      (stack(Items.IRON_BOOTS,        unbreakable))
 
-                .withOffhand(new ItemStack(Items.SHIELD))
+                .withOffhand    (stack(Items.SHIELD,            unbreakable))
 
-                .withHotbar(new ItemStack(Items.DIAMOND_SWORD), 0)
-                .withHotbar(new ItemStack(Items.DIAMOND_AXE), 1)
-                .withHotbar(new ItemStack(Items.BOW), 2)
-                .withHotbar(new ItemStack(Items.GOLDEN_APPLE, 3), 3)
-                .withHotbar(new ItemStack(Items.COOKED_BEEF, 64), 4)
+                .withHotbar     (stack(Items.DIAMOND_SWORD,     unbreakable), 0)
+                .withHotbar     (stack(Items.DIAMOND_AXE,       unbreakable), 1)
+                .withHotbar     (stack(Items.BOW,               unbreakable), 2)
+                .withHotbar     (stack(Items.GOLDEN_APPLE,          3), 3)
+                .withHotbar     (stack(Items.COOKED_BEEF,          64), 4)
 
-                .withInventory(new ItemStack(Items.ARROW, 64), 0);
+                .withInventory  (stack(Items.ARROW, 64),             0);
     }
 
     public static Kit emptyKit() {
@@ -446,6 +511,7 @@ public class Kit {
                 .withAdventureMode(false)
                 .withSpreadDistance(0)
                 .withoutStatusEffects()
+                .withoutAttributes()
 
                 .withMutable(false)
                 .withNoTitle()
@@ -460,6 +526,7 @@ public class Kit {
                 .withAdventureMode(false)
                 .withSpreadDistance(0)
                 .withoutStatusEffects()
+                .withoutAttributes()
 
                 .withMutable(false)
                 .withTitle(Component.translatableWithFallback("kit.tappaa.default_own_items", "Default Own Items"))

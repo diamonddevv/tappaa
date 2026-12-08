@@ -13,13 +13,13 @@ import java.util.concurrent.CompletableFuture;
 
 import static net.minecraft.commands.Commands.argument;
 
-public class TeamSuggestionProvider implements SuggestionProvider<CommandSourceStack> {
+public class TeamArgumentProvider implements SuggestionProvider<CommandSourceStack> {
 
     private static final String NAME = "team";
 
     public static RequiredArgumentBuilder<CommandSourceStack, String> teamArgument() {
         return argument(NAME, StringArgumentType.word())
-                .suggests(new TeamSuggestionProvider());
+                .suggests(new TeamArgumentProvider());
     }
 
     public static GroupTeam getTeam(CommandContext<CommandSourceStack> ctx) {

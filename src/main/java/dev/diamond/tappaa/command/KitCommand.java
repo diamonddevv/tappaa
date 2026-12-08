@@ -2,6 +2,7 @@ package dev.diamond.tappaa.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
+import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
@@ -9,8 +10,11 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.command.arg.AvailableKitsSuggestionProvider;
+import dev.diamond.tappaa.command.arg.EffectIdSuggestionProvider;
+import dev.diamond.tappaa.command.arg.KitAttributeIdSuggestionProvider;
 import dev.diamond.tappaa.command.arg.KitValidSlotArgumentProvider;
 import dev.diamond.tappaa.kit.Kit;
+import dev.diamond.tappaa.kit.KitAttributeModifier;
 import dev.diamond.tappaa.kit.SavedKits;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
@@ -30,6 +34,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
@@ -101,7 +107,7 @@ public class KitCommand {
                                         )
                                 ).then(
                                         literal("spread").then(
-                                                argument("radius", IntegerArgumentType.integer(0, 100)).executes(KitCommand::modifySpreadRadius)
+                                                argument("radius", IntegerArgumentType.integer(0, 256)).executes(KitCommand::modifySpreadRadius)
                                         )
                                 ).then(
                                         literal("title").executes(KitCommand::clearTitle).then(
@@ -133,10 +139,36 @@ public class KitCommand {
                                                 )
                                         ).then(
                                                 literal("remove").then(
-                                                        argument("id", StringArgumentType.word()).executes(KitCommand::modifyEffectsRemove)
+                                                        argument("id", StringArgumentType.word())
+                                                                .suggests(new EffectIdSuggestionProvider())
+                                                                .executes(KitCommand::modifyEffectsRemove)
                                                 )
                                         ).then(
                                                 literal("clear").executes(KitCommand::modifyEffectsClear)
+                                        )
+                                ).then(
+                                        literal("attributes").then(
+                                                literal("add").then(
+                                                        argument("id", IdentifierArgument.id()).then(
+                                                                argument("attribute", ResourceArgument.resource(ctx, Registries.ATTRIBUTE)).then(
+                                                                        argument("value", DoubleArgumentType.doubleArg()).then(
+                                                                                literal("add").executes(c -> KitCommand.modifyAttributesAdd(c, AttributeModifier.Operation.ADD_VALUE))
+                                                                        ).then(
+                                                                                literal("multiply_base").executes(c -> KitCommand.modifyAttributesAdd(c, AttributeModifier.Operation.ADD_MULTIPLIED_BASE))
+                                                                        ).then(
+                                                                                literal("multiply_total").executes(c -> KitCommand.modifyAttributesAdd(c, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL))
+                                                                        )
+                                                                )
+                                                        )
+                                                )
+                                        ).then(
+                                                literal("remove").then(
+                                                        argument("id", IdentifierArgument.id())
+                                                                .suggests(new KitAttributeIdSuggestionProvider())
+                                                                .executes(KitCommand::modifyAttributesRemove)
+                                                )
+                                        ).then(
+                                                literal("clear").executes(KitCommand::modifyAttributesClear)
                                         )
                                 )
                         )
@@ -650,15 +682,20 @@ public class KitCommand {
         Holder.Reference<MobEffect> effect = ResourceArgument.getMobEffect(ctx, "effect");
         int potency = IntegerArgumentType.getInteger(ctx, "potency");
 
-        kit.get().withStatusEffect(id, new MobEffectInstance(effect, duration, potency, ambient, visible));
-        kits.saveKit(kitId, kit.get(), true);
+        if (!kit.get().getStatusEffects().containsKey(id)) {
+            kit.get().withStatusEffect(id, new MobEffectInstance(effect, duration, potency, ambient, visible));
+            kits.saveKit(kitId, kit.get(), true);
 
-        CommandFeedback.playYaySound(src);
-        src.sendSystemMessage(Component.empty()
-                .append(Component.literal("Added effect to kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
-                .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
-        );
+            CommandFeedback.playYaySound(src);
+            src.sendSystemMessage(Component.empty()
+                    .append(Component.literal("Added effect to kit ").withStyle(ChatFormatting.GREEN))
+                    .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
+                    .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
+            );
+        } else {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_EFFECT_ALREADY_EXISTS.create();
+        }
 
         return 1;
     }
@@ -676,15 +713,20 @@ public class KitCommand {
 
         String id = StringArgumentType.getString(ctx, "id");
 
-        kit.get().withoutStatusEffect(id);
-        kits.saveKit(kitId, kit.get(), true);
+        if (kit.get().getStatusEffects().containsKey(id)) {
+            kit.get().withoutStatusEffect(id);
+            kits.saveKit(kitId, kit.get(), true);
 
-        CommandFeedback.playYaySound(src);
-        src.sendSystemMessage(Component.empty()
-                .append(Component.literal("Removed effect from kit ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
-                .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
-        );
+            CommandFeedback.playYaySound(src);
+            src.sendSystemMessage(Component.empty()
+                    .append(Component.literal("Removed effect from kit ").withStyle(ChatFormatting.GREEN))
+                    .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
+                    .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
+            );
+        } else {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_EFFECT_DOESNT_EXIST.create();
+        }
 
         return 1;
     }
@@ -706,6 +748,98 @@ public class KitCommand {
         CommandFeedback.playYaySound(src);
         src.sendSystemMessage(Component.empty()
                 .append(Component.literal("Removed all effects from kit ").withStyle(ChatFormatting.GREEN))
+                .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
+                .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
+        );
+
+        return 1;
+    }
+
+    private static int modifyAttributesAdd(CommandContext<CommandSourceStack> ctx, AttributeModifier.Operation operation) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+
+        Identifier kitId = IdentifierArgument.getId(ctx, "kit");
+        SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
+        Optional<Kit> kit = kits.getKitFromId(kitId);
+
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
+
+        Identifier id = IdentifierArgument.getId(ctx, "id");
+        Holder<Attribute> attribute = ResourceArgument.getAttribute(ctx, "attribute");
+        double val = DoubleArgumentType.getDouble(ctx, "value");
+
+        if (!kit.get().getAttributes().containsKey(id)) {
+            kit.get().withAttribute(new KitAttributeModifier(
+                    attribute,
+                    new AttributeModifier(id, val, operation)
+            ));
+            kits.saveKit(kitId, kit.get(), true);
+
+            CommandFeedback.playYaySound(src);
+            src.sendSystemMessage(Component.empty()
+                    .append(Component.literal("Added attribute to kit ").withStyle(ChatFormatting.GREEN))
+                    .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
+                    .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
+            );
+
+            return 1;
+        } else {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_ATTRIBUTE_ALREADY_EXISTS.create();
+        }
+    }
+
+    private static int modifyAttributesRemove(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+
+        Identifier kitId = IdentifierArgument.getId(ctx, "kit");
+        SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
+        Optional<Kit> kit = kits.getKitFromId(kitId);
+
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
+
+        Identifier id = IdentifierArgument.getId(ctx, "id");
+
+        if (kit.get().getAttributes().containsKey(id)) {
+
+            kit.get().withoutAttribute(id);
+            kits.saveKit(kitId, kit.get(), true);
+
+            CommandFeedback.playYaySound(src);
+            src.sendSystemMessage(Component.empty()
+                    .append(Component.literal("Removed attribute from kit ").withStyle(ChatFormatting.GREEN))
+                    .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
+                    .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
+            );
+        } else {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_KIT_ATTRIBUTE_DOESNT_EXIST.create();
+        }
+
+        return 1;
+    }
+
+    private static int modifyAttributesClear(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        CommandSourceStack src = ctx.getSource();
+
+        Identifier kitId = IdentifierArgument.getId(ctx, "kit");
+        SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
+        Optional<Kit> kit = kits.getKitFromId(kitId);
+
+        KitCommand.assertKitExists(ctx, kit);
+        KitCommand.assertKitMutable(ctx, kit.get());
+        KitCommand.assertKitOwner(ctx, kit.get());
+
+        kit.get().withoutStatusEffects();
+        kits.saveKit(kitId, kit.get(), true);
+
+        CommandFeedback.playYaySound(src);
+        src.sendSystemMessage(Component.empty()
+                .append(Component.literal("Removed all attributes from kit ").withStyle(ChatFormatting.GREEN))
                 .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(".").withStyle(ChatFormatting.GREEN))
         );

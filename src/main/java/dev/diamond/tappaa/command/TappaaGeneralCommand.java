@@ -5,7 +5,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
-import dev.diamond.tappaa.command.arg.TeamSuggestionProvider;
+import dev.diamond.tappaa.command.arg.TeamArgumentProvider;
 import dev.diamond.tappaa.duel.*;
 import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupManager;
@@ -67,7 +67,7 @@ public class TappaaGeneralCommand {
                         ).then(
                                 literal("forceteam").then(
                                         argument("player", EntityArgument.player()).then(
-                                                TeamSuggestionProvider.teamArgument().executes(TappaaGeneralCommand::devForceTeam)
+                                                TeamArgumentProvider.teamArgument().executes(TappaaGeneralCommand::devForceTeam)
                                         ).executes(TappaaGeneralCommand::devForceTeam)
                                 )
                         ).then(
@@ -289,7 +289,7 @@ public class TappaaGeneralCommand {
 
         GroupTeam groupTeam;
         try {
-            groupTeam = TeamSuggestionProvider.getTeam(ctx);
+            groupTeam = TeamArgumentProvider.getTeam(ctx);
         } catch (Exception _) {
             groupTeam = null;
         }

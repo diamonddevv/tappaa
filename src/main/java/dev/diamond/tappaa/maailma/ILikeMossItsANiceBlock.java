@@ -9,7 +9,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
@@ -107,20 +106,14 @@ public class ILikeMossItsANiceBlock {
                 .get(house)
                 .orElseThrow();
 
-        // this sucks balls i hate it, ill fix it and make it nicer when i come to doing this properly
         BlockPos origin = new BlockPos(0, 0, 0);
-        ChunkPos min = ChunkPos.containing(origin);
-        ChunkPos max = ChunkPos.containing(origin.offset(template.getSize()));
-        for (int cx = min.x(); cx <= max.x(); cx++) {
-            for (int cz = min.z(); cz <= max.z(); cz++) {
-                level.getChunk(cx, cz);
-            }
-        }
+        TappaaUtil.makeSureChunkAtPointAreGenerated(level, origin);
 
         template.placeInWorld(level, origin, origin, new StructurePlaceSettings().addProcessor(JigsawReplacementProcessor.INSTANCE), level.getRandom(), Block.UPDATE_CLIENTS);
 
         TappaaUtil.teleportPlayer(player, handle.asLevel(), new Vec3(0, 1, 0));
 
     }
+
 
 }

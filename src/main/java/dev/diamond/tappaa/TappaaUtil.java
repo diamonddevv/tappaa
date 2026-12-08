@@ -4,7 +4,9 @@ import com.mojang.authlib.GameProfile;
 import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.GroupTeam;
 import dev.diamond.tappaa.kit.Kit;
+import dev.diamond.tappaa.kit.KitAttributeModifier;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -26,7 +28,9 @@ import net.minecraft.world.entity.Relative;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -151,6 +155,18 @@ public class TappaaUtil {
             component.append("\n");
         }
 
+        if (!kit.getAttributes().isEmpty() && target != null) {
+            component.append("Attribute Modifiers:");
+            for (KitAttributeModifier mod : kit.getAttributes().values()) {
+                component.append("\n  ");
+
+                MutableComponent attrComponent = Component.empty();
+                new ItemAttributeModifiers.Display.Default().apply(attrComponent::append, target, mod.attribute(), mod.modifier());
+                component.append(attrComponent);
+            }
+            component.append("\n");
+        }
+
         if (kit.getUsesStacks()) {
             component.append("Items:");
             if (!kit.items.isEmpty()) {
@@ -189,5 +205,10 @@ public class TappaaUtil {
                 player.getXRot(),
                 false
         );
+    }
+
+    public static void makeSureChunkAtPointAreGenerated(ServerLevel level, BlockPos point) {
+        ChunkPos chunk = ChunkPos.containing(point);
+        level.getChunk(chunk.x(), chunk.z()); // if we get the chunk, it generates
     }
 }

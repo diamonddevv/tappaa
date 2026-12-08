@@ -165,6 +165,7 @@ public class PlayerDuelState extends AbstractPlayerState {
             }
 
         }
+
         return origin; // if nowhere is suitable, just use the origin..
     }
 }

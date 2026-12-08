@@ -65,6 +65,10 @@ public class CommandFeedback {
     public static final SimpleCommandExceptionType ERROR_CANT_DELETE_KIT                = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.kit.cant_delete", "That kit can't be deleted!"));
     public static final SimpleCommandExceptionType ERROR_CANT_EDIT_KIT_NO_PERMISSION    = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.kit.not_owner", "You can't edit this kit, you didn't make it!"));
     public static final SimpleCommandExceptionType ERROR_BAD_SLOT                       = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.kit.bad_slot", "You can't edit into that slot!"));
+    public static final SimpleCommandExceptionType ERROR_KIT_EFFECT_DOESNT_EXIST        = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.kit.kit_effect_doesnt_exist", "The effect specified does not exist on that kit!"));
+    public static final SimpleCommandExceptionType ERROR_KIT_EFFECT_ALREADY_EXISTS      = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.kit.kit_effect_already_exists", "The identifier specified references an effect that already exists on that kit!"));
+    public static final SimpleCommandExceptionType ERROR_KIT_ATTRIBUTE_DOESNT_EXIST     = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.kit.kit_attribute_doesnt_exist", "The attribute specified does not exist on that kit!"));
+    public static final SimpleCommandExceptionType ERROR_KIT_ATTRIBUTE_ALREADY_EXISTS   = new SimpleCommandExceptionType(Component.translatableWithFallback("error.tappaa.kit.kit_attribute_already_exists", "The identifier specified references an attribute that already exists on that kit!"));
 
     /**
      * msg.tappaa.group.invited.source
