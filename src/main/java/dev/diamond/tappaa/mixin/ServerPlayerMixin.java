@@ -46,7 +46,7 @@ public abstract class ServerPlayerMixin {
             }
 
             if (!duelState.isAwaitingRespawn()) {
-                TappaaUtil.setPlayerActionbarText(self, duel.get().getStatsDisplayComponent(self, true));
+                TappaaUtil.setPlayerActionbarText(self, duel.get().getStatsDisplayComponent(self, true, true));
             }
 
 

@@ -18,6 +18,7 @@ public class Tappaa implements ModInitializer {
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	// todo: add config files
+	// todo: support placeholder api
 
 	@Override
 	public void onInitialize() {

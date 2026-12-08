@@ -51,7 +51,7 @@ public class Duel {
     public static final int PREGAME_TICKS = 5 * 20;
 
     private final UUID uuid;
-    private final HashMap<UUID, PlayerDuelState> players;
+    private final HashMap<UUID, PlayerDuelState> playerStateMap;
     private final Kit kit;
     private final int initialLives;
     private int pregameTimeTicks;
@@ -65,7 +65,7 @@ public class Duel {
         this.server = server;
         this.kit = kit;
 
-        this.players = new HashMap<>();
+        this.playerStateMap = new HashMap<>();
 
         this.initialLives = kit.getLives();
         this.respawnTicks = kit.getRespawnTicks();
@@ -82,7 +82,7 @@ public class Duel {
             state.getGamemodeTempProp().setTemporary(kit.getUsesAdventure() ? GameType.ADVENTURE : GameType.SURVIVAL);
             state.getItemsTempProp().setTemporary(kit.prepareKitItems(player, this));
 
-            this.players.put(player.getUUID(), state);
+            this.playerStateMap.put(player.getUUID(), state);
             setDuelAttachment(player);
         });
 
@@ -97,16 +97,16 @@ public class Duel {
         return kit;
     }
 
-    public Collection<ServerPlayer> getPlayers() {
-        return this.players.keySet().stream().map(server.getPlayerList()::getPlayer).toList();
+    public Collection<ServerPlayer> getPlayerStateMap() {
+        return this.playerStateMap.keySet().stream().map(server.getPlayerList()::getPlayer).toList();
     }
 
     public boolean involvesPlayer(ServerPlayer player) {
-        return players.containsKey(player.getUUID());
+        return playerStateMap.containsKey(player.getUUID());
     }
 
     public PlayerDuelState getDuelState(ServerPlayer player) {
-        return players.get(player.getUUID());
+        return playerStateMap.get(player.getUUID());
     }
 
     public void setDuelAttachment(ServerPlayer player) {
@@ -129,19 +129,19 @@ public class Duel {
     }
 
     public long countPlayerStates(Predicate<PlayerDuelState> state) {
-        return players.values().stream().filter(state).count();
+        return playerStateMap.values().stream().filter(state).count();
     }
 
     public void withState(ServerPlayer player, Consumer<PlayerDuelState> consumer) {
-        consumer.accept(players.get(player.getUUID()));
+        consumer.accept(playerStateMap.get(player.getUUID()));
     }
 
     public void forEachMemberOfDuel(Consumer<ServerPlayer> consumer) {
-        getPlayers().forEach(consumer);
+        getPlayerStateMap().forEach(consumer);
     }
 
     public List<PlayerDuelState> matches(Predicate<PlayerDuelState> statePredicate) {
-        return players.values().stream().filter(statePredicate).toList();
+        return playerStateMap.values().stream().filter(statePredicate).toList();
     }
 
     public void checkDuelCanEnd() {
@@ -180,7 +180,13 @@ public class Duel {
         GroupTeam groupTeam = matches(PlayerDuelState::hasRemainingLives).getFirst().getTeam();
         boolean teamVictory = groupTeam != null;
 
-        Component leaderboardMessage = resolveFinalLeaderboardComponent(3);
+        Component leaderboardMessage;
+        if (teamVictory) {
+            leaderboardMessage = resolveFinalLeaderboardComponentTeams(3);
+        } else {
+            leaderboardMessage = resolveFinalLeaderboardComponent(3);
+        }
+
 
         MutableComponent duelEndedMessage = Component.empty()
                 .append("Duel ended. ").withStyle(ChatFormatting.YELLOW);
@@ -192,7 +198,7 @@ public class Duel {
 
 
         if (!endedEarly) {
-            Optional<ServerPlayer> winner = getPlayers().stream().min(new DuelLeaderboardComparator(this));
+            Optional<ServerPlayer> winner = getPlayerStateMap().stream().min(new DuelLeaderboardComparator(this));
             if (winner.isPresent()) {
                 DuelStats.PlayerDuelStats winnerStats = DuelStats.getDuelStats(server).getPlayerStatsOrCreate(winner.get());
                 winnerStats.wins += 1;
@@ -408,7 +414,7 @@ public class Duel {
     }
 
     public Component resolveFinalLeaderboardComponent(int results) {
-        List<ServerPlayer> players = getPlayers().stream().sorted(new DuelLeaderboardComparator(this)).toList();
+        List<ServerPlayer> players = getPlayerStateMap().stream().sorted(new DuelLeaderboardComparator(this)).toList();
 
         MutableComponent component = Component.empty();
 
@@ -418,14 +424,11 @@ public class Duel {
             if (i >= players.size()) break;
 
             ServerPlayer player = players.get(i);
-            PlayerDuelState state = getDuelState(player);
-            GroupTeam groupTeam = state.getTeam();
 
             component.append(Component.literal((i + 1) + ") ").withStyle(ChatFormatting.YELLOW));
-            if (groupTeam != null) component.append(groupTeam.getPrefixComponent()).append(" ");
-            component.append(TappaaUtil.playerTextComponent(player, 16, groupTeam == null ? ChatFormatting.GOLD : groupTeam.getFormatting()));
+            component.append(TappaaUtil.playerTextComponent(player, ChatFormatting.GOLD));
             component.append(Component.literal(": ").withStyle(ChatFormatting.YELLOW));
-            component.append(getStatsDisplayComponent(player, false));
+            component.append(getStatsDisplayComponent(player, false, false));
             component.append(Component.literal("\n"));
 
         }
@@ -433,14 +436,54 @@ public class Duel {
         return component;
     }
 
-    public Component getStatsDisplayComponent(ServerPlayer player, boolean showLives) {
+    public Component resolveFinalLeaderboardComponentTeams(int results) {
+
+        ArrayList<GroupTeam> teams = new ArrayList<>();
+
+        for (PlayerDuelState state : playerStateMap.values()) {
+            if (state.getTeam() != null && !teams.contains(state.getTeam())) {
+                teams.add(state.getTeam());
+            }
+        }
+
+        List<GroupTeam> sortedTeams = teams.stream().sorted(new DuelTeamLeaderboardComparator(this)).toList();
+
+        MutableComponent component = Component.empty();
+
+        component.append("\n");
+
+        for (int i = 0; i < results; i++) {
+            if (i >= sortedTeams.size()) break;
+
+            GroupTeam team = sortedTeams.get(i);
+
+            int totalKills = 0;
+            int totalDeaths = 0;
+            int totalTotemPops = 0;
+
+            for (PlayerDuelState state : playerStateMap.values()) {
+                if (state.getTeam() != null && state.getTeam() == team) {
+                    totalKills += state.getKills();
+                    totalDeaths += state.getDeaths();
+                    totalTotemPops += state.getTotemPops();
+                }
+            }
+
+            component.append(Component.literal((i + 1) + ") ").withStyle(ChatFormatting.YELLOW));
+            component.append(team.getComponent());
+            component.append(Component.literal(": ").withStyle(ChatFormatting.YELLOW));
+            component.append(getArbitraryStatsDisplayComponent(totalKills, totalDeaths, totalTotemPops));
+            component.append(Component.literal("\n"));
+
+        }
+
+        return component;
+    }
+
+    public MutableComponent getArbitraryStatsDisplayComponent(int kills, int deaths, int totemPops) {
         MutableComponent component = Component.empty();
 
         Component seperator = Component.literal(" | ").withStyle(ChatFormatting.YELLOW);
-
-        int kills = getDuelState(player).getKills();
-        int deaths = getDuelState(player).getDeaths();
-        int totemPops = getDuelState(player).getTotemPops();
 
         MutableComponent killsComponent = Component.empty();
         killsComponent.append(Component.literal(String.valueOf(kills)).withStyle(ChatFormatting.AQUA));
@@ -475,11 +518,31 @@ public class Duel {
         )));
         component.append(totemPopsComponent);
 
+        return component;
+    }
+
+    public Component getStatsDisplayComponent(ServerPlayer player, boolean showLives, boolean showTeam) {
+
+        int kills = getDuelState(player).getKills();
+        int deaths = getDuelState(player).getDeaths();
+        int totemPops = getDuelState(player).getTotemPops();
+
+        Component seperator = Component.literal(" | ").withStyle(ChatFormatting.YELLOW);
+        MutableComponent component = getArbitraryStatsDisplayComponent(kills, deaths, totemPops);
+
         if (showLives) {
             int lives = getDuelState(player).remainingLives();
             component.append(seperator);
             component.append(Component.literal(String.valueOf(lives)).withStyle(ChatFormatting.AQUA));
             component.append(Component.literal(" ❤").withStyle(ChatFormatting.YELLOW));
+        }
+
+        if (showTeam) {
+            PlayerDuelState state = getDuelState(player);
+            if (state.getTeam() != null) {
+                component.append(seperator);
+                component.append(state.getTeam().getIconComponent());
+            }
         }
 
         return component;
@@ -494,18 +557,65 @@ public class Duel {
             PlayerDuelState duelState1 = duel.getDuelState(player1);
             PlayerDuelState duelState2 = duel.getDuelState(player2);
 
-            float kdr1 = (duelState1.getKills() + duelState1.getDeaths()) != 0 ? (float) (duelState1.getKills() / (duelState1.getKills() + duelState1.getDeaths())) : 0;
-            float kdr2 = (duelState2.getKills() + duelState2.getDeaths()) != 0 ? (float) (duelState2.getKills() / (duelState2.getKills() + duelState2.getDeaths())) : 0;
+            return compareRaw(
+                    duelState1.getKills(), duelState2.getKills(),
+                    duelState1.getDeaths(), duelState2.getDeaths(),
+                    duelState1.getTotemPops(), duelState2.getTotemPops()
+            );
+        }
+
+        private static int compareRaw(
+                int kills1, int kills2,
+                int deaths1, int deaths2,
+                int totemPops1, int totemPops2
+        ) {
+            float kdr1 = (kills1 + deaths1) != 0 ? (float) (kills1 / (kills1 + deaths1)) : 0;
+            float kdr2 = (kills2 + deaths2) != 0 ? (float) (kills2 / (kills2 + deaths2)) : 0;
 
             if (kdr1 == kdr2) { // if kdr is equal, compare totem pops
 
-                int totems1 = duelState1.getTotemPops();
-                int totems2 = duelState2.getTotemPops();
-
-                if (totems1 == totems2) return 0;
-                return totems1 > totems2 ? -1 : 1; // sort reverse order - more totems is better (we count how many this player has popped other players')
+                if (totemPops1 == totemPops2) return 0;
+                return totemPops1 > totemPops2 ? -1 : 1; // sort reverse order - more totems is better (we count how many this player has popped other players')
             }
             return kdr1 > kdr2 ? -1 : 1; // sort reverse order - higher kdr is better
+        }
+    }
+
+
+    private record DuelTeamLeaderboardComparator(Duel duel) implements Comparator<GroupTeam> {
+
+        @Override
+        public int compare(GroupTeam team1, GroupTeam team2) {
+
+            int kills1 = 0;
+            int deaths1 = 0;
+            int totemPops1 = 0;
+            int kills2 = 0;
+            int deaths2 = 0;
+            int totemPops2 = 0;
+
+
+            for (PlayerDuelState state : duel.playerStateMap.values()) {
+                if (state.getTeam() != null) {
+                    if (state.getTeam() == team1) {
+                        kills1 += state.getKills();
+                        deaths1 += state.getDeaths();
+                        totemPops1 += state.getTotemPops();
+                    }
+
+                    if (state.getTeam() == team2) {
+                        kills2 += state.getKills();
+                        deaths2 += state.getDeaths();
+                        totemPops2 += state.getTotemPops();
+                    }
+                }
+            }
+
+            return DuelLeaderboardComparator.compareRaw(
+                    kills1, kills2,
+                    deaths1, deaths2,
+                    totemPops1, totemPops2
+            );
         }
     }
 }

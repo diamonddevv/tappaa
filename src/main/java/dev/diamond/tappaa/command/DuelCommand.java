@@ -164,7 +164,7 @@ public class DuelCommand {
         Optional<Duel> duel = DuelManager.INSTANCE.createDuelFromGroup(group.get(), kit.get(), false);
 
         if (duel.isPresent()) { // this should always be true, really
-            for (ServerPlayer member : duel.get().getPlayers()) {
+            for (ServerPlayer member : duel.get().getPlayerStateMap()) {
                 CommandFeedback.playDuelSound(member);
             }
         }

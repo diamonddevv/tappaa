@@ -198,7 +198,7 @@ public class GroupCommand {
         }
 
         src.sendSystemMessage(Component.empty()
-                .append(TappaaUtil.playerTextComponent(group.get().getOwner(), ChatFormatting.BOLD, ChatFormatting.UNDERLINE, ChatFormatting.GOLD))
+                .append(TappaaUtil.playerTextComponent(group.get().getOwner(), true, ChatFormatting.BOLD, ChatFormatting.UNDERLINE, ChatFormatting.GOLD))
                 .append(Component.literal("'s group:").withStyle(ChatFormatting.BOLD, ChatFormatting.UNDERLINE, ChatFormatting.GOLD)))
         ;
         for (ServerPlayer player : group.get().getMembers()) {

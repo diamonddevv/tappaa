@@ -298,7 +298,7 @@ public class TappaaGeneralCommand {
         if (groupTeam != null) {
             targetGroup.get().addToTeam(groupTeam, target);
 
-            target.sendSystemMessage(Component.empty()
+            src.sendSystemMessage(Component.empty()
                     .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
                     .append(Component.literal(" is now in ").withStyle(ChatFormatting.GREEN))
                     .append(groupTeam.getComponent())
@@ -306,7 +306,7 @@ public class TappaaGeneralCommand {
         } else {
             targetGroup.get().removeFromTeam(target);
 
-            target.sendSystemMessage(Component.empty()
+            src.sendSystemMessage(Component.empty()
                     .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
                     .append(Component.literal(" is now in no team.").withStyle(ChatFormatting.GREEN))
             );

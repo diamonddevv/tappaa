@@ -1,6 +1,8 @@
 package dev.diamond.tappaa;
 
 import com.mojang.authlib.GameProfile;
+import dev.diamond.tappaa.group.GroupManager;
+import dev.diamond.tappaa.group.GroupTeam;
 import dev.diamond.tappaa.kit.Kit;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -59,18 +61,37 @@ public class TappaaUtil {
         ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowEntity(new HoverEvent.EntityTooltipInfo(EntityTypes.PLAYER, uuid, Component.literal(resolvedProfile.partialProfile().name())))));
     }
 
-    public static MutableComponent playerTextComponent(ServerPlayer player, int ljustName, ChatFormatting... formats) {
+    public static MutableComponent playerTextComponent(ServerPlayer player, boolean ignoreTeam, ChatFormatting... formats) {
         ResolvableProfile profile = player.getProfile();
 
-        return (Component.empty()
-                .append(Component.object(new PlayerSprite(profile, true)))
-                .append(Component.literal(" "))
-                .append(Component.literal(ljust(profile.partialProfile().name(), ljustName)).withStyle(formats))
-        ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowEntity(new HoverEvent.EntityTooltipInfo(EntityTypes.PLAYER, player.getUUID(), player.getName()))));
+        MutableComponent component = Component.empty();
+        MutableComponent playerNameComponent = Component.literal(profile.partialProfile().name()).withStyle(formats);
+
+        if (!ignoreTeam) {
+            Optional<GroupTeam> team = GroupManager.INSTANCE.getGroup(player).map(group -> group.getTeam(player));
+
+            if (team.isPresent()) {
+                playerNameComponent = Component.empty();
+                playerNameComponent.append(Component.literal(profile.partialProfile().name()).withStyle(team.get().getFormatting()));
+                playerNameComponent.append(" ");
+                playerNameComponent.append(team.get().getIconComponent());
+            }
+        }
+
+        component.append(Component.object(new PlayerSprite(profile, true)));
+        component.append(" ");
+        component.append(playerNameComponent);
+
+
+        component.withStyle(Style.EMPTY.withHoverEvent(
+                new HoverEvent.ShowEntity(new HoverEvent.EntityTooltipInfo(EntityTypes.PLAYER, player.getUUID(), player.getName()))
+        ));
+
+        return component;
     }
 
     public static MutableComponent playerTextComponent(ServerPlayer player, ChatFormatting... formats) {
-        return playerTextComponent(player, -1, formats);
+        return playerTextComponent(player, false, formats);
     }
 
     public static MutableComponent itemStackComponent(ItemStack stack) {
@@ -145,15 +166,6 @@ public class TappaaUtil {
         }
 
         return component;
-    }
-
-    public static String ljust(String string, int size) {
-        StringBuilder s = new StringBuilder();
-        s.append(string);
-        while (s.length() < size){
-            s.append(" ");
-        }
-        return s.toString();
     }
 
     public static String ticksToMinsSecs(int ticks) {

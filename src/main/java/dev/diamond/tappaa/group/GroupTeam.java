@@ -44,7 +44,7 @@ public enum GroupTeam {
         return formatting;
     }
 
-    public Component getPrefixComponent() {
+    public MutableComponent getIconComponent() {
         return prefixComponent;
     }
 
