@@ -10,6 +10,7 @@ repositories {
 	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
 	// for more information about repositories.
 
+	mavenCentral()
 	maven { url = 'https://maven.nucleoid.xyz/' } // fantasy
 }
 
@@ -35,6 +36,9 @@ dependencies {
 	// fantasy ; handles worlds/dimensions ; jij'd
 	include(implementation("xyz.nucleoid:fantasy:${project.fantasy_version}"))
 	include(implementation("xyz.nucleoid:map-templates:${project.nucleoid_map_templates_version}"))
+
+	// configurate yaml
+	implementation("org.spongepowered:configurate-yaml:${project.configurate_version}")
 }
 
 processResources {

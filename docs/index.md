@@ -57,6 +57,7 @@ while the mod is designed to be used within SMPs and on servers, the mod manipul
 |-------------------------------------------------------------------------------------------------------------------|-------------------------------------|
 | [Fabric API](https://github.com/FabricMC/fabric-api)                                                              | [Fabric](https://fabricmc.net/)     |
 | [Fantasy](https://github.com/NucleoidMC/fantasy) _[JiJ]_<br/>[map-templates](https://github.com/NucleoidMC/map-templates) _[JiJ]_| [NucleoidMC](https://nucleoid.xyz/) |
+| [Configurate](https://github.com/SpongePowered/Configurate) _[JiJ]_| [SpongePowered](https://spongepowered.org/) |
 
 _[JiJ]: Jar-in-Jar dependency. (Bundled within the mod)_
 
