@@ -1,0 +1,13 @@
+{
+    "title": {
+        "type": "translatable",
+        "translate": "team.tappaa.orange",
+        "fallback": "Orange Team"
+    },
+    "text_color": "gold",
+    "icon": {
+        "type": "object",
+        "atlas": "minecraft:items",
+        "sprite": "minecraft:item/orange_dye"
+    }
+}

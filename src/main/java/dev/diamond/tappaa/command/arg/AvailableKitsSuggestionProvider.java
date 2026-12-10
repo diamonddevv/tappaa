@@ -7,9 +7,12 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.diamond.tappaa.kit.SavedKits;
 import net.minecraft.commands.CommandSourceStack;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-public class AvailableKitsSuggestionProvider implements SuggestionProvider<CommandSourceStack> {
+public class AvailableKitsSuggestionProvider implements NarrowingSuggestionProvider<String> {
 
     private final boolean excludeImmutable;
 
@@ -18,12 +21,13 @@ public class AvailableKitsSuggestionProvider implements SuggestionProvider<Comma
     }
 
     @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+    public Collection<String> getSuggestable(CommandContext<CommandSourceStack> ctx) {
+        ArrayList<String> list = new ArrayList<>();
         SavedKits.getSavedKits(ctx.getSource().getServer()).getMap().forEach((id, kit) -> {
             if (!excludeImmutable || kit.isMutable()) {
-                builder.suggest(id.toString());
+                list.add(id.toString());
             }
         });
-        return builder.buildFuture();
+        return list;
     }
 }

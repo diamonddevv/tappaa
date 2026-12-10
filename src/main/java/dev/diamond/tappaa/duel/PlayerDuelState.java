@@ -1,7 +1,7 @@
 package dev.diamond.tappaa.duel;
 
 import dev.diamond.tappaa.group.GroupManager;
-import dev.diamond.tappaa.group.GroupTeam;
+import dev.diamond.tappaa.group.team.GroupTeam;
 import dev.diamond.tappaa.player.AbstractPlayerState;
 import dev.diamond.tappaa.player.Location;
 import dev.diamond.tappaa.player.PlayerProperties;

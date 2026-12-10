@@ -1,0 +1,13 @@
+{
+    "title": {
+        "type": "translatable",
+        "translate": "team.tappaa.yellow",
+        "fallback": "Yellow Team"
+    },
+    "text_color": "yellow",
+    "icon": {
+        "type": "object",
+        "atlas": "minecraft:items",
+        "sprite": "minecraft:item/yellow_dye"
+    }
+}

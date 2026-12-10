@@ -2,11 +2,10 @@ package dev.diamond.tappaa;
 
 import com.mojang.authlib.GameProfile;
 import dev.diamond.tappaa.group.GroupManager;
-import dev.diamond.tappaa.group.GroupTeam;
+import dev.diamond.tappaa.group.team.GroupTeam;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.kit.KitAttributeModifier;
 import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.impl.FabricLoaderImpl;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -78,7 +77,7 @@ public class TappaaUtil {
 
             if (team.isPresent()) {
                 playerNameComponent = Component.empty();
-                playerNameComponent.append(Component.literal(profile.partialProfile().name()).withStyle(team.get().getFormatting()));
+                playerNameComponent.append(Component.literal(profile.partialProfile().name()).withColor(team.get().color()));
                 playerNameComponent.append(" ");
                 playerNameComponent.append(team.get().getIconComponent());
             }

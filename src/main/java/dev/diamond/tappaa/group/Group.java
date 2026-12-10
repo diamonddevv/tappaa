@@ -3,6 +3,7 @@ package dev.diamond.tappaa.group;
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.duel.Duel;
 import dev.diamond.tappaa.duel.DuelManager;
+import dev.diamond.tappaa.group.team.GroupTeam;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.UUIDUtil;

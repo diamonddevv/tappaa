@@ -11,13 +11,15 @@ import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.kit.Kit;
 import net.minecraft.commands.CommandSourceStack;
 
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 import static net.minecraft.commands.Commands.argument;
 
-public class KitValidSlotArgumentProvider implements SuggestionProvider<CommandSourceStack> {
+public class KitValidSlotArgumentProvider implements NarrowingSuggestionProvider<String> {
 
     private static final String NAME = "slot";
     private static Map<String, Integer> SLOT_MAP;
@@ -34,11 +36,9 @@ public class KitValidSlotArgumentProvider implements SuggestionProvider<CommandS
 
 
     @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) throws CommandSyntaxException {
-        SLOT_MAP.keySet().forEach(builder::suggest);
-        return builder.buildFuture();
+    public Collection<String> getSuggestable(CommandContext<CommandSourceStack> ctx) {
+        return SLOT_MAP.keySet();
     }
-
 
     static {
         HashMap<String, Integer> slotMap = new HashMap<>();

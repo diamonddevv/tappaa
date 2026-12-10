@@ -10,7 +10,7 @@ import dev.diamond.tappaa.duel.*;
 import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.QuickDuelGroup;
-import dev.diamond.tappaa.group.GroupTeam;
+import dev.diamond.tappaa.group.team.GroupTeam;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.maailma.ILikeMossItsANiceBlock;
 import dev.diamond.tappaa.kit.SavedKits;
@@ -114,7 +114,7 @@ public class TappaaGeneralCommand {
                 .append(Component.empty()
                         .append("v")
                         .append(Component.literal(mod.getMetadata().getVersion().getFriendlyString()))
-                        .append(FabricLoaderImpl.INSTANCE.isDevelopmentEnvironment() ? "-indev" : "")
+                        .append(TappaaUtil.devEnv() ? "-dev" : "")
                 ).withStyle(ChatFormatting.AQUA)
         );
 

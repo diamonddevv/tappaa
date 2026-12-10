@@ -1,0 +1,13 @@
+{
+    "title": {
+        "type": "translatable",
+        "translate": "team.tappaa.blue",
+        "fallback": "Blue Team"
+    },
+    "text_color": "blue",
+    "icon": {
+        "type": "object",
+        "atlas": "minecraft:items",
+        "sprite": "minecraft:item/blue_dye"
+    }
+}

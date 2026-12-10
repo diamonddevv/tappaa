@@ -6,7 +6,7 @@ layout: default
 # Commands
 
 ## `group`
-groups are the foundation of tappaa's social features. they are used to group players together, and can help with repeated duels against a group of people.
+groups are the foundation of tappaa's social features. they are used to group players together, and can help with repeated duels against a group of people. groups can be disabled using the config.
 
 | Command                  | Usage                                                                                                                  | Requirements                                                                         |
 |--------------------------|------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
@@ -20,7 +20,7 @@ groups are the foundation of tappaa's social features. they are used to group pl
 | `group list`             | Prints some info regarding the current members of the group.                                                           | Must be in a group.                                                                  |
 
 ## `kit`
-kits dictate what players receive during a duel, as well as certain rules of a duel.
+kits dictate what players receive during a duel, as well as certain rules of a duel. if `allow-non-ops-to-make-kits` is disabled in the server config, you must be an operator to use this command.
 
 | Command                                                                                              | Usage                                                                                                                                                                                                                                              | Requirements                                                                                                                        |
 |------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
@@ -61,5 +61,16 @@ everything else. commands under the `dev` branch are only available to operators
 | Command          | Usage                                                                                                                                                                                                                                           | Requirements                                                                  |
 |------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
 | `tappaa`         | Print what version of the mod the server is currently running. (also appends `-dev` to the end of the mod version, if currently running in a development environment, however _you should know if you are in a development environment anyway_) |                                                                               |
-| `tappaa help`    | Prints a link to [this documentation.](https://diamonddevv.github.io/tappaa/)                                                                                                                                                                   |                                                                               |
+| `tappaa help`    | Provides the player with a clickable link to [this documentation.](https://diamonddevv.github.io/tappaa/)                                                                                                                                       |                                                                               |
 | `tappaa dev ...` | Branches to various other commands. These are not supported features, and are mostly used for development.                                                                                                                                      | Have operator status, or be using the mod inside of a devlopment environment. |
+
+
+# Server Config
+_(located at `config/tappaa/server.conf`)_
+
+
+| Field                           | Datatype  | Description                                                                                                                                                                   | Default Value |
+|---------------------------------|-----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|
+| `pretend-its-a-dev-environment` | `boolean` | If true, the mod will load as if it were in a development environment. This will enable certain devlopment features FOR ALL PLAYERS, which is not reccommended. like, at all. | `false`       |
+| `enable-groups`                 | `boolean` | If true, players are allowed to create groups. If false, the command is simply never registered.                                                                              | `true`        |
+| `allow-non-ops-to-make-kits`    | `boolean` | If true, players without operator status can't create or modify kits.                                                                                                         | `true`        |

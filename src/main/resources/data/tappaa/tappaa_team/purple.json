@@ -1,0 +1,13 @@
+{
+    "title": {
+        "type": "translatable",
+        "translate": "team.tappaa.purple",
+        "fallback": "Purple Team"
+    },
+    "text_color": "dark_purple",
+    "icon": {
+        "type": "object",
+        "atlas": "minecraft:items",
+        "sprite": "minecraft:item/purple_dye"
+    }
+}

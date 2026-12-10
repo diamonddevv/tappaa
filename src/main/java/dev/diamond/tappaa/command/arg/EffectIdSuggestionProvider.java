@@ -1,33 +1,29 @@
 package dev.diamond.tappaa.command.arg;
 
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.kit.SavedKits;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.resources.Identifier;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 
-public class EffectIdSuggestionProvider implements SuggestionProvider<CommandSourceStack> {
+public class EffectIdSuggestionProvider implements NarrowingSuggestionProvider<String> {
 
     @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+    public Collection<String> getSuggestable(CommandContext<CommandSourceStack> ctx) {
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
         SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
         if (kit.isPresent()) {
-            for (String effectId : kit.get().getStatusEffects().keySet()) {
-                builder.suggest(effectId);
-            }
+            return kit.get().getStatusEffects().keySet();
         }
 
-        return builder.buildFuture();
+        return List.of();
     }
 }

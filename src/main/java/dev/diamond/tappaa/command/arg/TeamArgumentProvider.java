@@ -1,37 +1,35 @@
 package dev.diamond.tappaa.command.arg;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import dev.diamond.tappaa.group.GroupTeam;
+import dev.diamond.tappaa.group.team.GroupTeam;
+import dev.diamond.tappaa.group.team.GroupTeamResourceReloadListener;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.resources.Identifier;
 
-import java.util.concurrent.CompletableFuture;
+import java.util.Collection;
 
 import static net.minecraft.commands.Commands.argument;
 
-public class TeamArgumentProvider implements SuggestionProvider<CommandSourceStack> {
+public class TeamArgumentProvider implements NarrowingIdSuggestionProvider {
 
     private static final String NAME = "team";
 
-    public static RequiredArgumentBuilder<CommandSourceStack, String> teamArgument() {
-        return argument(NAME, StringArgumentType.word())
-                .suggests(new TeamArgumentProvider());
+    public static RequiredArgumentBuilder<CommandSourceStack, Identifier> teamArgument() {
+        TeamArgumentProvider provider = new TeamArgumentProvider();
+        return argument(NAME, IdentifierArgument.id())
+                .suggests(provider);
     }
 
     public static GroupTeam getTeam(CommandContext<CommandSourceStack> ctx) {
-        String s = StringArgumentType.getString(ctx, NAME);
-        return GroupTeam.MAP.getOrDefault(s, null);
+        Identifier id = IdentifierArgument.getId(ctx, NAME);
+        return GroupTeamResourceReloadListener.TEAMS.getOrDefault(id, null);
     }
 
     @Override
-    public CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
-        for (GroupTeam groupTeam : GroupTeam.values()) {
-            builder.suggest(groupTeam.getId());
-        }
-        return builder.buildFuture();
+    public Collection<Identifier> getSuggestable(CommandContext<CommandSourceStack> ctx) {
+        return GroupTeamResourceReloadListener.TEAMS.keySet();
     }
+
 }
