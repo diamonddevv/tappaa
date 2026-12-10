@@ -1,12 +1,11 @@
 package dev.diamond.tappaa;
 
 import dev.diamond.tappaa.command.TappaaCommands;
+import dev.diamond.tappaa.config.ConfigManager;
+import dev.diamond.tappaa.config.TappaaServerConfig;
 import dev.diamond.tappaa.duel.DuelManager;
 import dev.diamond.tappaa.group.GroupManager;
 import net.fabricmc.api.ModInitializer;
-
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.resources.Identifier;
 
 import org.slf4j.Logger;
@@ -17,11 +16,15 @@ public class Tappaa implements ModInitializer {
 
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	// todo: setup config with configurate
 	// todo: support placeholder api
+
+	public static TappaaServerConfig SERVER_CONFIG;
 
 	@Override
 	public void onInitialize() {
+
+		// load the config
+		SERVER_CONFIG = ConfigManager.loadConfig("tappaa/server.conf", TappaaServerConfig.class);
 
 		TappaaCommands.registerAll();
 

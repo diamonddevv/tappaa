@@ -37,8 +37,8 @@ dependencies {
 	include(implementation("xyz.nucleoid:fantasy:${project.fantasy_version}"))
 	include(implementation("xyz.nucleoid:map-templates:${project.nucleoid_map_templates_version}"))
 
-	// configurate yaml
-	implementation("org.spongepowered:configurate-yaml:${project.configurate_version}")
+	// configurate hocon
+	implementation("org.spongepowered:configurate-hocon:${project.configurate_version}")
 }
 
 processResources {

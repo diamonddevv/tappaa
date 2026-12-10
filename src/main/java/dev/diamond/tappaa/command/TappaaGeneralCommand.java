@@ -48,7 +48,7 @@ public class TappaaGeneralCommand {
                 literal("tappaa").executes(TappaaGeneralCommand::version).then(
                         literal("help").executes(TappaaGeneralCommand::getHelp)
                 ).then(
-                        literal("dev").requires(src -> FabricLoaderImpl.INSTANCE.isDevelopmentEnvironment() || src.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS))).then(
+                        literal("dev").requires(src -> TappaaUtil.devEnv() || src.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.ADMINS))).then(
                                 literal("forcegroup").then(
                                         argument("players", EntityArgument.players()).executes(TappaaGeneralCommand::devForceCreateGroup)
                                 )

@@ -5,6 +5,8 @@ import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.GroupTeam;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.kit.KitAttributeModifier;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.impl.FabricLoaderImpl;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -211,4 +213,11 @@ public class TappaaUtil {
         ChunkPos chunk = ChunkPos.containing(point);
         level.getChunk(chunk.x(), chunk.z()); // if we get the chunk, it generates
     }
+
+
+
+    public static boolean devEnv() {
+        return FabricLoader.getInstance().isDevelopmentEnvironment() || Tappaa.SERVER_CONFIG.pretendItsADevEnvironment;
+    }
+
 }

@@ -8,6 +8,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.command.arg.AvailableKitsSuggestionProvider;
 import dev.diamond.tappaa.command.arg.EffectIdSuggestionProvider;
@@ -46,7 +47,7 @@ import static net.minecraft.commands.Commands.literal;
 public class KitCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext ctx, Commands.CommandSelection selection) {
         dispatcher.register(
-                literal("kit").then(
+                literal("kit").requires(KitCommand::checkAllowed).then(
                         literal("frominventory").then(
                                 KitCommand.kitArgument(true).then(
                                         argument("player", EntityArgument.player()).executes(KitCommand::kitFromPlayer)
@@ -178,6 +179,14 @@ public class KitCommand {
                         )
                 )
         );
+    }
+
+    private static boolean checkAllowed(CommandSourceStack src) {
+        if (Tappaa.SERVER_CONFIG.allowNonOpsToMakeKits) {
+            return true;
+        } else {
+            return src.permissions().hasPermission(Permissions.COMMANDS_ADMIN);
+        }
     }
 
     public static RequiredArgumentBuilder<CommandSourceStack, Identifier> kitArgument(boolean excludeImmutable) {
