@@ -18,6 +18,8 @@ groups are the foundation of tappaa's social features. they are used to group pl
 | `group accept <uuid>`    | Accept a group invite. Not really intended to be used normally, but is used automatically by the mod when receiving a group invite.  | Must have an invite to the group referenced by `uuid`, and not be already in a group |
 | `group decline <uuid>`   | Decline a group invite. Not really intended to be used normally, but is used automatically by the mod when receiving a group invite. | Must have an invite to the group referenced by `uuid`                                |
 | `group list`             | Prints some info regarding the current members of the group.                                                           | Must be in a group.                                                                  |
+| `group team <player> <team>`             | Adds a player to a team.                                                           | Must be the owner of the group, as well as not be in a duel. `player` must also be in the group.                                                                 |
+| `group team <player>`             | Removes a player from whatever team they were in.                                                           | Must be the owner of the group, as well as not be in a duel. `player` must also be in the group.                                                              |
 
 ## `kit`
 kits dictate what players receive during a duel, as well as certain rules of a duel. if `allow-non-ops-to-make-kits` is disabled in the server config, you must be an operator to use this command.
