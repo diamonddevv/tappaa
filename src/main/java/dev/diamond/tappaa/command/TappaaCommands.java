@@ -7,7 +7,7 @@ public class TappaaCommands {
     public static void registerAll() {
         CommandRegistrationCallback.EVENT.register(TappaaGeneralCommand::register);
 
-        if (Tappaa.SERVER_CONFIG.enableGroups)
+        if (Tappaa.SERVER_CONFIG.groups.enabled)
             CommandRegistrationCallback.EVENT.register(GroupCommand::register);
 
         CommandRegistrationCallback.EVENT.register(DuelCommand::register);

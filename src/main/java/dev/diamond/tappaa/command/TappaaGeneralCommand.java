@@ -65,12 +65,6 @@ public class TappaaGeneralCommand {
                                         argument("players", EntityArgument.players()).executes(TappaaGeneralCommand::devForceInvite)
                                 )
                         ).then(
-                                literal("forceteam").then(
-                                        argument("player", EntityArgument.player()).then(
-                                                TeamArgumentProvider.teamArgument().executes(TappaaGeneralCommand::devForceTeam)
-                                        ).executes(TappaaGeneralCommand::devForceTeam)
-                                )
-                        ).then(
                                 literal("forceduel").then(
                                         argument("player", EntityArgument.player()).then(
                                                 KitCommand.kitArgument(false).executes(TappaaGeneralCommand::devForceDuelDirect)
@@ -269,51 +263,6 @@ public class TappaaGeneralCommand {
         return 1;
     }
 
-    private static int devForceTeam(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        ServerPlayer src = ctx.getSource().getPlayerOrException();
-
-
-        ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
-
-        Optional<Group> targetGroup = GroupManager.INSTANCE.getGroup(target);
-        if (targetGroup.isEmpty()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_OTHER_NOT_IN_GROUP.create();
-        }
-
-        Optional<Duel> targetDuel = DuelManager.INSTANCE.getDuel(target);
-        if (targetDuel.isPresent()) {
-            CommandFeedback.playBadSound(src);
-            throw CommandFeedback.ERROR_OTHER_IN_DUEL.create();
-        }
-
-        GroupTeam groupTeam;
-        try {
-            groupTeam = TeamArgumentProvider.getTeam(ctx);
-        } catch (Exception _) {
-            groupTeam = null;
-        }
-
-        CommandFeedback.playYaySound(src);
-        if (groupTeam != null) {
-            targetGroup.get().addToTeam(groupTeam, target);
-
-            src.sendSystemMessage(Component.empty()
-                    .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
-                    .append(Component.literal(" is now in ").withStyle(ChatFormatting.GREEN))
-                    .append(groupTeam.getComponent())
-            );
-        } else {
-            targetGroup.get().removeFromTeam(target);
-
-            src.sendSystemMessage(Component.empty()
-                    .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
-                    .append(Component.literal(" is now in no team.").withStyle(ChatFormatting.GREEN))
-            );
-        }
-
-        return 1;
-    }
 
     private static int devGetGroupUuid(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack src = ctx.getSource();

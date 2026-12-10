@@ -19,7 +19,6 @@ public class ConfigManager {
                     .path(filepath)
                     .indent(4)
                     .prettyPrinting(true)
-
                     .build();
 
             // if we ever want to make edits at runtime, we need to expose this somehow

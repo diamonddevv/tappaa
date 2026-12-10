@@ -3,11 +3,15 @@ package dev.diamond.tappaa.command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
+import dev.diamond.tappaa.command.arg.TeamArgumentProvider;
+import dev.diamond.tappaa.duel.Duel;
 import dev.diamond.tappaa.duel.DuelManager;
 import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.QuickDuelGroup;
+import dev.diamond.tappaa.group.team.GroupTeam;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -16,6 +20,8 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionLevel;
 
 import java.util.List;
 import java.util.Optional;
@@ -28,7 +34,7 @@ public class GroupCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext ctx, Commands.CommandSelection selection) {
         dispatcher.register(
                 literal("group").then(
-                        literal("create").executes(GroupCommand::createGroup)
+                        literal("create").requires(GroupCommand::createGroupRequirement).executes(GroupCommand::createGroup)
                 ).then(
                         literal("disband").executes(GroupCommand::disbandGroup)
                 ).then(
@@ -51,10 +57,24 @@ public class GroupCommand {
                         literal("kick").then(
                                 argument("player", EntityArgument.player()).executes(GroupCommand::kickMemberFromGroup)
                         )
+                ).then(
+                        literal("team").requires(GroupCommand::managePlayerTeamRequirement).then(
+                                argument("player", EntityArgument.player()).then(
+                                        TeamArgumentProvider.teamArgument().executes(GroupCommand::managePlayerTeam)
+                                ).executes(GroupCommand::managePlayerTeam)
+                        )
                 )
         );
     }
 
+
+    private static boolean createGroupRequirement(CommandSourceStack src) {
+        if (Tappaa.SERVER_CONFIG.groups.nonOpsCanCreateGroups) {
+            return true;
+        } else {
+            return src.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.ADMINS));
+        }
+    }
 
     private static int createGroup(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer src = ctx.getSource().getPlayerOrException();
@@ -309,4 +329,59 @@ public class GroupCommand {
 
         return 1;
     }
+
+    private static boolean managePlayerTeamRequirement(CommandSourceStack src) {
+        return Tappaa.SERVER_CONFIG.groups.teams;
+    }
+
+    private static int managePlayerTeam(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        ServerPlayer src = ctx.getSource().getPlayerOrException();
+
+
+        ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
+
+        Optional<Group> targetGroup = GroupManager.INSTANCE.getGroup(target);
+        if (targetGroup.isEmpty()) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_OTHER_NOT_IN_GROUP.create();
+        }
+
+        Optional<Duel> targetDuel = DuelManager.INSTANCE.getDuel(target);
+        if (targetDuel.isPresent()) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_OTHER_IN_DUEL.create();
+        }
+
+        GroupTeam groupTeam;
+        try {
+            groupTeam = TeamArgumentProvider.getTeam(ctx);
+        } catch (Exception _) {
+            groupTeam = null;
+        }
+
+        CommandFeedback.playYaySound(src);
+        if (groupTeam != null) {
+            targetGroup.get().addToTeam(groupTeam, target);
+
+            targetGroup.get().forEachMember(CommandFeedback::playYaySound, true);
+            targetGroup.get().broadcastMessage(Component.empty()
+                    .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
+                    .append(Component.literal(" is now in ").withStyle(ChatFormatting.GREEN))
+                    .append(groupTeam.getComponent()),
+                    true
+            );
+        } else {
+            targetGroup.get().removeFromTeam(target);
+
+            targetGroup.get().forEachMember(CommandFeedback::playYaySound, true);
+            targetGroup.get().broadcastMessage(Component.empty()
+                            .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
+                            .append(Component.literal(" is no longer in any team.").withStyle(ChatFormatting.GREEN)),
+                    true
+            );
+        }
+
+        return 1;
+    }
+
 }
