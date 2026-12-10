@@ -26,7 +26,7 @@ public class TappaaServerConfig {
         @Comment("If false, players can only create groups if they have operator status.")
         public boolean nonOpsCanCreateGroups = true;
 
-        @Comment("Enable/disable teams.")
-        public boolean teams = true;
+        @Comment("Enable/disable allowTeams.")
+        public boolean allowTeams = true;
     }
 }

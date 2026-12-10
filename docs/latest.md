@@ -68,9 +68,25 @@ everything else. commands under the `dev` branch are only available to operators
 # Server Config
 _(located at `config/tappaa/server.conf`)_
 
+### `pretend-its-a-dev-environment`
+- Default: `false`
+- If true, the mod will load as if it were in a development environment. 
+  - This will enable certain devlopment features FOR ALL PLAYERS, which is not reccommended. like, at all.
 
-| Field                           | Datatype  | Description                                                                                                                                                                   | Default Value |
-|---------------------------------|-----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------|
-| `pretend-its-a-dev-environment` | `boolean` | If true, the mod will load as if it were in a development environment. This will enable certain devlopment features FOR ALL PLAYERS, which is not reccommended. like, at all. | `false`       |
-| `enable-groups`                 | `boolean` | If true, players are allowed to create groups. If false, the command is simply never registered.                                                                              | `true`        |
-| `allow-non-ops-to-make-kits`    | `boolean` | If true, players without operator status can't create or modify kits.                                                                                                         | `true`        |
+### `allow-non-ops-to-make-kits`
+- Default: `true`
+- If true, players without operator status can't create or modify kits.
+
+## `groups`
+
+### `enabled`
+- Default: `true`
+- If false, /group will not exist.
+
+### `non-ops-can-create-groups`
+- Default: `true`
+- If false, players can only create groups if they have operator status.
+
+### `allow-teams`
+- Default: `true`
+- Enable/disable teams.

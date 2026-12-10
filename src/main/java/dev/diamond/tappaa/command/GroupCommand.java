@@ -331,7 +331,7 @@ public class GroupCommand {
     }
 
     private static boolean managePlayerTeamRequirement(CommandSourceStack src) {
-        return Tappaa.SERVER_CONFIG.groups.teams;
+        return Tappaa.SERVER_CONFIG.groups.allowTeams;
     }
 
     private static int managePlayerTeam(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
