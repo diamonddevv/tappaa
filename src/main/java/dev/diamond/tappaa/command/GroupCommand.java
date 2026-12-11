@@ -361,17 +361,17 @@ public class GroupCommand {
 
         CommandFeedback.playYaySound(src);
         if (groupTeam != null) {
-            targetGroup.get().addToTeam(groupTeam, target);
+            targetGroup.get().getTeamManager().addToTeam(target, groupTeam);
 
             targetGroup.get().forEachMember(CommandFeedback::playYaySound, true);
             targetGroup.get().broadcastMessage(Component.empty()
                     .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
                     .append(Component.literal(" is now in ").withStyle(ChatFormatting.GREEN))
-                    .append(groupTeam.getComponent(targetGroup.get())),
+                    .append(groupTeam.getComponent(targetGroup.get().getTeamManager())),
                     true
             );
         } else {
-            targetGroup.get().removeFromTeam(target);
+            targetGroup.get().getTeamManager().removeFromTeam(target);
 
             targetGroup.get().forEachMember(CommandFeedback::playYaySound, true);
             targetGroup.get().broadcastMessage(Component.empty()

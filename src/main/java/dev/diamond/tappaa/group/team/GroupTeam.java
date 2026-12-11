@@ -26,17 +26,17 @@ public record GroupTeam(Component titleComponent, TextColor color, Component ico
         return Component.empty().append(iconComponent);
     }
 
-    public Component getComponent(Group group) {
+    public Component getComponent(TeamManager teamManager) {
 
         MutableComponent hoverText = Component.empty();
         boolean bl = false;
-        for (UUID uuid : group.getUuidsInTeam(this)) {
+        for (ServerPlayer player : teamManager.playersInTeam(this)) {
             if (bl) {
                 hoverText.append("\n");
             } else {
                 bl = true;
             }
-            hoverText.append(TappaaUtil.offlinePlayerComponent(group.getServer(), uuid));
+            hoverText.append(TappaaUtil.playerTextComponent(player, true));
         }
 
 

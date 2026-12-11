@@ -2,9 +2,8 @@ package dev.diamond.tappaa.duel;
 
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
-import dev.diamond.tappaa.group.Group;
-import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.team.GroupTeam;
+import dev.diamond.tappaa.group.team.TeamManager;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.mixin.FireworkRocketEntityAccessor;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -46,6 +45,7 @@ public class Duel {
 
     private final UUID uuid;
     private final HashMap<UUID, PlayerDuelState> playerStateMap;
+    private final TeamManager teamManager;
     private final Kit kit;
     private final int initialLives;
     private int pregameTimeTicks;
@@ -54,12 +54,13 @@ public class Duel {
     private int timerTicks;
     private final Consumer<Duel> onEnd;
 
-    public Duel(UUID uuid, MinecraftServer server, Kit kit, ServerPlayer owner, Collection<ServerPlayer> players, Consumer<Duel> onEnd) {
+    public Duel(UUID uuid, MinecraftServer server, Kit kit, ServerPlayer owner, TeamManager teamManager, Collection<ServerPlayer> players, Consumer<Duel> onEnd) {
         this.uuid = uuid;
         this.server = server;
         this.kit = kit;
 
         this.playerStateMap = new HashMap<>();
+        this.teamManager = teamManager;
 
         this.initialLives = kit.getLives();
         this.respawnTicks = kit.getRespawnTicks();
@@ -71,7 +72,7 @@ public class Duel {
 
         // create duelstates
         players.forEach(player -> {
-            PlayerDuelState state = new PlayerDuelState(this, player, this.initialLives, owner);
+            PlayerDuelState state = new PlayerDuelState(this, player, teamManager, this.initialLives, owner);
 
             state.getGamemodeTempProp().setTemporary(kit.getUsesAdventure() ? GameType.ADVENTURE : GameType.SURVIVAL);
             state.getItemsTempProp().setTemporary(kit.prepareKitItems(player, this));
@@ -199,7 +200,7 @@ public class Duel {
                 } else if (winner.get().source instanceof GroupTeam team) {
 
                     for (ServerPlayer player : getPlayers()) {
-                        if (getDuelState(player).getTeam() == team) {
+                        if (this.teamManager.isInTeam(player, team)) {
                             DuelStats.PlayerDuelStats winnerStats = DuelStats.getDuelStats(server).getPlayerStatsOrCreate(player);
                             winnerStats.wins += 1;
                             DuelStats.getDuelStats(server).putPlayerStats(player, winnerStats);
@@ -387,10 +388,7 @@ public class Duel {
 
     public boolean allInTeamAndSameTeamFromStates(List<PlayerDuelState> states) {
         Optional<GroupTeam> target = states.stream().findFirst().map(PlayerDuelState::getTeam);
-        return states.stream().allMatch(state -> {
-            GroupTeam groupTeam = state.getTeam();
-            return target.isPresent() && groupTeam == target.get();
-        });
+        return states.stream().allMatch(state -> target.isPresent() && state.getTeam() == target.get());
     }
 
     public static void spawnKillFirework(ServerPlayer player) {
@@ -425,11 +423,11 @@ public class Duel {
         HashMap<GroupTeam, DuelResult<GroupTeam>> teamResults = new HashMap<>();
 
         for (PlayerDuelState state : playerStateMap.values()) {
-            if (state.getTeam() != null) {
-                Group group = GroupManager.INSTANCE.getGroup(state.player).orElseThrow();
-                DuelResult<GroupTeam> result = teamResults.getOrDefault(state.getTeam(), new DuelResult<>(0, 0, 0, state.getTeam().getComponent(group), state.getTeam()));
-                DuelResult<GroupTeam> merged = result.merge(DuelResult.fromDuelStateForTeam(state, group));
-                if (merged != null) teamResults.put(state.getTeam(), merged);
+            if (this.teamManager.isInAnyTeam(state.player)) {
+                GroupTeam team = state.getTeam();
+                DuelResult<GroupTeam> result = teamResults.getOrDefault(team, new DuelResult<>(0, 0, 0, team.getComponent(this.teamManager), team));
+                DuelResult<GroupTeam> merged = result.merge(DuelResult.fromDuelStateForTeam(state, this));
+                if (merged != null) teamResults.put(team, merged);
             } else {
                 individualResults.add(DuelResult.fromDuelState(state));
             }
@@ -524,12 +522,13 @@ public class Duel {
 
         if (showTeam) {
             PlayerDuelState state = getDuelState(player);
-            if (state.getTeam() != null) {
+            if (this.teamManager.isInAnyTeam(player)) {
+                GroupTeam team = this.teamManager.getTeam(player);
                 component.append(seperator);
-                component.append(state.getTeam().getIconComponent());
+                component.append(team.getIconComponent());
                 component.append(" ");
                 for (PlayerDuelState p : matches(s ->
-                        s.getTeam() == state.getTeam() &&
+                        this.teamManager.isInTeam(s.player, team) &&
                                 s.hasRemainingLives()
                 )) {
                     component.append(TappaaUtil.playerHeadTextComponent(p.player));
@@ -581,8 +580,8 @@ public class Duel {
             return new DuelResult<>(state.getKills(), state.getDeaths(), state.getTotemPops(), TappaaUtil.playerTextComponent(state.player, ChatFormatting.GOLD), state);
         }
 
-        public static DuelResult<GroupTeam> fromDuelStateForTeam(PlayerDuelState state, Group group) {
-            return new DuelResult<>(state.getKills(), state.getDeaths(), state.getTotemPops(), state.getTeam().getComponent(group), state.getTeam());
+        public static DuelResult<GroupTeam> fromDuelStateForTeam(PlayerDuelState state, Duel duel) {
+            return new DuelResult<>(state.getKills(), state.getDeaths(), state.getTotemPops(), state.getTeam().getComponent(duel.teamManager), state.getTeam());
         }
     }
 }

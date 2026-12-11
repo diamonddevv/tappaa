@@ -77,7 +77,7 @@ public class TappaaUtil {
         MutableComponent playerNameComponent = Component.literal(profile.partialProfile().name()).withStyle(formats);
 
         if (!ignoreTeam) {
-            Optional<GroupTeam> team = GroupManager.INSTANCE.getGroup(player).map(group -> group.getTeam(player));
+            Optional<GroupTeam> team = GroupManager.INSTANCE.getGroup(player).map(group -> group.getTeamManager().getTeam(player));
 
             if (team.isPresent()) {
                 playerNameComponent = Component.empty();

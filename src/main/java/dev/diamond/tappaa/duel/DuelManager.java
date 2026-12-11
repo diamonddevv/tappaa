@@ -45,9 +45,15 @@ public class DuelManager {
     public Optional<Duel> createDuelFromGroup(Group group, Kit kit, boolean disbandGroupAfter) {
         if (!group.hasValidActiveDuel()) {
             UUID uuid = UUID.randomUUID();
-            Duel duel = new Duel(uuid, group.getServer(), kit, group.getOwner(), group.getMembers(), disbandGroupAfter ? _ -> {
-                GroupManager.INSTANCE.disbandGroup(group, true);
-            } : _ -> {});
+            Duel duel = new Duel(
+                    uuid,
+                    group.getServer(),
+                    kit,
+                    group.getOwner(),
+                    group.getTeamManager(),
+                    group.getMembers(),
+                    disbandGroupAfter ? _ -> GroupManager.INSTANCE.disbandGroup(group, true): _ -> {}
+            );
             group.setDuelUuid(uuid);
             duels.put(uuid, duel);
             return Optional.of(duel);

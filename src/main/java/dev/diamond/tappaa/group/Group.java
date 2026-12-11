@@ -5,6 +5,8 @@ import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.duel.Duel;
 import dev.diamond.tappaa.duel.DuelManager;
 import dev.diamond.tappaa.group.team.GroupTeam;
+import dev.diamond.tappaa.group.team.TeamManagerImpl;
+import dev.diamond.tappaa.group.team.TeamManager;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.ChatFormatting;
@@ -34,7 +36,7 @@ public class Group {
     private final UUID ownerUuid;
     private final Collection<UUID> memberUuids;
     private final ConcurrentHashMap<UUID, GroupRequest> requests;
-    private final HashMap<UUID, GroupTeam> teams;
+    private final TeamManager teamManager;
 
     public Group(UUID uuid, ServerPlayer owner) {
         this.uuid = uuid;
@@ -47,7 +49,7 @@ public class Group {
         this.duelUuid = null;
         this.invitesExpire = true;
 
-        this.teams = new HashMap<>();
+        this.teamManager = new TeamManagerImpl(this.server);
 
         addToGroup(owner);
     }
@@ -141,22 +143,9 @@ public class Group {
         }
     }
 
-    public void addToTeam(GroupTeam groupTeam, ServerPlayer player) {
-        teams.put(player.getUUID(), groupTeam);
+    public TeamManager getTeamManager() {
+        return teamManager;
     }
-
-    public void removeFromTeam(ServerPlayer player) {
-        teams.remove(player.getUUID());
-    }
-
-    public boolean isInTeam(GroupTeam groupTeam, ServerPlayer player) {
-        return teams.get(player.getUUID()) == groupTeam;
-    }
-
-    public GroupTeam getTeam(ServerPlayer player) {
-        return teams.getOrDefault(player.getUUID(), null);
-    }
-
 
     public void invite(ServerPlayer player) {
         requests.put(player.getUUID(), new GroupRequest(this, player.getUUID(), this.invitesExpire ? GroupRequest.REQUEST_TIMEOUT_DURATION : -1));
@@ -175,8 +164,8 @@ public class Group {
             MutableComponent p = Component.empty();
 
             p.append(TappaaUtil.playerHeadTextComponent(member));
-            if (this.teams.containsKey(member.getUUID())) {
-                GroupTeam team = this.teams.get(member.getUUID());
+            if (this.teamManager.isInAnyTeam(member)) {
+                GroupTeam team = this.teamManager.getTeam(member);
                 p.append(team.getIconComponent());
             }
 
@@ -212,12 +201,4 @@ public class Group {
         return requests.containsKey(player.getUUID());
     }
 
-
-    public List<UUID> getUuidsInTeam(GroupTeam team) {
-        List<UUID> uuids = new ArrayList<>();
-        for (Map.Entry<UUID, GroupTeam> entry : teams.entrySet()) {
-            if (entry.getValue() == team) uuids.add(entry.getKey());
-        }
-        return uuids;
-    }
 }
