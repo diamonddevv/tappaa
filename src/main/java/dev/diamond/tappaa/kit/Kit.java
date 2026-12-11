@@ -196,7 +196,9 @@ public class Kit {
         HashMap<Integer, ItemStack> stacks = new HashMap<>();
 
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            stacks.put(i, player.getInventory().getItem(i).copy());
+            if (!player.getInventory().getItem(i).isEmpty()) {
+                stacks.put(i, player.getInventory().getItem(i).copy());
+            }
         }
 
         return stacks;

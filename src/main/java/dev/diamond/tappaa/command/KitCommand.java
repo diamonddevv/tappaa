@@ -247,6 +247,7 @@ public class KitCommand {
 
 
     private static int kitFromPlayer(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+
         CommandSourceStack src = ctx.getSource();
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
@@ -266,9 +267,10 @@ public class KitCommand {
                 .append(Component.literal("Items in kit ").withStyle(ChatFormatting.GREEN))
                 .append(TappaaUtil.kitComponent(src.getServer(), src.getPlayer(), kitId, kit.get()))
                 .append(Component.literal(" updated to ").withStyle(ChatFormatting.GREEN))
-                .append(TappaaUtil.playerTextComponent(target,ChatFormatting.GOLD))
+                .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
                 .append(Component.literal("'s inventory.").withStyle(ChatFormatting.GREEN))
         );
+
 
         return 1;
     }
