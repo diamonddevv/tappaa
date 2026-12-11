@@ -4,6 +4,7 @@ import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.game.AbstractGame;
 import dev.diamond.tappaa.group.Group;
+import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.team.GroupTeam;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.mixin.FireworkRocketEntityAccessor;
@@ -33,13 +34,7 @@ import java.util.function.Predicate;
 
 public class Duel extends AbstractGame<PlayerDuelState> {
 
-    @Deprecated
-    public static final AttachmentType<UUID> DUEL_ID_ATTACHMENT = AttachmentRegistry.create(
-            Tappaa.id("duel_id"),
-            builder -> builder
-                    .persistent(UUIDUtil.CODEC)
-                    .copyOnDeath()
-    );
+
     public static final String TAG_DEATH_FIREWORK = Tappaa.id("duel_death_firework").toString();
 
     private final Kit kit;
@@ -66,7 +61,6 @@ public class Duel extends AbstractGame<PlayerDuelState> {
         state.getGamemodeTempProp().setTemporary(kit.getUsesAdventure() ? GameType.ADVENTURE : GameType.SURVIVAL);
         state.getItemsTempProp().setTemporary(kit.prepareKitItems(player, this));
 
-        setDuelAttachment(player);
         return state;
     }
 
@@ -75,26 +69,15 @@ public class Duel extends AbstractGame<PlayerDuelState> {
         return 5 * 20;
     }
 
-    @Deprecated
-    public void setDuelAttachment(ServerPlayer player) {
-        player.setAttached(DUEL_ID_ATTACHMENT, getGameUuid());
-    }
 
-    @Deprecated
-    public void clearDuelAttachment(ServerPlayer player) {
-        Optional<UUID> uuid = getDuelUuid(player);
-        if (uuid.isEmpty() || uuid.get() == getGameUuid()) {
-            player.removeAttached(DUEL_ID_ATTACHMENT);
-        }
-    }
-
-    @Deprecated
     public static Optional<UUID> getDuelUuid(ServerPlayer player) {
-        if (player.hasAttached(DUEL_ID_ATTACHMENT)) {
-            return Optional.ofNullable(player.getAttached(DUEL_ID_ATTACHMENT));
-        } else {
-            return Optional.empty();
+        Optional<Group> group = GroupManager.INSTANCE.getGroup(player);
+        if (group.isPresent()) {
+            if (group.get().hasValidActiveGame()) {
+                return Optional.ofNullable(group.get().getGameUuid());
+            }
         }
+        return Optional.empty();
     }
 
     public long countPlayerStates(Predicate<PlayerDuelState> state) {
@@ -179,7 +162,6 @@ public class Duel extends AbstractGame<PlayerDuelState> {
                 DuelStats.getDuelStats(this.getServer()).putPlayerStats(player, stats);
             });
 
-            clearDuelAttachment(player);
             player.sendSystemMessage(duelEndedMessage);
             player.sendSystemMessage(leaderboardMessage);
             restorePlayerToPreDuel(player);
@@ -400,6 +382,7 @@ public class Duel extends AbstractGame<PlayerDuelState> {
         for (PlayerDuelState state : this.getStateMap().values()) {
             if (this.getTeamManager().isInAnyTeam(state.player)) {
                 GroupTeam team = state.getTeam();
+                assert team != null;
                 DuelResult<GroupTeam> result = teamResults.getOrDefault(team, new DuelResult<>(0, 0, 0, team.getComponent(this.getTeamManager()), team));
                 DuelResult<GroupTeam> merged = result.merge(DuelResult.fromDuelStateForTeam(state, this));
                 if (merged != null) teamResults.put(team, merged);
@@ -555,6 +538,7 @@ public class Duel extends AbstractGame<PlayerDuelState> {
         }
 
         public static DuelResult<GroupTeam> fromDuelStateForTeam(PlayerDuelState state, Duel duel) {
+            assert state.getTeam() != null;
             return new DuelResult<>(state.getKills(), state.getDeaths(), state.getTotemPops(), state.getTeam().getComponent(duel.getTeamManager()), state.getTeam());
         }
     }

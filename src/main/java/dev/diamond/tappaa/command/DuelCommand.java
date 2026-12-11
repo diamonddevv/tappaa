@@ -143,7 +143,7 @@ public class DuelCommand {
             throw CommandFeedback.ERROR_NOT_GROUP_OWNER.create();
         }
 
-        if (group.get().hasValidActiveDuel()) {
+        if (group.get().hasValidActiveGame()) {
             CommandFeedback.playBadSound(src);
             throw CommandFeedback.ERROR_ALREADY_IN_DUEL.create();
         }

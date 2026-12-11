@@ -208,7 +208,7 @@ public class TappaaUtil {
                 Relative.union(Relative.DELTA, Relative.ROTATION),
                 player.getYRot(),
                 player.getXRot(),
-                false
+                true
         );
     }
 

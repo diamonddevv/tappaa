@@ -32,7 +32,7 @@ public class Group {
     private final UUID uuid;
     private final MinecraftServer server;
     private final boolean invitesExpire;
-    private UUID duelUuid;
+    private UUID gameUuid;
     private final UUID ownerUuid;
     private final Collection<UUID> memberUuids;
     private final ConcurrentHashMap<UUID, GroupRequest> requests;
@@ -46,7 +46,7 @@ public class Group {
 
         this.memberUuids = new ArrayList<>();
         this.requests = new ConcurrentHashMap<>(); // since we need to remove invites on the fly, this needs to be concurrent as to not throw ConcurrentModificationException
-        this.duelUuid = null;
+        this.gameUuid = null;
         this.invitesExpire = true;
 
         this.teamManager = new TeamManagerImpl(this.server);
@@ -86,18 +86,24 @@ public class Group {
         return requests.values().stream().map(GroupRequest::getTargetPlayer).toList();
     }
 
-    public void setDuelUuid(UUID uuid) {
-        this.duelUuid = uuid;
+    public void setGameUuid(UUID uuid) {
+        this.gameUuid = uuid;
     }
 
-    public boolean hasValidActiveDuel() {
-        return duelUuid != null && DuelManager.INSTANCE.findDuel(duelUuid).isPresent();
+    public UUID getGameUuid() {
+        return this.gameUuid;
     }
 
-    public Optional<Duel> getActiveDuel() {
-        if (duelUuid == null) return Optional.empty();
-        return DuelManager.INSTANCE.findDuel(duelUuid);
+    public boolean hasValidActiveGame() {
+        return gameUuid != null && DuelManager.INSTANCE.findDuel(gameUuid).isPresent();
     }
+
+    public Optional<Duel> getActiveGame() {
+        if (gameUuid == null) return Optional.empty();
+        return DuelManager.INSTANCE.findDuel(gameUuid);
+    }
+
+
 
     public void addToGroup(ServerPlayer player) {
         if (player.hasAttached(GROUP_ID_ATTACHMENT)) {

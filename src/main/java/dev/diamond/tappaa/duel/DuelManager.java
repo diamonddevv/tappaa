@@ -43,7 +43,7 @@ public class DuelManager {
 
 
     public Optional<Duel> createDuelFromGroup(Group group, Kit kit, boolean disbandGroupAfter) {
-        if (!group.hasValidActiveDuel()) {
+        if (!group.hasValidActiveGame()) {
             UUID uuid = UUID.randomUUID();
             Duel duel = new Duel(
                     uuid,
@@ -51,7 +51,7 @@ public class DuelManager {
                     kit,
                     disbandGroupAfter ? _ -> GroupManager.INSTANCE.disbandGroup(group, true): _ -> {}
             );
-            group.setDuelUuid(uuid);
+            group.setGameUuid(uuid);
             duels.put(uuid, duel);
             return Optional.of(duel);
         }
@@ -164,11 +164,9 @@ public class DuelManager {
 
     private static void playerJoinsServer(ServerPlayer player) {
         Optional<UUID> uuid = Duel.getDuelUuid(player);
-        uuid.ifPresent(value -> DuelManager.INSTANCE.findDuel(value).ifPresentOrElse(duel -> {
+        uuid.flatMap(DuelManager.INSTANCE::findDuel).ifPresent(duel -> {
             duel.eliminatePlayer(player);
-        }, () -> {
-            player.removeAttached(Duel.DUEL_ID_ATTACHMENT);
-        }));
+        });
     }
 
     private static void playerLeavesServer(ServerPlayer player) {
