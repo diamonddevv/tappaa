@@ -66,6 +66,10 @@ public class TappaaUtil {
         ).withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowEntity(new HoverEvent.EntityTooltipInfo(EntityTypes.PLAYER, uuid, Component.literal(resolvedProfile.partialProfile().name())))));
     }
 
+    public static Component playerHeadTextComponent(ServerPlayer player) {
+        return Component.object(new PlayerSprite(player.getProfile(), true));
+    }
+
     public static MutableComponent playerTextComponent(ServerPlayer player, boolean ignoreTeam, ChatFormatting... formats) {
         ResolvableProfile profile = player.getProfile();
 

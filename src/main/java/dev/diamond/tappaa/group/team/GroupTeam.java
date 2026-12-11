@@ -2,10 +2,12 @@ package dev.diamond.tappaa.group.team;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextColor;
+import dev.diamond.tappaa.TappaaUtil;
+import dev.diamond.tappaa.group.Group;
+import net.minecraft.network.chat.*;
+import net.minecraft.server.level.ServerPlayer;
+
+import java.util.UUID;
 
 public record GroupTeam(Component titleComponent, TextColor color, Component iconComponent) {
 
@@ -24,10 +26,25 @@ public record GroupTeam(Component titleComponent, TextColor color, Component ico
         return Component.empty().append(iconComponent);
     }
 
-    public Component getComponent() {
+    public Component getComponent(Group group) {
+
+        MutableComponent hoverText = Component.empty();
+        boolean bl = false;
+        for (UUID uuid : group.getUuidsInTeam(this)) {
+            if (bl) {
+                hoverText.append("\n");
+            } else {
+                bl = true;
+            }
+            hoverText.append(TappaaUtil.offlinePlayerComponent(group.getServer(), uuid));
+        }
+
+
+        HoverEvent.ShowText hover = new HoverEvent.ShowText(hoverText);
+
         return Component.empty()
                 .append(iconComponent)
                 .append(" ")
-                .append(Component.empty().append(titleComponent).withColor(color));
+                .append(Component.empty().append(titleComponent).withColor(color).withStyle(Style.EMPTY.withHoverEvent(hover)));
     }
 }

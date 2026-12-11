@@ -2,6 +2,8 @@ package dev.diamond.tappaa.duel;
 
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
+import dev.diamond.tappaa.group.Group;
+import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.team.GroupTeam;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.mixin.FireworkRocketEntityAccessor;
@@ -424,8 +426,9 @@ public class Duel {
 
         for (PlayerDuelState state : playerStateMap.values()) {
             if (state.getTeam() != null) {
-                DuelResult<GroupTeam> result = teamResults.getOrDefault(state.getTeam(), new DuelResult<>(0, 0, 0, state.getTeam().getComponent(), state.getTeam()));
-                DuelResult<GroupTeam> merged = result.merge(DuelResult.fromDuelStateForTeam(state));
+                Group group = GroupManager.INSTANCE.getGroup(state.player).orElseThrow();
+                DuelResult<GroupTeam> result = teamResults.getOrDefault(state.getTeam(), new DuelResult<>(0, 0, 0, state.getTeam().getComponent(group), state.getTeam()));
+                DuelResult<GroupTeam> merged = result.merge(DuelResult.fromDuelStateForTeam(state, group));
                 if (merged != null) teamResults.put(state.getTeam(), merged);
             } else {
                 individualResults.add(DuelResult.fromDuelState(state));
@@ -524,6 +527,13 @@ public class Duel {
             if (state.getTeam() != null) {
                 component.append(seperator);
                 component.append(state.getTeam().getIconComponent());
+                component.append(" ");
+                for (PlayerDuelState p : matches(s ->
+                        s.getTeam() == state.getTeam() &&
+                                s.hasRemainingLives()
+                )) {
+                    component.append(TappaaUtil.playerHeadTextComponent(p.player));
+                }
             }
         }
 
@@ -531,10 +541,10 @@ public class Duel {
     }
 
 
-    private record DuelResultComparator(Duel duel) implements Comparator<DuelResult> {
+    private record DuelResultComparator(Duel duel) implements Comparator<DuelResult<?>> {
 
         @Override
-        public int compare(DuelResult results1, DuelResult results2) {
+        public int compare(DuelResult<?> results1, DuelResult<?> results2) {
 
             return DuelResultComparator.compareRaw(
                     results1.kills, results2.kills,
@@ -571,8 +581,8 @@ public class Duel {
             return new DuelResult<>(state.getKills(), state.getDeaths(), state.getTotemPops(), TappaaUtil.playerTextComponent(state.player, ChatFormatting.GOLD), state);
         }
 
-        public static DuelResult<GroupTeam> fromDuelStateForTeam(PlayerDuelState state) {
-            return new DuelResult<>(state.getKills(), state.getDeaths(), state.getTotemPops(), state.getTeam().getComponent(), state.getTeam());
+        public static DuelResult<GroupTeam> fromDuelStateForTeam(PlayerDuelState state, Group group) {
+            return new DuelResult<>(state.getKills(), state.getDeaths(), state.getTotemPops(), state.getTeam().getComponent(group), state.getTeam());
         }
     }
 }

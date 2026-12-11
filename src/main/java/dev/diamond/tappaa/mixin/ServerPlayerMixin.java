@@ -4,6 +4,8 @@ import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.duel.Duel;
 import dev.diamond.tappaa.duel.DuelManager;
 import dev.diamond.tappaa.duel.PlayerDuelState;
+import dev.diamond.tappaa.group.Group;
+import dev.diamond.tappaa.group.GroupManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
@@ -49,6 +51,11 @@ public abstract class ServerPlayerMixin {
                 TappaaUtil.setPlayerActionbarText(self, duel.get().getStatsDisplayComponent(self, true, true));
             }
 
+
+        } else {
+
+            Optional<Group> group = GroupManager.INSTANCE.getGroup(self);
+            group.ifPresent(value -> TappaaUtil.setPlayerActionbarText(self, value.getDisplayComponent(self)));
 
         }
     }

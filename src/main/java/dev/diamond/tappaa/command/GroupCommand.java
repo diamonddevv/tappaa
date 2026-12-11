@@ -367,7 +367,7 @@ public class GroupCommand {
             targetGroup.get().broadcastMessage(Component.empty()
                     .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
                     .append(Component.literal(" is now in ").withStyle(ChatFormatting.GREEN))
-                    .append(groupTeam.getComponent()),
+                    .append(groupTeam.getComponent(targetGroup.get())),
                     true
             );
         } else {

@@ -1,13 +1,16 @@
 package dev.diamond.tappaa.group;
 
 import dev.diamond.tappaa.Tappaa;
+import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.duel.Duel;
 import dev.diamond.tappaa.duel.DuelManager;
 import dev.diamond.tappaa.group.team.GroupTeam;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -163,6 +166,31 @@ public class Group {
 
     }
 
+    public Component getDisplayComponent(ServerPlayer player) {
+        MutableComponent c = Component.empty();
+
+        c.append(Component.literal("Group: ").withStyle(ChatFormatting.GOLD));
+        forEachMember(member -> {
+
+            MutableComponent p = Component.empty();
+
+            p.append(TappaaUtil.playerHeadTextComponent(member));
+            if (this.teams.containsKey(member.getUUID())) {
+                GroupTeam team = this.teams.get(member.getUUID());
+                p.append(team.getIconComponent());
+            }
+
+            if (player.getUUID() == member.getUUID()) {
+                p.withStyle(ChatFormatting.UNDERLINE);
+            }
+
+            c.append(p);
+            c.append(" ");
+        }, true);
+
+        return c;
+    }
+
     public void tick() {
         this.requests.values().forEach(GroupRequest::tick);
     }
@@ -185,4 +213,11 @@ public class Group {
     }
 
 
+    public List<UUID> getUuidsInTeam(GroupTeam team) {
+        List<UUID> uuids = new ArrayList<>();
+        for (Map.Entry<UUID, GroupTeam> entry : teams.entrySet()) {
+            if (entry.getValue() == team) uuids.add(entry.getKey());
+        }
+        return uuids;
+    }
 }
