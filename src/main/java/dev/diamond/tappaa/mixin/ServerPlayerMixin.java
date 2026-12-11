@@ -26,7 +26,7 @@ public abstract class ServerPlayerMixin {
         if (duel.isPresent()) {
             if (duel.get().isInPregame()) return;
 
-            PlayerDuelState duelState = duel.get().getDuelState(self);
+            PlayerDuelState duelState = duel.get().getState(self);
             if (duelState == null) return;
 
             int respawnTicks = duelState.remainingRespawnTicks();

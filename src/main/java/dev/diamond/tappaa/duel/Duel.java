@@ -2,8 +2,9 @@ package dev.diamond.tappaa.duel;
 
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
+import dev.diamond.tappaa.game.AbstractGame;
+import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.team.GroupTeam;
-import dev.diamond.tappaa.group.team.TeamManager;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.mixin.FireworkRocketEntityAccessor;
 import it.unimi.dsi.fastutil.ints.IntList;
@@ -15,7 +16,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.*;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
@@ -31,8 +31,9 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-public class Duel {
+public class Duel extends AbstractGame<PlayerDuelState> {
 
+    @Deprecated
     public static final AttachmentType<UUID> DUEL_ID_ATTACHMENT = AttachmentRegistry.create(
             Tappaa.id("duel_id"),
             builder -> builder
@@ -41,80 +42,53 @@ public class Duel {
     );
     public static final String TAG_DEATH_FIREWORK = Tappaa.id("duel_death_firework").toString();
 
-    public static final int PREGAME_TICKS = 5 * 20;
-
-    private final UUID uuid;
-    private final HashMap<UUID, PlayerDuelState> playerStateMap;
-    private final TeamManager teamManager;
     private final Kit kit;
-    private final int initialLives;
-    private int pregameTimeTicks;
-    private final int respawnTicks;
-    private final MinecraftServer server;
-    private int timerTicks;
     private final Consumer<Duel> onEnd;
 
-    public Duel(UUID uuid, MinecraftServer server, Kit kit, ServerPlayer owner, TeamManager teamManager, Collection<ServerPlayer> players, Consumer<Duel> onEnd) {
-        this.uuid = uuid;
-        this.server = server;
+    public Duel(UUID uuid, Group group, Kit kit, Consumer<Duel> onEnd) {
+        super(uuid, group);
+
         this.kit = kit;
-
-        this.playerStateMap = new HashMap<>();
-        this.teamManager = teamManager;
-
-        this.initialLives = kit.getLives();
-        this.respawnTicks = kit.getRespawnTicks();
-
-        this.pregameTimeTicks = PREGAME_TICKS;
-        this.timerTicks = 0;
-
         this.onEnd = onEnd;
 
-        // create duelstates
-        players.forEach(player -> {
-            PlayerDuelState state = new PlayerDuelState(this, player, teamManager, this.initialLives, owner);
-
-            state.getGamemodeTempProp().setTemporary(kit.getUsesAdventure() ? GameType.ADVENTURE : GameType.SURVIVAL);
-            state.getItemsTempProp().setTemporary(kit.prepareKitItems(player, this));
-
-            this.playerStateMap.put(player.getUUID(), state);
-            setDuelAttachment(player);
-        });
-
+        this.assignPlayerStates();
         onPregameStarts();
-    }
-
-    public UUID getUuid() {
-        return uuid;
     }
 
     public Kit getKit() {
         return kit;
     }
 
-    public Collection<ServerPlayer> getPlayers() {
-        return this.playerStateMap.keySet().stream().map(server.getPlayerList()::getPlayer).toList();
+    @Override
+    public PlayerDuelState getNewStateForPlayer(ServerPlayer player) {
+        PlayerDuelState state = new PlayerDuelState(this, player, this.getTeamManager(), this.getKit().getLives(), this.getGroup().getOwner());
+
+        state.getGamemodeTempProp().setTemporary(kit.getUsesAdventure() ? GameType.ADVENTURE : GameType.SURVIVAL);
+        state.getItemsTempProp().setTemporary(kit.prepareKitItems(player, this));
+
+        setDuelAttachment(player);
+        return state;
     }
 
-    public boolean involvesPlayer(ServerPlayer player) {
-        return playerStateMap.containsKey(player.getUUID());
+    @Override
+    public int getPregameLengthTicks() {
+        return 5 * 20;
     }
 
-    public PlayerDuelState getDuelState(ServerPlayer player) {
-        return playerStateMap.get(player.getUUID());
-    }
-
+    @Deprecated
     public void setDuelAttachment(ServerPlayer player) {
-        player.setAttached(DUEL_ID_ATTACHMENT, uuid);
+        player.setAttached(DUEL_ID_ATTACHMENT, getGameUuid());
     }
 
+    @Deprecated
     public void clearDuelAttachment(ServerPlayer player) {
         Optional<UUID> uuid = getDuelUuid(player);
-        if (uuid.isEmpty() || uuid.get() == getUuid()) {
+        if (uuid.isEmpty() || uuid.get() == getGameUuid()) {
             player.removeAttached(DUEL_ID_ATTACHMENT);
         }
     }
 
+    @Deprecated
     public static Optional<UUID> getDuelUuid(ServerPlayer player) {
         if (player.hasAttached(DUEL_ID_ATTACHMENT)) {
             return Optional.ofNullable(player.getAttached(DUEL_ID_ATTACHMENT));
@@ -124,11 +98,11 @@ public class Duel {
     }
 
     public long countPlayerStates(Predicate<PlayerDuelState> state) {
-        return playerStateMap.values().stream().filter(state).count();
+        return this.getStateMap().values().stream().filter(state).count();
     }
 
     public void withState(ServerPlayer player, Consumer<PlayerDuelState> consumer) {
-        consumer.accept(playerStateMap.get(player.getUUID()));
+        consumer.accept(this.getStateMap().get(player.getUUID()));
     }
 
     public void forEachMemberOfDuel(Consumer<ServerPlayer> consumer) {
@@ -136,7 +110,7 @@ public class Duel {
     }
 
     public List<PlayerDuelState> matches(Predicate<PlayerDuelState> statePredicate) {
-        return playerStateMap.values().stream().filter(statePredicate).toList();
+        return this.getStateMap().values().stream().filter(statePredicate).toList();
     }
 
     public void checkDuelCanEnd() {
@@ -152,24 +126,6 @@ public class Duel {
         }
     }
 
-    public boolean isInPregame() {
-        return this.pregameTimeTicks > 0;
-    }
-
-    public void tick() {
-        this.timerTicks++;
-
-        if (this.isInPregame()) {
-            this.pregameTimeTicks--;
-
-            tickPregame();
-
-            if (pregameTimeTicks <= 0) {
-                onPregameEnds();
-            }
-        }
-    }
-
     public void endDuel(boolean endedEarly) {
 
         ArrayList<DuelResult<?>> results = computeDuelResults();
@@ -179,7 +135,7 @@ public class Duel {
         MutableComponent duelEndedMessage = Component.empty()
                 .append("Duel ended. ").withStyle(ChatFormatting.YELLOW);
 
-        String timestamp = TappaaUtil.ticksToMinsSecs(this.timerTicks);
+        String timestamp = TappaaUtil.ticksToMinsSecs(this.getTimerTicks());
         duelEndedMessage.append(
                 Component.literal("[" + timestamp + "]\n").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)
         );
@@ -193,17 +149,17 @@ public class Duel {
 
                 if (winner.get().source instanceof PlayerDuelState state) {
 
-                    DuelStats.PlayerDuelStats winnerStats = DuelStats.getDuelStats(server).getPlayerStatsOrCreate(state.player);
+                    DuelStats.PlayerDuelStats winnerStats = DuelStats.getDuelStats(this.getServer()).getPlayerStatsOrCreate(state.player);
                     winnerStats.wins += 1;
-                    DuelStats.getDuelStats(server).putPlayerStats(state.player, winnerStats);
+                    DuelStats.getDuelStats(this.getServer()).putPlayerStats(state.player, winnerStats);
 
                 } else if (winner.get().source instanceof GroupTeam team) {
 
                     for (ServerPlayer player : getPlayers()) {
-                        if (this.teamManager.isInTeam(player, team)) {
-                            DuelStats.PlayerDuelStats winnerStats = DuelStats.getDuelStats(server).getPlayerStatsOrCreate(player);
+                        if (this.getTeamManager().isInTeam(player, team)) {
+                            DuelStats.PlayerDuelStats winnerStats = DuelStats.getDuelStats(this.getServer()).getPlayerStatsOrCreate(player);
                             winnerStats.wins += 1;
-                            DuelStats.getDuelStats(server).putPlayerStats(player, winnerStats);
+                            DuelStats.getDuelStats(this.getServer()).putPlayerStats(player, winnerStats);
                         }
                     }
 
@@ -215,12 +171,12 @@ public class Duel {
         forEachMemberOfDuel(player -> {
 
             withState(player, state -> {
-                DuelStats.PlayerDuelStats stats = DuelStats.getDuelStats(server).getPlayerStatsOrCreate(player);
+                DuelStats.PlayerDuelStats stats = DuelStats.getDuelStats(this.getServer()).getPlayerStatsOrCreate(player);
                 stats.duelsPlayed += 1;
                 stats.kills += state.getKills();
                 stats.deaths += state.getDeaths();
                 stats.totemPops += state.getTotemPops();
-                DuelStats.getDuelStats(server).putPlayerStats(player, stats);
+                DuelStats.getDuelStats(this.getServer()).putPlayerStats(player, stats);
             });
 
             clearDuelAttachment(player);
@@ -239,7 +195,7 @@ public class Duel {
             Duel.spawnKillFirework(player);
             withState(player, state -> {
                 state.setLives(0);
-                state.setRespawnTimer(this.respawnTicks);
+                state.setRespawnTimer(this.getKit().getRespawnTicks());
                 state.setAwaitingRespawn(false);
                 restorePlayerToPreDuel(player);
             });
@@ -269,8 +225,6 @@ public class Duel {
     }
 
     public void onPregameStarts() {
-        this.pregameTimeTicks = PREGAME_TICKS;
-
         forEachMemberOfDuel(player -> withState(player, state -> {
             state.getGamemodeTempProp().applyTemporary();
 
@@ -292,26 +246,23 @@ public class Duel {
         }));
     }
 
-    public void tickPregame() {
-        forEachMemberOfDuel(player -> {
-            if (this.pregameTimeTicks % 20 == 0) {
-                TappaaUtil.playSoundToPlayer(player, SoundEvents.NOTE_BLOCK_BIT.value(), 1f, pregameTimeTicks <= 0 ? 1f : 0.5f);
-            }
-            TappaaUtil.setPlayerActionbarText(
-                    player,
-                    Component.literal(
-                            String.format("Starting in: %.1f seconds", this.pregameTimeTicks / 20f)
-                    )
-            );
-        });
+    @Override
+    public void onStart() {
+
     }
 
-    public void onPlayerDied(ServerPlayer player, @Nullable ServerPlayer killer) {
+    @Override
+    public void onEnd() {
+
+    }
+
+    @Override
+    public void onPlayerDies(ServerPlayer player, @Nullable ServerPlayer killer) {
         TappaaUtil.playSoundToPlayer(player, SoundEvents.WARDEN_ATTACK_IMPACT, 1, 0.8f);
 
         MutableComponent deathMessage = Component.empty();
 
-        deathMessage.append(Component.literal("[" + TappaaUtil.ticksToMinsSecs(this.timerTicks) + "] ").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        deathMessage.append(Component.literal("[" + TappaaUtil.ticksToMinsSecs(this.getTimerTicks()) + "] ").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 
         deathMessage.append(TappaaUtil.playerTextComponent(player, ChatFormatting.GOLD));
         if (killer == null) {
@@ -334,15 +285,39 @@ public class Duel {
         resetHealthAndHunger(player); // this needs to happen WHEN we die, not after, or the "you died!" screen still shows
         withState(player, state -> {
             state.reduceLives();
-            player.sendSystemMessage(Component.literal("Died in [" + TappaaUtil.ticksToMinsSecs(this.timerTicks - state.getLastDeathTime()) + "] | Lives remaining: " + state.remainingLives()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
-            state.setRespawnTimer(this.respawnTicks);
+            player.sendSystemMessage(Component.literal("Died in [" + TappaaUtil.ticksToMinsSecs(this.getTimerTicks() - state.getLastDeathTime()) + "] | Lives remaining: " + state.remainingLives()).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            state.setRespawnTimer(this.getKit().getRespawnTicks());
             if (state.hasRemainingLives()) {
                 state.setAwaitingRespawn(true);
             }
-            state.setLastDeathTime(this.timerTicks);
+            state.setLastDeathTime(this.getTimerTicks());
         });
 
         checkDuelCanEnd();
+    }
+
+    @Override
+    public void onPlayerRespawns(ServerPlayer player) {
+
+    }
+
+    public void tickPregame() {
+        forEachMemberOfDuel(player -> {
+            if (this.getPregameTicks() % 20 == 0) {
+                TappaaUtil.playSoundToPlayer(player, SoundEvents.NOTE_BLOCK_BIT.value(), 1f, this.getPregameTicks() <= 0 ? 1f : 0.5f);
+            }
+            TappaaUtil.setPlayerActionbarText(
+                    player,
+                    Component.literal(
+                            String.format("Starting in: %.1f seconds", this.getPregameTicks() / 20f)
+                    )
+            );
+        });
+    }
+
+    @Override
+    public void tickGame() {
+
     }
 
     public void onRespawn(ServerPlayer player) {
@@ -422,10 +397,10 @@ public class Duel {
         ArrayList<DuelResult<PlayerDuelState>> individualResults = new ArrayList<>();
         HashMap<GroupTeam, DuelResult<GroupTeam>> teamResults = new HashMap<>();
 
-        for (PlayerDuelState state : playerStateMap.values()) {
-            if (this.teamManager.isInAnyTeam(state.player)) {
+        for (PlayerDuelState state : this.getStateMap().values()) {
+            if (this.getTeamManager().isInAnyTeam(state.player)) {
                 GroupTeam team = state.getTeam();
-                DuelResult<GroupTeam> result = teamResults.getOrDefault(team, new DuelResult<>(0, 0, 0, team.getComponent(this.teamManager), team));
+                DuelResult<GroupTeam> result = teamResults.getOrDefault(team, new DuelResult<>(0, 0, 0, team.getComponent(this.getTeamManager()), team));
                 DuelResult<GroupTeam> merged = result.merge(DuelResult.fromDuelStateForTeam(state, this));
                 if (merged != null) teamResults.put(team, merged);
             } else {
@@ -506,29 +481,28 @@ public class Duel {
 
     public Component getStatsDisplayComponent(ServerPlayer player, boolean showLives, boolean showTeam) {
 
-        int kills = getDuelState(player).getKills();
-        int deaths = getDuelState(player).getDeaths();
-        int totemPops = getDuelState(player).getTotemPops();
+        int kills = getState(player).getKills();
+        int deaths = getState(player).getDeaths();
+        int totemPops = getState(player).getTotemPops();
 
         Component seperator = Component.literal(" | ").withStyle(ChatFormatting.YELLOW);
         MutableComponent component = getArbitraryStatsDisplayComponent(kills, deaths, totemPops);
 
         if (showLives) {
-            int lives = getDuelState(player).remainingLives();
+            int lives = getState(player).remainingLives();
             component.append(seperator);
             component.append(Component.literal(String.valueOf(lives)).withStyle(ChatFormatting.AQUA));
             component.append(Component.literal(" ❤").withStyle(ChatFormatting.YELLOW));
         }
 
         if (showTeam) {
-            PlayerDuelState state = getDuelState(player);
-            if (this.teamManager.isInAnyTeam(player)) {
-                GroupTeam team = this.teamManager.getTeam(player);
+            if (this.getTeamManager().isInAnyTeam(player)) {
+                GroupTeam team = this.getTeamManager().getTeam(player);
                 component.append(seperator);
                 component.append(team.getIconComponent());
                 component.append(" ");
                 for (PlayerDuelState p : matches(s ->
-                        this.teamManager.isInTeam(s.player, team) &&
+                        this.getTeamManager().isInTeam(s.player, team) &&
                                 s.hasRemainingLives()
                 )) {
                     component.append(TappaaUtil.playerHeadTextComponent(p.player));
@@ -581,7 +555,7 @@ public class Duel {
         }
 
         public static DuelResult<GroupTeam> fromDuelStateForTeam(PlayerDuelState state, Duel duel) {
-            return new DuelResult<>(state.getKills(), state.getDeaths(), state.getTotemPops(), state.getTeam().getComponent(duel.teamManager), state.getTeam());
+            return new DuelResult<>(state.getKills(), state.getDeaths(), state.getTotemPops(), state.getTeam().getComponent(duel.getTeamManager()), state.getTeam());
         }
     }
 }

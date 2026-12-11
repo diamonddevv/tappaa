@@ -306,9 +306,9 @@ public class TappaaGeneralCommand {
                 .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
                 .append(Component.literal(" is a part of a duel with UUID: ").withStyle(ChatFormatting.WHITE))
                 .append(Component.literal("[").withStyle(ChatFormatting.GREEN))
-                .append(Component.literal(duel.get().getUuid().toString())
+                .append(Component.literal(duel.get().getGameUuid().toString())
                         .withStyle(ChatFormatting.AQUA)
-                        .withStyle(Style.EMPTY.withClickEvent(new ClickEvent.CopyToClipboard(duel.get().getUuid().toString())))
+                        .withStyle(Style.EMPTY.withClickEvent(new ClickEvent.CopyToClipboard(duel.get().getGameUuid().toString())))
                 )
                 .append(Component.literal("]").withStyle(ChatFormatting.GREEN))
         );

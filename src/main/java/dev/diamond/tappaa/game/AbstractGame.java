@@ -35,10 +35,7 @@ public abstract class AbstractGame<S extends AbstractPlayerState> {
 
         this.stateMap = new HashMap<>();
 
-        for (ServerPlayer player : players) {
-            S s = getNewStateForPlayer(player);
-            this.stateMap.put(player.getUUID(), s);
-        }
+
     }
 
     public UUID getGameUuid() {
@@ -49,13 +46,42 @@ public abstract class AbstractGame<S extends AbstractPlayerState> {
         return this.group.getServer();
     }
 
+    public Collection<ServerPlayer> getPlayers() {
+        return this.players;
+    }
+
+    public HashMap<UUID, S> getStateMap() {
+        return this.stateMap;
+    }
+
+    public Group getGroup() {
+        return group;
+    }
+
+    public TeamManager getTeamManager() {
+        return this.teamManager;
+    }
+
     public S getState(ServerPlayer player) {
         return this.stateMap.get(player.getUUID());
     }
 
+    public boolean involvesPlayer(ServerPlayer player) {
+        return this.stateMap.containsKey(player.getUUID());
+    }
+
+    public boolean isInPregame() {
+        return this.pregameTicks > 0;
+    }
+
     public void tick() {
-        if (this.pregameTicks > 0) {
+        if (this.isInPregame()) {
             this.pregameTicks--;
+            this.tickPregame();
+
+            if (this.pregameTicks <= 0) {
+                this.onPregameEnds();
+            }
         } else {
             this.timerTicks++;
         }
@@ -63,8 +89,17 @@ public abstract class AbstractGame<S extends AbstractPlayerState> {
         tickGame();
     }
 
-    public abstract S getNewStateForPlayer(ServerPlayer player);
 
+    public int getTimerTicks() {
+        return this.timerTicks;
+    }
+
+    public int getPregameTicks() {
+        return this.pregameTicks;
+    }
+
+
+    public abstract S getNewStateForPlayer(ServerPlayer player);
     public abstract int getPregameLengthTicks();
     public abstract void onPregameStarts();
     public abstract void onPregameEnds();
@@ -75,6 +110,15 @@ public abstract class AbstractGame<S extends AbstractPlayerState> {
     public abstract void onPlayerDies(ServerPlayer player, @Nullable ServerPlayer killer);
     public abstract void onPlayerRespawns(ServerPlayer player);
 
+    public abstract void tickPregame();
     public abstract void tickGame();
+
+
+    public void assignPlayerStates() {
+        for (ServerPlayer player : players) {
+            S s = getNewStateForPlayer(player);
+            this.stateMap.put(player.getUUID(), s);
+        }
+    }
 
 }

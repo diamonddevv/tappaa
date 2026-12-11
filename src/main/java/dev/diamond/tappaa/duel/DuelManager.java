@@ -47,11 +47,8 @@ public class DuelManager {
             UUID uuid = UUID.randomUUID();
             Duel duel = new Duel(
                     uuid,
-                    group.getServer(),
+                    group,
                     kit,
-                    group.getOwner(),
-                    group.getTeamManager(),
-                    group.getMembers(),
                     disbandGroupAfter ? _ -> GroupManager.INSTANCE.disbandGroup(group, true): _ -> {}
             );
             group.setDuelUuid(uuid);
@@ -70,7 +67,7 @@ public class DuelManager {
     }
 
     public void removeDuel(Duel duel) {
-        this.duels.remove(duel.getUuid());
+        this.duels.remove(duel.getGameUuid());
     }
 
     public static void registerDuelingEvents() {
@@ -108,8 +105,11 @@ public class DuelManager {
                 Entity aggressor = damageSource.getEntity();
 
                 if (aggressor instanceof ServerPlayer playerAggressor) {
-                    PlayerDuelState aggressorState = duel.get().getDuelState(playerAggressor);
-                    PlayerDuelState victimState = duel.get().getDuelState(player);
+
+                    if (aggressor == player) return true;
+
+                    PlayerDuelState aggressorState = duel.get().getState(playerAggressor);
+                    PlayerDuelState victimState = duel.get().getState(player);
 
                     if (aggressorState.getTeam() != null && victimState.getTeam() != null) {
                         if (aggressorState.getTeam() == victimState.getTeam()) {
@@ -138,7 +138,7 @@ public class DuelManager {
 
                 if (player.isHolding(item -> item.has(DataComponents.DEATH_PROTECTION))) {
                     if (killerEntity instanceof ServerPlayer killerPlayer && duel.get().involvesPlayer(killerPlayer)) {
-                        duel.get().getDuelState(killerPlayer).incrementTotemPops();
+                        duel.get().getState(killerPlayer).incrementTotemPops();
                     }
                     return true;
                 }
@@ -154,7 +154,7 @@ public class DuelManager {
 
 
 
-                duel.get().onPlayerDied(player, killer);
+                duel.get().onPlayerDies(player, killer);
 
                 return false;
             }

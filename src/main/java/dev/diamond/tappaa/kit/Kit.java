@@ -360,7 +360,7 @@ public class Kit {
     private static ItemStack copiedWithModifiedDuelNbt(ItemStack stack, Duel duel, int intendedSlot) {
         ItemStack newStack = stack.copy();
         CustomData.update(DataComponents.CUSTOM_DATA, newStack, nbt -> {
-            nbt.putIntArray(IS_OF_KIT_CUSTOM_DATA_TAG, UUIDUtil.uuidToIntArray(duel.getUuid()));
+            nbt.putIntArray(IS_OF_KIT_CUSTOM_DATA_TAG, UUIDUtil.uuidToIntArray(duel.getGameUuid()));
             nbt.putInt(KIT_SLOT_CUSTOM_DATA_TAG, intendedSlot);
         });
         return newStack;

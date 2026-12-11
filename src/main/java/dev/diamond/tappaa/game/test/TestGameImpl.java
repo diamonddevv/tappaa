@@ -57,6 +57,11 @@ public class TestGameImpl extends AbstractGame<TestGamePlayerStateImpl> {
     }
 
     @Override
+    public void tickPregame() {
+
+    }
+
+    @Override
     public void tickGame() {
 
     }
