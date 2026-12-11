@@ -102,7 +102,7 @@ public class CommandFeedback {
         String declineCommand = "group decline " + group.getGroupUuid();
 
         return Component.empty()
-                .append(TappaaUtil.playerTextComponent(group.getOwner(), ChatFormatting.GOLD))
+                .append(TappaaUtil.playerTextComponent(group.getOwner(), true, ChatFormatting.GOLD))
                 .append(Component.literal(
                         " has invited you to " + (duel ? "a duel." : "join their group.")
                 ).withColor(TextColor.GREEN))
