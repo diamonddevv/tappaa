@@ -259,7 +259,7 @@ public class KitCommand {
         KitCommand.assertKitOwner(ctx, kit.get());
 
         ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
-        kit.get().setStacks(Kit.getPlayerInventoryCopied(target));
+        kit.get().setStacks(Kit.getPlayerInventoryCopied(target)); // todo: kit doesnt restore properly after duel ends?
         kits.saveKit(kitId, kit.get(), true);
 
         CommandFeedback.playYaySound(src);

@@ -64,10 +64,10 @@ _[JiJ]: Jar-in-Jar dependency. (Bundled within the mod)_
 ## testers
 these lovely people help/have helped test the mod. thank you!
 
-|              | thank you!     |                 |
-|--------------|----------------|-----------------|
-| DrNec        | Akricap        | half_a_person   |
-| diamonddev__ | Nova_Quinn1010 |                 |
+|              | thank you!     |               |
+|--------------|----------------|---------------|
+| DrNec        | Akricap        | half_a_person |
+| diamonddev__ | Nova_Quinn1010 | I_am_Booster  |
 
 <hr>
 
