@@ -93,6 +93,9 @@ _(located at `config/tappaa/server.conf`)_
 - Default: `true`
 - Enable/disable teams.
 
+### `team-friendly-fire`
+- Default: `false`
+- Allow friendly fire in teams.
 
 # `tappaa_team` data resource
 - Teams are data-driven and new ones can be added with a datapack

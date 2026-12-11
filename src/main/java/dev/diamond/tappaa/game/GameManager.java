@@ -1,5 +1,6 @@
 package dev.diamond.tappaa.game;
 
+import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.duel.Duel;
 import dev.diamond.tappaa.duel.DuelManager;
@@ -162,7 +163,7 @@ public class GameManager {
                     GroupTeam victimTeam = game.get().getTeamManager().getTeam(player);
 
                     if (aggressorTeam != null && victimTeam != null) {
-                        if (aggressorTeam == victimTeam) {
+                        if (aggressorTeam == victimTeam && !Tappaa.SERVER_CONFIG.groups.teamFriendlyFire) {
                             return false;
                         }
                     }

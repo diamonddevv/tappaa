@@ -28,5 +28,8 @@ public class TappaaServerConfig {
 
         @Comment("Enable/disable allowTeams.")
         public boolean allowTeams = true;
+
+        @Comment("Allow friendly fire in teams.")
+        public boolean teamFriendlyFire = false;
     }
 }
