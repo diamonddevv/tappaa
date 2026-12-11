@@ -5,14 +5,12 @@ import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.game.AbstractGame;
 import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupManager;
+import dev.diamond.tappaa.group.QuickDuelGroup;
 import dev.diamond.tappaa.group.team.GroupTeam;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.mixin.FireworkRocketEntityAccessor;
 import it.unimi.dsi.fastutil.ints.IntList;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.*;
 import net.minecraft.network.chat.contents.objects.AtlasSprite;
@@ -33,21 +31,14 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public class Duel extends AbstractGame<PlayerDuelState> {
-
-
     public static final String TAG_DEATH_FIREWORK = Tappaa.id("duel_death_firework").toString();
 
     private final Kit kit;
-    private final Consumer<Duel> onEnd;
 
-    public Duel(UUID uuid, Group group, Kit kit, Consumer<Duel> onEnd) {
+    public Duel(UUID uuid, Group group, Kit kit) {
         super(uuid, group);
 
         this.kit = kit;
-        this.onEnd = onEnd;
-
-        this.assignPlayerStates();
-        onPregameStarts();
     }
 
     public Kit getKit() {
@@ -67,6 +58,11 @@ public class Duel extends AbstractGame<PlayerDuelState> {
     @Override
     public int getPregameLengthTicks() {
         return 5 * 20;
+    }
+
+    @Override
+    public boolean canUseBlockEntities() {
+        return false;
     }
 
 
@@ -167,9 +163,11 @@ public class Duel extends AbstractGame<PlayerDuelState> {
             restorePlayerToPreDuel(player);
         });
 
-        this.onEnd.accept(this);
+        if (this.getGroup() instanceof QuickDuelGroup quickDuelGroup) {
+            GroupManager.INSTANCE.disbandGroup(quickDuelGroup, true);
+        }
 
-        DuelManager.INSTANCE.removeDuel(this);
+        DuelManager.removeDuel(this);
     }
 
     public void eliminatePlayer(ServerPlayer player) {
@@ -235,7 +233,7 @@ public class Duel extends AbstractGame<PlayerDuelState> {
 
     @Override
     public void onEnd() {
-
+        forEachMemberOfDuel(this::restorePlayerToPreDuel);
     }
 
     @Override
@@ -278,11 +276,6 @@ public class Duel extends AbstractGame<PlayerDuelState> {
         checkDuelCanEnd();
     }
 
-    @Override
-    public void onPlayerRespawns(ServerPlayer player) {
-
-    }
-
     public void tickPregame() {
         forEachMemberOfDuel(player -> {
             if (this.getPregameTicks() % 20 == 0) {
@@ -300,6 +293,18 @@ public class Duel extends AbstractGame<PlayerDuelState> {
     @Override
     public void tickGame() {
 
+    }
+
+    @Override
+    public void onPlayerLeavesServer(ServerPlayer player) {
+        this.forEachMemberOfDuel(member -> {
+            member.sendSystemMessage(
+                    Component.empty()
+                            .append(TappaaUtil.playerTextComponent(player, ChatFormatting.GOLD, ChatFormatting.ITALIC))
+                            .append(Component.literal(" was automatically eliminated from the duel.").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC))
+            );
+        });
+        this.eliminatePlayer(player);
     }
 
     public void onRespawn(ServerPlayer player) {
@@ -341,6 +346,11 @@ public class Duel extends AbstractGame<PlayerDuelState> {
 
     public void onKilledPlayer(ServerPlayer killer) {
         withState(killer, PlayerDuelState::incrementKills);
+    }
+
+    @Override
+    public void onPlayerUsesTotem(ServerPlayer player, ServerPlayer attacker) {
+        this.getState(player).incrementTotemPops();
     }
 
     public boolean allInTeamAndSameTeamFromStates(List<PlayerDuelState> states) {

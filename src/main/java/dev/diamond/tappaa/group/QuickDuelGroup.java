@@ -18,7 +18,7 @@ public class QuickDuelGroup extends Group {
     public void onRespondInvite() {
         if (getRequests().isEmpty()) {
             if (getMemberUuids().size() > 1) {
-                DuelManager.INSTANCE.createDuelFromGroup(this, kit, true);
+                DuelManager.createDuelFromGroup(this, kit);
             } else {
                 GroupManager.INSTANCE.disbandGroup(this, true);
             }

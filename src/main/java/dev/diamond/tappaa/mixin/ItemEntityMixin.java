@@ -36,7 +36,7 @@ public abstract class ItemEntityMixin extends Entity {
     private void tappaa$preventItemPickup(Player player, CallbackInfo ci) {
         if (!this.level().isClientSide()) {
             if (player instanceof ServerPlayer serverPlayer) {
-                Optional<Duel> playerDuel = DuelManager.INSTANCE.getDuel(serverPlayer);
+                Optional<Duel> playerDuel = DuelManager.getDuel(serverPlayer);
 
                 ItemStack stack = getItem();
                 Optional<UUID> itemDuelUuid = Kit.getDuelUuidOfStack(stack);

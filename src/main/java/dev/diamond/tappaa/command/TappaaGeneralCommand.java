@@ -5,12 +5,10 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
-import dev.diamond.tappaa.command.arg.TeamArgumentProvider;
 import dev.diamond.tappaa.duel.*;
 import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.QuickDuelGroup;
-import dev.diamond.tappaa.group.team.GroupTeam;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.maailma.ILikeMossItsANiceBlock;
 import dev.diamond.tappaa.kit.SavedKits;
@@ -57,7 +55,7 @@ public class TappaaGeneralCommand {
                                         argument("player", EntityArgument.player()).then(
                                                 literal("group").executes(TappaaGeneralCommand::devGetGroupUuid)
                                         ).then(
-                                                literal("duel").executes(TappaaGeneralCommand::devGetDuelUuid)
+                                                literal("game").executes(TappaaGeneralCommand::devGetGameUuid)
                                         )
                                 )
                         ).then(
@@ -218,7 +216,7 @@ public class TappaaGeneralCommand {
 
         Optional<Group> group = GroupManager.INSTANCE.getGroup(src);
 
-        Optional<Duel> duel = DuelManager.INSTANCE.getDuel(src);
+        Optional<Duel> duel = DuelManager.getDuel(src);
         if (duel.isPresent()) {
             CommandFeedback.playBadSound(src);
             throw CommandFeedback.ERROR_ALREADY_IN_DUEL.create();
@@ -234,7 +232,7 @@ public class TappaaGeneralCommand {
             }
         }
 
-        Optional<Duel> targetDuel = DuelManager.INSTANCE.getDuel(target);
+        Optional<Duel> targetDuel = DuelManager.getDuel(target);
         if (targetDuel.isPresent()) {
             CommandFeedback.playBadSound(src);
             throw CommandFeedback.ERROR_OTHER_IN_DUEL.create();
@@ -254,10 +252,10 @@ public class TappaaGeneralCommand {
         if (group.isEmpty()) {
             QuickDuelGroup duelGroup = GroupManager.INSTANCE.createQuickDuelGroup(src, kit.get());
             duelGroup.addToGroup(target);
-            DuelManager.INSTANCE.createDuelFromGroup(duelGroup, kit.get(), true);
+            DuelManager.createDuelFromGroup(duelGroup, kit.get());
         } else {
             if (target != src) group.get().addToGroup(target);
-            DuelManager.INSTANCE.createDuelFromGroup(group.get(), kit.get(), false);
+            DuelManager.createDuelFromGroup(group.get(), kit.get());
         }
 
         return 1;
@@ -291,12 +289,12 @@ public class TappaaGeneralCommand {
         return 1;
     }
 
-    private static int devGetDuelUuid(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    private static int devGetGameUuid(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack src = ctx.getSource();
         ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
 
 
-        Optional<Duel> duel = DuelManager.INSTANCE.getDuel(target);
+        Optional<Duel> duel = DuelManager.getDuel(target);
         if (duel.isEmpty()) {
             CommandFeedback.playBadSound(src);
             throw CommandFeedback.ERROR_OTHER_NOT_IN_DUEL.create();
@@ -304,11 +302,12 @@ public class TappaaGeneralCommand {
 
         src.sendSystemMessage(Component.empty()
                 .append(TappaaUtil.playerTextComponent(target, ChatFormatting.GOLD))
-                .append(Component.literal(" is a part of a duel with UUID: ").withStyle(ChatFormatting.WHITE))
+                .append(Component.literal(" is a part of a game with UUID: ").withStyle(ChatFormatting.WHITE))
                 .append(Component.literal("[").withStyle(ChatFormatting.GREEN))
                 .append(Component.literal(duel.get().getGameUuid().toString())
                         .withStyle(ChatFormatting.AQUA)
                         .withStyle(Style.EMPTY.withClickEvent(new ClickEvent.CopyToClipboard(duel.get().getGameUuid().toString())))
+                        .withStyle(Style.EMPTY.withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.copy.click"))))
                 )
                 .append(Component.literal("]").withStyle(ChatFormatting.GREEN))
         );

@@ -95,12 +95,12 @@ public class Group {
     }
 
     public boolean hasValidActiveGame() {
-        return gameUuid != null && DuelManager.INSTANCE.findDuel(gameUuid).isPresent();
+        return gameUuid != null && DuelManager.findDuel(gameUuid).isPresent();
     }
 
     public Optional<Duel> getActiveGame() {
         if (gameUuid == null) return Optional.empty();
-        return DuelManager.INSTANCE.findDuel(gameUuid);
+        return DuelManager.findDuel(gameUuid);
     }
 
 

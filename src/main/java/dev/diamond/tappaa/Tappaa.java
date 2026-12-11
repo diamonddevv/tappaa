@@ -4,6 +4,7 @@ import dev.diamond.tappaa.command.TappaaCommands;
 import dev.diamond.tappaa.config.ConfigManager;
 import dev.diamond.tappaa.config.TappaaServerConfig;
 import dev.diamond.tappaa.duel.DuelManager;
+import dev.diamond.tappaa.game.GameManager;
 import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.team.GroupTeamResourceReloadListener;
 import net.fabricmc.api.ModInitializer;
@@ -31,7 +32,8 @@ public class Tappaa implements ModInitializer {
 
 		GroupManager.registerGroupEvents();
 		GroupTeamResourceReloadListener.register();
-		DuelManager.registerDuelingEvents();
+
+		GameManager.registerGameEvents();
 
         LOGGER.info("{} (done loading tappaa)", pickThingToSayOnLoad(System.currentTimeMillis()));
 	}

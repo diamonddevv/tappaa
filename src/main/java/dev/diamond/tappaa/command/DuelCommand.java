@@ -56,7 +56,7 @@ public class DuelCommand {
             throw CommandFeedback.ERROR_ALREADY_IN_GROUP.create();
         }
 
-        Optional<Duel> duel = DuelManager.INSTANCE.getDuel(src);
+        Optional<Duel> duel = DuelManager.getDuel(src);
         if (duel.isPresent()) {
             CommandFeedback.playBadSound(src);
             throw CommandFeedback.ERROR_ALREADY_IN_DUEL.create();
@@ -100,7 +100,7 @@ public class DuelCommand {
                 continue;
             }
 
-            Optional<Duel> targetDuel = DuelManager.INSTANCE.getDuel(target);
+            Optional<Duel> targetDuel = DuelManager.getDuel(target);
             if (targetDuel.isPresent()) {
                 failures += 1;
                 if (onlyOne) {
@@ -161,7 +161,7 @@ public class DuelCommand {
             throw CommandFeedback.ERROR_KIT_DOESNT_EXIST.create();
         }
 
-        Optional<Duel> duel = DuelManager.INSTANCE.createDuelFromGroup(group.get(), kit.get(), false);
+        Optional<Duel> duel = DuelManager.createDuelFromGroup(group.get(), kit.get());
 
         if (duel.isPresent()) { // this should always be true, really
             for (ServerPlayer member : duel.get().getPlayers()) {
@@ -175,7 +175,7 @@ public class DuelCommand {
     private static int endDuel(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer src = ctx.getSource().getPlayerOrException();
 
-        Optional<Duel> duel = DuelManager.INSTANCE.getDuel(src);
+        Optional<Duel> duel = DuelManager.getDuel(src);
 
         if (duel.isEmpty()) {
             CommandFeedback.playBadSound(src);

@@ -13,8 +13,8 @@ import java.util.function.Predicate;
 @Mixin(SimpleCriterionTrigger.class)
 public class SimpleCriterionTriggerMixin<T extends SimpleCriterionTrigger.SimpleInstance> {
     @Inject(method = "trigger", at = @At("HEAD"), cancellable = true)
-    private void tappaa$suppressAdvancementsToDuelingPlayer(ServerPlayer player, Predicate<T> matcher, CallbackInfo ci) {
-        if (DuelManager.INSTANCE.getDuel(player).isPresent()) {
+    private static <T extends SimpleCriterionTrigger.SimpleInstance> void tappaa$suppressAdvancementsToDuelingPlayer(ServerPlayer player, Predicate<T> matcher, CallbackInfo ci) {
+        if (DuelManager.getDuel(player).isPresent()) {
             ci.cancel();
         }
     }

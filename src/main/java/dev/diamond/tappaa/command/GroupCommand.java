@@ -157,7 +157,7 @@ public class GroupCommand {
                 continue;
             }
 
-            if (DuelManager.INSTANCE.getDuel(target).isPresent()) {
+            if (DuelManager.getDuel(target).isPresent()) {
                 failures += 1;
                 if (onlyOne) {
                     CommandFeedback.playBadSound(src);
@@ -346,7 +346,7 @@ public class GroupCommand {
             throw CommandFeedback.ERROR_OTHER_NOT_IN_GROUP.create();
         }
 
-        Optional<Duel> targetDuel = DuelManager.INSTANCE.getDuel(target);
+        Optional<Duel> targetDuel = DuelManager.getDuel(target);
         if (targetDuel.isPresent()) {
             CommandFeedback.playBadSound(src);
             throw CommandFeedback.ERROR_OTHER_IN_DUEL.create();

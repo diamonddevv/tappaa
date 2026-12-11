@@ -22,7 +22,7 @@ public abstract class ServerPlayerMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void tappaa$tickOnServerPlayer(CallbackInfo ci) {
         ServerPlayer self = (ServerPlayer)(Object)this;
-        Optional<Duel> duel = DuelManager.INSTANCE.getDuel(self);
+        Optional<Duel> duel = DuelManager.getDuel(self);
         if (duel.isPresent()) {
             if (duel.get().isInPregame()) return;
 
