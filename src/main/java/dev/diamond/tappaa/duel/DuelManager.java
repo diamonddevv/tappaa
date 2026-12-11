@@ -9,8 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class DuelManager {
-
-
+    
     public static Optional<Duel> createDuelFromGroup(Group group, Kit kit) {
         if (!group.hasValidActiveGame()) {
             UUID uuid = UUID.randomUUID();

@@ -507,6 +507,7 @@ public class Duel extends AbstractGame<PlayerDuelState> {
     }
 
 
+    // todo: extract results system to superclass
     private record DuelResultComparator(Duel duel) implements Comparator<DuelResult<?>> {
 
         @Override

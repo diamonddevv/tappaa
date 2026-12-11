@@ -92,3 +92,15 @@ _(located at `config/tappaa/server.conf`)_
 ### `allow-teams`
 - Default: `true`
 - Enable/disable teams.
+
+
+# `tappaa_team` data resource
+- Teams are data-driven and new ones can be added with a datapack
+- Placed in a datapack in json format at `data/<namespace>/tappaa_team`
+- Format:
+  - `title`: Text Component
+  - `text_color`: Text Color
+    - Can be one of vanilla's default text colors, or a hex code
+  - `icon`: Text Component
+    - Intended to be a single object component, but it can be whatever you want, i guess
+- See this [example](https://github.com/diamonddevv/tappaa/blob/26.3/src/main/resources/data/tappaa/tappaa_team/red.json) of one of the mods built-in teams
