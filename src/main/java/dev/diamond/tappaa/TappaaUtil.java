@@ -223,4 +223,8 @@ public class TappaaUtil {
         return FabricLoader.getInstance().isDevelopmentEnvironment() || Tappaa.SERVER_CONFIG.pretendItsADevEnvironment;
     }
 
+    public static boolean enableWebServer() {
+        return FabricLoader.getInstance().isDevelopmentEnvironment();
+    }
+
 }

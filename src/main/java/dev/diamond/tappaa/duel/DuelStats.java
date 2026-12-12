@@ -12,7 +12,7 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import java.util.*;
 
 public class DuelStats extends SavedData {
-    // todo: replace with database
+    // todo: replace with database?
     // todo: make viewable via webserver
 
     private static final Codec<DuelStats> CODEC = Codec.unboundedMap(
