@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -153,6 +154,10 @@ public class Group {
         return teamManager;
     }
 
+    public boolean areTeamsAllowed() {
+        return true;
+    }
+
     public void invite(ServerPlayer player) {
         requests.put(player.getUUID(), new GroupRequest(this, player.getUUID(), this.invitesExpire ? GroupRequest.REQUEST_TIMEOUT_DURATION : -1));
     }
@@ -161,7 +166,7 @@ public class Group {
 
     }
 
-    public Component getDisplayComponent(ServerPlayer player) {
+    public @Nullable Component getDisplayComponent(ServerPlayer player) {
         MutableComponent c = Component.empty();
 
         c.append(Component.literal("Group: ").withStyle(ChatFormatting.GOLD));

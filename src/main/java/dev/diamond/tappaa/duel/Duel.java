@@ -81,7 +81,7 @@ public class Duel extends AbstractGame<PlayerDuelState> {
     }
 
     public void withState(ServerPlayer player, Consumer<PlayerDuelState> consumer) {
-        consumer.accept(this.getStateMap().get(player.getUUID()));
+        consumer.accept(getState(player));
     }
 
     public void forEachMemberOfDuel(Consumer<ServerPlayer> consumer) {
@@ -233,7 +233,7 @@ public class Duel extends AbstractGame<PlayerDuelState> {
 
     @Override
     public void onEnd() {
-        forEachMemberOfDuel(this::restorePlayerToPreDuel);
+        endDuel(true);
     }
 
     @Override
@@ -508,7 +508,6 @@ public class Duel extends AbstractGame<PlayerDuelState> {
 
 
     // todo: extract results system to superclass
-    // todo: shits backwards
     private record DuelResultComparator(Duel duel) implements Comparator<DuelResult<?>> {
 
         @Override
@@ -526,15 +525,15 @@ public class Duel extends AbstractGame<PlayerDuelState> {
                 int deaths1, int deaths2,
                 int totemPops1, int totemPops2
         ) {
-            float kdr1 = (kills1 + deaths1) != 0 ? (float) (kills1 / (kills1 + deaths1)) : 0;
-            float kdr2 = (kills2 + deaths2) != 0 ? (float) (kills2 / (kills2 + deaths2)) : 0;
 
-            if (kdr1 == kdr2) { // if kdr is equal, compare totem pops
+            float kdr1 = (kills1 + deaths1) != 0 ? ((float) kills1 / (kills1 + deaths1)) : 0f;
+            float kdr2 = (kills2 + deaths2) != 0 ? ((float) kills2 / (kills2 + deaths2)) : 0f;
 
-                if (totemPops1 == totemPops2) return 0;
-                return totemPops1 > totemPops2 ? -1 : 1; // sort reverse order - more totems is better (we count how many this player has popped other players')
-            }
-            return kdr1 > kdr2 ? -1 : 1; // sort reverse order - higher kdr is better
+
+            int kdrComp = Float.compare(kdr2, kdr1);
+            if (kdrComp != 0) return kdrComp;
+
+            return Integer.compare(totemPops2, totemPops1);
         }
     }
 

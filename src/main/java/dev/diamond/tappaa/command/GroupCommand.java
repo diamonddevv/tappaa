@@ -346,6 +346,11 @@ public class GroupCommand {
             throw CommandFeedback.ERROR_OTHER_NOT_IN_GROUP.create();
         }
 
+        if (!targetGroup.get().areTeamsAllowed()) {
+            CommandFeedback.playBadSound(src);
+            throw CommandFeedback.ERROR_TEAMS_NOT_ALLOWED.create();
+        }
+
         Optional<Duel> targetDuel = DuelManager.getDuel(target);
         if (targetDuel.isPresent()) {
             CommandFeedback.playBadSound(src);

@@ -55,7 +55,11 @@ public abstract class ServerPlayerMixin {
         } else {
 
             Optional<Group> group = GroupManager.INSTANCE.getGroup(self);
-            group.ifPresent(value -> TappaaUtil.setPlayerActionbarText(self, value.getDisplayComponent(self)));
+            group.ifPresent(value -> {
+                Component component = value.getDisplayComponent(self);
+                if (component == null) return;
+                TappaaUtil.setPlayerActionbarText(self, component);
+            });
 
         }
     }

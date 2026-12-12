@@ -196,9 +196,7 @@ public class Kit {
         HashMap<Integer, ItemStack> stacks = new HashMap<>();
 
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            if (!player.getInventory().getItem(i).isEmpty()) {
-                stacks.put(i, player.getInventory().getItem(i).copy());
-            }
+            stacks.put(i, player.getInventory().getItem(i).copy());
         }
 
         return stacks;
@@ -212,7 +210,6 @@ public class Kit {
     }
 
     public static void clearPlayerInventory(ServerPlayer player, boolean kitTaggedOnly) {
-
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (!kitTaggedOnly || IS_PART_OF_KIT.test(stack)) {
@@ -343,7 +340,13 @@ public class Kit {
 
 
     public void setStacks(HashMap<Integer, ItemStack> stacks) {
-        this.items = stacks;
+        HashMap<Integer, ItemStack> emptyRemoved = new HashMap<>();
+        for (Map.Entry<Integer, ItemStack> entry : stacks.entrySet()) {
+            if (!entry.getValue().isEmpty()) {
+                emptyRemoved.put(entry.getKey(), entry.getValue());
+            }
+        }
+        this.items = emptyRemoved;
     }
 
     public void setItem(int slot, ItemStack stack) {

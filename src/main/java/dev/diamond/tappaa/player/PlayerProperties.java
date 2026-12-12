@@ -45,6 +45,7 @@ public class PlayerProperties {
 
         @Override
         public void apply(ServerPlayer player, HashMap<Integer, ItemStack> property) {
+            Kit.clearPlayerInventory(player, false);
             Kit.setPlayerInventory(player, property);
         }
     };

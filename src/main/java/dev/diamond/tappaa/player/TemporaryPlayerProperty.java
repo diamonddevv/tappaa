@@ -35,4 +35,5 @@ public class TemporaryPlayerProperty<T> {
     public void revert() {
         this.manager.applyReversion(this.player, this.original);
     }
+
 }
