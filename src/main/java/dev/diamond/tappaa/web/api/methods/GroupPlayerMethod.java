@@ -29,6 +29,6 @@ public class GroupPlayerMethod implements PlayerPropertyMethod {
 
         if (group.isEmpty()) throw new TappaaApiException("no group was found with specified uuid");
 
-        return List.of();
+        return group.get().getMembers();
     }
 }
