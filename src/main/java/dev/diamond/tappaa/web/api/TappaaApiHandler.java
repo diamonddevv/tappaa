@@ -1,0 +1,103 @@
+package dev.diamond.tappaa.web.api;
+
+import com.google.gson.JsonObject;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import dev.diamond.tappaa.Tappaa;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+
+public class TappaaApiHandler implements HttpHandler {
+
+    public static final String METHOD_DELIM = "&";
+    public static final String PROP_DELIM = "=";
+
+    private final HashMap<String, ApiMethod> methods;
+
+    public TappaaApiHandler() {
+        this.methods = new HashMap<>();
+
+        for (ApiMethod method : MethodRegistrar.METHODS) this.addMethod(method);
+    }
+
+    private void addMethod(ApiMethod method) {
+        this.methods.put(method.getMethodPath(), method);
+    }
+
+    @Override
+    public void handle(HttpExchange exchange) throws IOException {
+        String path = exchange.getRequestURI().getPath();
+        String apiPart = "/api/";
+
+        byte[] r = null;
+
+        for (String methodPath : this.methods.keySet()) {
+            if (path.startsWith(apiPart + methodPath)) {
+                JsonObject root = new JsonObject();
+                boolean success = true;
+                ApiMethod method = this.methods.get(methodPath);
+
+                try {
+
+                    String query = exchange.getRequestURI().getRawQuery();
+                    HashMap<String, Object> fields = new HashMap<>();
+
+                    if (query != null) {
+                        String[] params = query.split(METHOD_DELIM);
+
+                        Map<String, ApiParamType<?>> fieldTypes = new HashMap<>();
+                        method.addFields(fieldTypes);
+
+                        for (String param : params) {
+                            int delimAt = param.indexOf(PROP_DELIM);
+                            String fieldName = param.substring(0, delimAt);
+                            String val = param.substring(delimAt + 1);
+
+                            fieldName = URLDecoder.decode(fieldName, StandardCharsets.UTF_8);
+                            val = URLDecoder.decode(val, StandardCharsets.UTF_8);
+
+                            if (fieldTypes.containsKey(fieldName)) {
+                                fields.put(fieldName, fieldTypes.get(fieldName).decode(val));
+                            }
+                        }
+                    }
+
+                    root = method.invoke(root, fields);
+
+                } catch (TappaaApiException apiException) {
+                    root = putError(apiException);
+                    success = false;
+                } catch (Exception e) {
+                    Tappaa.LOGGER.error("api fuckup", e);
+                    success = false;
+                }
+
+                root.addProperty("success", success);
+
+                r = root.toString().getBytes(StandardCharsets.UTF_8);
+                break;
+            }
+        }
+
+        if (r != null) {
+            exchange.sendResponseHeaders(200, r.length);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            try (OutputStream stream = exchange.getResponseBody()) {
+                stream.write(r);
+            }
+        }
+    }
+
+
+    public static JsonObject putError(TappaaApiException ex) {
+        JsonObject root = new JsonObject();
+        root.addProperty("err", ex.getMessage());
+        return root;
+    }
+
+}

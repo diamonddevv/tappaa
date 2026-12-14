@@ -1,15 +1,12 @@
 package dev.diamond.tappaa.web;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
+import dev.diamond.tappaa.web.api.TappaaApiHandler;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.io.FileNotFoundException;
@@ -17,9 +14,23 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
-import java.util.function.Function;
 
+/**
+ * Handle running a webserver that serves data to do with the server and duels.
+ * This is marked as experimental for the time being and will probably remain so for a while.
+ * It is not enabled within normal builds of the mod, and can't be turned on (yet). It's only available
+ * in development environments.
+ * <br>
+ * The main purpose is to host a leaderboard on a webpage. For fun :)
+ * It also serves a rudimentary API for the mod, but theres no authentication for that yet. Hence, experimental.
+ * There probably should be some kind of access control.
+ * <br>
+ * Dear kind contributors: if you know what you are doing better here, this is a big part of the code that can be
+ * improved. I really like this idea, but im not a web developer, and i dont know really what im doing. I'm really
+ * grasping at my fucking computer science qualification from school.
+ *
+ * @see TappaaUtil#enableWebServer()
+ */
 @ApiStatus.Experimental
 public class WebServerManager {
 
@@ -37,6 +48,9 @@ public class WebServerManager {
         this.web = null;
     }
 
+    public MinecraftServer getServer() {
+        return server;
+    }
 
     public static void onMcServerStarting(MinecraftServer server) {
         if (TappaaUtil.enableWebServer()) {
@@ -99,6 +113,7 @@ public class WebServerManager {
             String resourcePath = "/" + this.directory + path;
             try (InputStream in = Tappaa.class.getResourceAsStream(resourcePath)) {
                 if (in == null) {
+                    if (resourcePath.endsWith(".ico")) return; // ignore errors to do with icons (favicon, i literally dont care)
                     throw new FileNotFoundException("resource was not found ('" + resourcePath + "'?)");
                 }
                 resource = in.readAllBytes();
@@ -126,41 +141,4 @@ public class WebServerManager {
         }
     }
 
-    public static class TappaaApiHandler implements HttpHandler {
-
-
-        public TappaaApiHandler() {
-        }
-
-        @Override
-        public void handle(HttpExchange exchange) throws IOException {
-            String path = exchange.getRequestURI().getPath();
-            String apiPart = "/api/";
-
-            byte[] r = null;
-            if (path.startsWith(apiPart + "player-uuids")) r = getPlayerProp(p -> p.getUUID().toString().replace("-", ""));
-            if (path.startsWith(apiPart + "player-names")) r = getPlayerProp(Player::getPlainTextName);
-
-            if (r != null) {
-                exchange.sendResponseHeaders(200, r.length);
-                exchange.getResponseHeaders().add("Content-Type", "application/json");
-                try (OutputStream stream = exchange.getResponseBody()) {
-                    stream.write(r);
-                }
-            }
-        }
-
-        public byte[] getPlayerProp(Function<ServerPlayer, String> f) {
-            JsonObject json = new JsonObject();
-            JsonArray arr = new JsonArray();
-
-            for (ServerPlayer player : WebServerManager.INSTANCE.server.getPlayerList().getPlayers()) {
-                arr.add(f.apply(player));
-            }
-
-            json.add("data", arr);
-
-            return json.toString().getBytes(StandardCharsets.UTF_8);
-        }
-    }
 }

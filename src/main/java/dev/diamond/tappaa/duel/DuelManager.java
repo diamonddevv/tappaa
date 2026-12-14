@@ -26,14 +26,17 @@ public class DuelManager {
         return Optional.empty();
     }
 
+    @Deprecated
     public static Optional<Duel> findDuel(UUID uuid) {
         return GameManager.INSTANCE.findGame(uuid).map(game -> game instanceof Duel duel ? duel : null);
     }
 
+    @Deprecated
     public static Optional<Duel> getDuel(ServerPlayer player) {
         return Duel.getDuelUuid(player).flatMap(DuelManager::findDuel);
     }
 
+    @Deprecated
     public static void removeDuel(Duel duel) {
         GameManager.INSTANCE.removeGame(duel.getGameUuid());
     }
