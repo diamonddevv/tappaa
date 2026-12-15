@@ -224,7 +224,7 @@ public class TappaaUtil {
     }
 
     public static boolean enableWebServer() {
-        return FabricLoader.getInstance().isDevelopmentEnvironment();
+        return FabricLoader.getInstance().isDevelopmentEnvironment() && Tappaa.WEB_CONFIG.webServerEnabled;
     }
 
 }

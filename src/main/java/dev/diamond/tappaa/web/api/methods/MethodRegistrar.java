@@ -11,6 +11,7 @@ public class MethodRegistrar {
             new FindPlayerNameMethod(),
             new GroupsMethod(),
             new QueryDuelStatsMethod(),
+            new DuelStatsMethod(),
     };
 
 }

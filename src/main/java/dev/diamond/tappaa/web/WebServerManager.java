@@ -22,8 +22,7 @@ import java.net.InetSocketAddress;
  * in development environments.
  * <br>
  * The main purpose is to host a leaderboard on a webpage. For fun :)
- * It also serves a rudimentary API for the mod, but theres no authentication for that yet. Hence, experimental.
- * There probably should be some kind of access control.
+ * It also serves a rudimentary API for the mod, but the mod doesnt give a fuck about who or what is accessing that or when.
  * <br>
  * Dear kind contributors: if you know what you are doing better here, this is a big part of the code that can be
  * improved. I really like this idea, but im not a web developer, and i dont know really what im doing. I'm really

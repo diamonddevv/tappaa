@@ -3,12 +3,14 @@ package dev.diamond.tappaa;
 import dev.diamond.tappaa.command.TappaaCommands;
 import dev.diamond.tappaa.config.ConfigManager;
 import dev.diamond.tappaa.config.TappaaServerConfig;
+import dev.diamond.tappaa.config.TappaaWebConfig;
 import dev.diamond.tappaa.game.GameManager;
 import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.team.GroupTeamResourceReloadListener;
 import dev.diamond.tappaa.web.WebServerManager;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 
 import org.slf4j.Logger;
@@ -22,12 +24,15 @@ public class Tappaa implements ModInitializer {
 	// todo: support placeholder api
 
 	public static TappaaServerConfig SERVER_CONFIG;
+	public static TappaaWebConfig WEB_CONFIG;
 
 	@Override
 	public void onInitialize() {
 
 		// load the config
 		SERVER_CONFIG = ConfigManager.loadConfig("tappaa/server.conf", TappaaServerConfig.class);
+		WEB_CONFIG = ConfigManager.loadConfig("tappaa/web_server.conf", TappaaWebConfig.class);
+
 
 		TappaaCommands.registerAll();
 

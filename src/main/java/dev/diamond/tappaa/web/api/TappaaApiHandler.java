@@ -46,7 +46,7 @@ public class TappaaApiHandler implements HttpHandler {
 
         if (method == null) {
             rCode = 404;
-            putError(new TappaaApiException("method not found"));
+            root = putError(new TappaaApiException("method not found"));
         } else {
 
             try {
@@ -88,7 +88,7 @@ public class TappaaApiHandler implements HttpHandler {
 
                 success = false;
                 rCode = 500;
-                putError(new TappaaApiException("internal error"));
+                root = putError(new TappaaApiException("internal error"));
             }
 
 

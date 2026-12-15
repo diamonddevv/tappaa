@@ -13,7 +13,7 @@ import java.util.UUID;
 public class QueryDuelStatsMethod implements ApiMethod {
     @Override
     public String getMethodPath() {
-        return "game/duel/stats";
+        return "game/duel/query_stats";
     }
 
     @Override

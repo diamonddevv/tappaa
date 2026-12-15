@@ -37,7 +37,7 @@ public class DuelStats extends SavedData {
         this.map = new HashMap<>(map);
     }
 
-    private Map<UUID, PlayerDuelStats> getMap() {
+    public Map<UUID, PlayerDuelStats> getMap() {
         return map;
     }
 
