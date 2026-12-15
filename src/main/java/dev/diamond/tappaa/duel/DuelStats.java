@@ -43,7 +43,11 @@ public class DuelStats extends SavedData {
 
 
     public PlayerDuelStats getPlayerStatsOrCreate(ServerPlayer player) {
-        return Optional.ofNullable(this.map.get(player.getUUID())).orElse(new PlayerDuelStats(0, 0, 0, 0, 0));
+        return getPlayerStatsOrCreate(player.getUUID());
+    }
+
+    public PlayerDuelStats getPlayerStatsOrCreate(UUID uuid) {
+        return Optional.ofNullable(this.map.get(uuid)).orElse(new PlayerDuelStats(0, 0, 0, 0, 0));
     }
 
     public void putPlayerStats(ServerPlayer player, PlayerDuelStats stats) {

@@ -4,9 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import dev.diamond.tappaa.web.WebServerManager;
-import dev.diamond.tappaa.web.api.ApiMethod;
-import dev.diamond.tappaa.web.api.ApiParamType;
+import dev.diamond.tappaa.web.api.param.ApiParamType;
 import dev.diamond.tappaa.web.api.TappaaApiException;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -27,10 +25,6 @@ public interface PlayerPropertyMethod extends ApiMethod {
     }
 
     ApiParamType<Property> PROPERTY_TYPE = new ApiParamType<Property>() {
-        @Override
-        public String encode(Property property) {
-            return property.name();
-        }
 
         @Override
         public Property decode(String s) {

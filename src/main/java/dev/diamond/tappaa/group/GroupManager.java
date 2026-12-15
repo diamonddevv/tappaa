@@ -60,6 +60,10 @@ public class GroupManager {
         return Optional.ofNullable(groups.get(uuid));
     }
 
+    public Collection<UUID> getGroupUuids() {
+        return groups.keySet();
+    }
+
     public void disbandGroup(Group group, boolean silent) {
         Component message = Component.literal("Your group has been disbanded.").withStyle(ChatFormatting.YELLOW);
         for (ServerPlayer player : group.getMembers()) {

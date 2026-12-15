@@ -2,10 +2,9 @@ package dev.diamond.tappaa.web.api.methods;
 
 import dev.diamond.tappaa.game.AbstractGame;
 import dev.diamond.tappaa.game.GameManager;
-import dev.diamond.tappaa.group.Group;
-import dev.diamond.tappaa.group.GroupManager;
-import dev.diamond.tappaa.web.api.ApiParamType;
+import dev.diamond.tappaa.web.api.param.ApiParamType;
 import dev.diamond.tappaa.web.api.TappaaApiException;
+import dev.diamond.tappaa.web.api.param.ApiParamTypes;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.*;
@@ -15,7 +14,7 @@ public class GamePlayerMethod implements PlayerPropertyMethod {
     @Override
     public void addFields(Map<String, ApiParamType<?>> params) {
         PlayerPropertyMethod.super.addFields(params);
-        params.put("game", ApiParamType.UUID);
+        params.put("game", ApiParamTypes.UUID);
     }
 
     @Override

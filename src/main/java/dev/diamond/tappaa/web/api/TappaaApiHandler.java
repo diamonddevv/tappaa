@@ -4,6 +4,9 @@ import com.google.gson.JsonObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import dev.diamond.tappaa.Tappaa;
+import dev.diamond.tappaa.web.api.methods.ApiMethod;
+import dev.diamond.tappaa.web.api.methods.MethodRegistrar;
+import dev.diamond.tappaa.web.api.param.ApiParamType;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -62,7 +65,11 @@ public class TappaaApiHandler implements HttpHandler {
                             val = URLDecoder.decode(val, StandardCharsets.UTF_8);
 
                             if (fieldTypes.containsKey(fieldName)) {
-                                fields.put(fieldName, fieldTypes.get(fieldName).decode(val));
+                                try {
+                                    fields.put(fieldName, fieldTypes.get(fieldName).decode(val));
+                                } catch (Exception e) {
+                                    throw new TappaaApiException("failed to decode parameter '" + fieldName + "', got " + val);
+                                }
                             }
                         }
                     }

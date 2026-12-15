@@ -2,9 +2,9 @@ package dev.diamond.tappaa.web.api.methods;
 
 import com.google.gson.JsonObject;
 import dev.diamond.tappaa.web.WebServerManager;
-import dev.diamond.tappaa.web.api.ApiMethod;
-import dev.diamond.tappaa.web.api.ApiParamType;
+import dev.diamond.tappaa.web.api.param.ApiParamType;
 import dev.diamond.tappaa.web.api.TappaaApiException;
+import dev.diamond.tappaa.web.api.param.ApiParamTypes;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Map;
@@ -18,7 +18,7 @@ public class FindPlayerNameMethod implements ApiMethod {
 
     @Override
     public void addFields(Map<String, ApiParamType<?>> params) {
-        params.put("uuid", ApiParamType.UUID);
+        params.put("uuid", ApiParamTypes.UUID);
     }
 
     @Override

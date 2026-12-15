@@ -1,6 +1,8 @@
-package dev.diamond.tappaa.web.api;
+package dev.diamond.tappaa.web.api.methods;
 
 import com.google.gson.JsonObject;
+import dev.diamond.tappaa.web.api.param.ApiParamType;
+import dev.diamond.tappaa.web.api.TappaaApiException;
 
 import java.util.Map;
 
