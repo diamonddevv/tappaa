@@ -113,8 +113,7 @@ public class WebServerManager {
             String resourcePath = "/" + this.directory + path;
             try (InputStream in = Tappaa.class.getResourceAsStream(resourcePath)) {
                 if (in == null) {
-                    if (resourcePath.endsWith(".ico")) return; // ignore errors to do with icons (favicon, i literally dont care)
-                    throw new FileNotFoundException("resource was not found ('" + resourcePath + "'?)");
+                    return;
                 }
                 resource = in.readAllBytes();
             } catch (Exception e) {

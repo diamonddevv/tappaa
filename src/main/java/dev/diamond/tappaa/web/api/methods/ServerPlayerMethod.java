@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import java.util.Collection;
 import java.util.Map;
 
-public class PlayerMethod implements PlayerPropertyMethod {
+public class ServerPlayerMethod implements PlayerPropertyMethod {
 
     @Override
     public Collection<ServerPlayer> getPlayers(Map<String, Object> params) {

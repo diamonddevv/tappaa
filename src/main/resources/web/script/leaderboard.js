@@ -1,22 +1,24 @@
-// i dont know what im doing
-
 window.onload = onBodyLoad;
 
+
 function onBodyLoad() {
-    writePlayerNames();
-}
+    let table = document.getElementById("playerList")
 
-function writePlayerNames() {
-    let list = document.getElementById("playerlist");
-
-    fetch("/api/player-names")
-        .then(r => r.json())
+    fetch("/api/server/players?property=UUID")
+        .then(d => d.json())
         .then(d => {
+            if (d.success) {
 
-            for (let name of d.data) {
-                let element = document.createElement("li");
-                element.innerText = name;
-                list.appendChild(element);
+                for (let uuid of d.players) {
+                    let row = document.createElement("tr")
+
+                    let playerName = document.createElement("td")
+                    playerName.append(playerElementWithFace(uuid, 16))
+
+                    row.append(playerName)
+                    table.append(row)
+                }
+
             }
-        });
+        })
 }
