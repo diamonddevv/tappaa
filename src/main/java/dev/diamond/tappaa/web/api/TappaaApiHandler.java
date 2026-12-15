@@ -38,65 +38,68 @@ public class TappaaApiHandler implements HttpHandler {
         String apiPart = "/api/";
 
         byte[] r = null;
+        int rCode = 200;
 
-        for (String methodPath : this.methods.keySet()) {
-            if (path.startsWith(apiPart + methodPath)) {
-                JsonObject root = new JsonObject();
-                boolean success = true;
-                ApiMethod method = this.methods.get(methodPath);
+        JsonObject root = new JsonObject();
+        boolean success = true;
+        ApiMethod method = this.methods.get(path.substring(apiPart.length()));
 
-                try {
+        if (method == null) {
+            rCode = 404;
+            putError(new TappaaApiException("method not found"));
+        } else {
 
-                    String query = exchange.getRequestURI().getRawQuery();
-                    HashMap<String, Object> fields = new HashMap<>();
+            try {
 
-                    if (query != null) {
-                        String[] params = query.split(METHOD_DELIM);
+                String query = exchange.getRequestURI().getRawQuery();
+                HashMap<String, Object> fields = new HashMap<>();
 
-                        Map<String, ApiParamType<?>> fieldTypes = new HashMap<>();
-                        method.addFields(fieldTypes);
+                if (query != null) {
+                    String[] params = query.split(METHOD_DELIM);
 
-                        for (String param : params) {
-                            int delimAt = param.indexOf(PROP_DELIM);
-                            String fieldName = param.substring(0, delimAt);
-                            String val = param.substring(delimAt + 1);
+                    Map<String, ApiParamType<?>> fieldTypes = new HashMap<>();
+                    method.addFields(fieldTypes);
 
-                            fieldName = URLDecoder.decode(fieldName, StandardCharsets.UTF_8);
-                            val = URLDecoder.decode(val, StandardCharsets.UTF_8);
+                    for (String param : params) {
+                        int delimAt = param.indexOf(PROP_DELIM);
+                        String fieldName = param.substring(0, delimAt);
+                        String val = param.substring(delimAt + 1);
 
-                            if (fieldTypes.containsKey(fieldName)) {
-                                try {
-                                    fields.put(fieldName, fieldTypes.get(fieldName).decode(val));
-                                } catch (Exception e) {
-                                    throw new TappaaApiException("failed to decode parameter '" + fieldName + "', got " + val);
-                                }
+                        fieldName = URLDecoder.decode(fieldName, StandardCharsets.UTF_8);
+                        val = URLDecoder.decode(val, StandardCharsets.UTF_8);
+
+                        if (fieldTypes.containsKey(fieldName)) {
+                            try {
+                                fields.put(fieldName, fieldTypes.get(fieldName).decode(val));
+                            } catch (Exception e) {
+                                throw new TappaaApiException("failed to decode parameter '" + fieldName + "', got " + val);
                             }
                         }
                     }
-
-                    root = method.invoke(root, fields);
-
-                } catch (TappaaApiException apiException) {
-                    root = putError(apiException);
-                    success = false;
-                } catch (Exception e) {
-                    Tappaa.LOGGER.error("api fuckup", e);
-                    success = false;
                 }
 
-                root.addProperty("success", success);
+                root = method.invoke(root, fields);
 
-                r = root.toString().getBytes(StandardCharsets.UTF_8);
-                break;
+            } catch (TappaaApiException apiException) {
+                root = putError(apiException);
+                success = false;
+            } catch (Exception e) {
+                Tappaa.LOGGER.error("api fuckup", e);
+
+                success = false;
+                rCode = 500;
+                putError(new TappaaApiException("internal error"));
             }
+
+
         }
 
-        if (r != null) {
-            exchange.sendResponseHeaders(200, r.length);
-            exchange.getResponseHeaders().add("Content-Type", "application/json");
-            try (OutputStream stream = exchange.getResponseBody()) {
-                stream.write(r);
-            }
+        root.addProperty("success", success);
+        r = root.toString().getBytes(StandardCharsets.UTF_8);
+        exchange.getResponseHeaders().add("Content-Type", "application/json");
+        exchange.sendResponseHeaders(rCode, r.length);
+        try (OutputStream stream = exchange.getResponseBody()) {
+            stream.write(r);
         }
     }
 
