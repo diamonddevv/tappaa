@@ -106,7 +106,7 @@ public class TappaaGeneralCommand {
                 .append(Component.empty()
                         .append("v")
                         .append(Component.literal(mod.getMetadata().getVersion().getFriendlyString()))
-                        .append(TappaaUtil.fakeableDevEnv() ? "-dev" : "")
+                        .append(TappaaUtil.devEnvOrDevBuildJar() ? "-dev" : "")
                 ).withStyle(ChatFormatting.AQUA)
         );
 
