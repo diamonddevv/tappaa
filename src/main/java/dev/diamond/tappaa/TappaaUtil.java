@@ -219,12 +219,22 @@ public class TappaaUtil {
 
 
 
-    public static boolean devEnv() {
-        return FabricLoader.getInstance().isDevelopmentEnvironment() || Tappaa.SERVER_CONFIG.pretendItsADevEnvironment;
+    public static boolean devEnvOrDevBuildJar() {
+        return FabricLoader.getInstance().isDevelopmentEnvironment() ||
+                Boolean.parseBoolean(FabricLoader.getInstance()
+                        .getModContainer(Tappaa.MOD_ID)
+                        .orElseThrow()
+                        .getMetadata()
+                        .getCustomValue("tappaa_secret_dev_features_enabled")
+                        .getAsString());
+    }
+
+    public static boolean fakeableDevEnv() {
+        return devEnvOrDevBuildJar() || Tappaa.SERVER_CONFIG.pretendItsADevEnvironment;
     }
 
     public static boolean enableWebServer() {
-        return FabricLoader.getInstance().isDevelopmentEnvironment() && Tappaa.WEB_CONFIG.webServerEnabled;
+        return devEnvOrDevBuildJar() && Tappaa.WEB_CONFIG.webServerEnabled;
     }
 
 }

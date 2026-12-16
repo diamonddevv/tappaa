@@ -6,7 +6,9 @@ import org.spongepowered.configurate.objectmapping.meta.Comment;
 @ConfigSerializable
 public class TappaaWebConfig {
 
-    @Comment("Whether the web server should run or not. (This currently does nothing unless you are in a development environment)")
+    @Comment("Whether the web server should run or not.")
     public boolean webServerEnabled = false;
 
+    @Comment("The port for the web server to run on.")
+    public int port = 8080;
 }

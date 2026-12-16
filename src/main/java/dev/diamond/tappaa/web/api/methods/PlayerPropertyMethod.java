@@ -24,13 +24,7 @@ public interface PlayerPropertyMethod extends ApiMethod {
         }
     }
 
-    ApiParamType<Property> PROPERTY_TYPE = new ApiParamType<Property>() {
-
-        @Override
-        public Property decode(String s) {
-            return Property.valueOf(s);
-        }
-    };
+    ApiParamType<Property> PROPERTY_TYPE = Property::valueOf;
 
     @Override
     default void addFields(Map<String, ApiParamType<?>> params) {

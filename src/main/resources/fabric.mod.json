@@ -26,6 +26,9 @@
 			"environment": "client"
 		}
 	],
+	"custom": {
+		"tappaa_secret_dev_features_enabled": "${tappaaDevBuild}"
+	},
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.3",

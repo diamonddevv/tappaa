@@ -2,6 +2,7 @@ package dev.diamond.tappaa;
 
 import dev.diamond.tappaa.command.TappaaCommands;
 import dev.diamond.tappaa.config.ConfigManager;
+import dev.diamond.tappaa.config.TappaaDevConfig;
 import dev.diamond.tappaa.config.TappaaServerConfig;
 import dev.diamond.tappaa.config.TappaaWebConfig;
 import dev.diamond.tappaa.game.GameManager;
@@ -11,6 +12,7 @@ import dev.diamond.tappaa.web.WebServerManager;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.impl.FabricLoaderImpl;
 import net.minecraft.resources.Identifier;
 
 import org.slf4j.Logger;
@@ -24,6 +26,7 @@ public class Tappaa implements ModInitializer {
 	// todo: support placeholder api
 
 	public static TappaaServerConfig SERVER_CONFIG;
+	public static TappaaDevConfig DEV_CONFIG;
 	public static TappaaWebConfig WEB_CONFIG;
 
 	@Override
@@ -31,8 +34,11 @@ public class Tappaa implements ModInitializer {
 
 		// load the config
 		SERVER_CONFIG = ConfigManager.loadConfig("tappaa/server.conf", TappaaServerConfig.class);
-		WEB_CONFIG = ConfigManager.loadConfig("tappaa/web_server.conf", TappaaWebConfig.class);
 
+		if (TappaaUtil.devEnvOrDevBuildJar()) {
+			DEV_CONFIG = ConfigManager.loadConfig("tappaa/dev.conf", TappaaDevConfig.class);
+			WEB_CONFIG = ConfigManager.loadConfig("tappaa/web_server.conf", TappaaWebConfig.class);
+		}
 
 		TappaaCommands.registerAll();
 
@@ -43,6 +49,8 @@ public class Tappaa implements ModInitializer {
 
 		ServerLifecycleEvents.SERVER_STARTING.register(WebServerManager::onMcServerStarting);
 		ServerLifecycleEvents.SERVER_STOPPING.register(WebServerManager::onMcServerStopping);
+
+		ServerLifecycleEvents.SERVER_STARTING.register(TappaaDevConfig::onMcServerStarting);
 
         LOGGER.info("{} (done loading tappaa)", pickThingToSayOnLoad(System.currentTimeMillis()));
 	}
@@ -74,6 +82,8 @@ public class Tappaa implements ModInitializer {
 				"do your homework",
 				"stop downloading simple trims its not even good",
 				"fynn",
+				"silly",
+				"goofy",
 				"i split the commands",
 				"thanks to the people who helped test!",
 				"check the wiki",
@@ -81,7 +91,9 @@ public class Tappaa implements ModInitializer {
 				"ILikeMossItsANiceBlock.java",
 				"we got a number one victory royale, yeah tappaa we boutta get down",
 				"scotland forever",
-				"alba gu bràth"
+				"alba gu bràth",
+				"web server",
+				"https://diamonddevv.github.io/tappaa/",
 		};
 
 		return lines[Math.toIntExact(l % lines.length)];

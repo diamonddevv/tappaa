@@ -27,6 +27,10 @@ import java.net.InetSocketAddress;
  * Dear kind contributors: if you know what you are doing better here, this is a big part of the code that can be
  * improved. I really like this idea, but im not a web developer, and i dont know really what im doing. I'm really
  * grasping at my fucking computer science qualification from school.
+ * <br>
+ * <br>
+ * The webpage sources are located in <code>resources/web</code>. Honestly, it sucks.
+ * I want to learn a proper web framework. This is my excuse. I'll redo it in, like, vue, or something.
  *
  * @see TappaaUtil#enableWebServer()
  */
@@ -34,7 +38,6 @@ import java.net.InetSocketAddress;
 public class WebServerManager {
 
     public static WebServerManager INSTANCE;
-    public static final int PORT = 8080;
 
     private final int port;
     private final MinecraftServer server;
@@ -53,7 +56,7 @@ public class WebServerManager {
 
     public static void onMcServerStarting(MinecraftServer server) {
         if (TappaaUtil.enableWebServer()) {
-            INSTANCE = new WebServerManager(PORT, server);
+            INSTANCE = new WebServerManager(Tappaa.WEB_CONFIG.port, server);
             INSTANCE.open();
         }
     }

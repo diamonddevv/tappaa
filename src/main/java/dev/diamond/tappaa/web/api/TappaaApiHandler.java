@@ -84,6 +84,7 @@ public class TappaaApiHandler implements HttpHandler {
                 root = putError(apiException);
                 success = false;
             } catch (Exception e) {
+                // shits fucked
                 Tappaa.LOGGER.error("api fuckup", e);
 
                 success = false;
