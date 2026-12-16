@@ -1,6 +1,7 @@
 package dev.diamond.tappaa.config;
 
 import dev.diamond.tappaa.Tappaa;
+import dev.diamond.tappaa.TappaaUtil;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
 import org.jetbrains.annotations.ApiStatus;
@@ -31,7 +32,7 @@ public class TappaaDevConfig {
     }
 
     public static void onMcServerStarting(MinecraftServer server) {
-        if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
+        if (TappaaUtil.devEnvOrDevBuildJar()) {
             if (Tappaa.DEV_CONFIG.autoMotd) {
                 server.setMotd(getFynnSillyGoofyMotd());
             }
