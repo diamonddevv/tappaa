@@ -9,11 +9,14 @@ import dev.diamond.tappaa.web.api.TappaaApiHandler;
 import net.minecraft.server.MinecraftServer;
 import org.jetbrains.annotations.ApiStatus;
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.*;
+import java.net.HttpURLConnection;
 import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.URL;
+import java.net.http.HttpRequest;
+import java.nio.charset.CharsetDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
@@ -83,6 +86,7 @@ public class WebServerManager {
 
             Tappaa.LOGGER.info("started webserver on http://{}:{}", addr.getHostName(), addr.getPort());
             this.web.start();
+
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -90,6 +94,26 @@ public class WebServerManager {
 
     public void close() {
         this.web.stop(0);
+    }
+
+
+    public static String getPublicIpOfServer() {
+        try {
+            HttpURLConnection conn = (HttpURLConnection) URI.create("https://api.ipify.org/").toURL().openConnection();
+            conn.setRequestMethod("GET");
+
+            byte[] bytes;
+            try (InputStream stream = conn.getInputStream()) {
+                bytes = stream.readAllBytes();
+            }
+
+            conn.disconnect();
+
+            return new String(bytes, StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            Tappaa.LOGGER.error("failed to find public ip address of server", e);
+        }
+        return null;
     }
 
     public static class PageHandler implements HttpHandler {
