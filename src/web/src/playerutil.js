@@ -6,7 +6,7 @@
 
 const CACHE_TTL = 24 * 60 * 60 * 1000 // 24h
 
-async function getOrCachePlayerProfile(uuid) {
+export async function getOrCachePlayerProfile(uuid) {
     let id = uuid.replaceAll("-", "")
     let key = `profile:${id}`
 
@@ -34,7 +34,7 @@ async function getOrCachePlayerProfile(uuid) {
 }
 
 
-async function getOrCachePlayerMugImg(uuid, size = 32) {
+export async function getOrCachePlayerMugImg(uuid, size = 32) {
     let id = uuid.replaceAll("-", "")
     let key = `img/face:${id}:${size}`
 
@@ -67,37 +67,9 @@ async function getOrCachePlayerMugImg(uuid, size = 32) {
         })
 }
 
-async function playerNameFromUuid(uuid) {
+export async function playerNameFromUuid(uuid) {
     return await getOrCachePlayerProfile(uuid)
         .then(data => {
             return data.name
         })
-}
-
-function playerElementWithFace(uuid, size = 32) {
-
-    let span = document.createElement("span")
-    span.className = "playerNameSpan"
-
-    let img = document.createElement("img")
-    img.className = "playerImg"
-    img.width = size
-    img.height = size
-
-    getOrCachePlayerMugImg(uuid, size)
-        .then(src => {
-            img.src = src
-        })
-        .catch(() => {}) // do nothing if it screws up
-
-
-    let innerSpan = document.createElement("span")
-    playerNameFromUuid(uuid).then(name => {
-        innerSpan.innerText = name
-    })
-
-    span.append(img)
-    span.append(innerSpan)
-
-    return span
 }

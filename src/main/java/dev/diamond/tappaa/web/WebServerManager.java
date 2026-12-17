@@ -14,6 +14,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 /**
  * Handle running a webserver that serves data to do with the server and duels.
@@ -77,7 +79,7 @@ public class WebServerManager {
             this.web.createContext("/api", new TappaaApiHandler());
 
 
-            this.web.setExecutor(null);
+            this.web.setExecutor(Executors.newCachedThreadPool()); // multithreading baby
 
             Tappaa.LOGGER.info("started webserver on http://{}:{}", addr.getHostName(), addr.getPort());
             this.web.start();
@@ -124,8 +126,8 @@ public class WebServerManager {
             }
 
 
-            exchange.sendResponseHeaders(200, resource.length);
             exchange.getResponseHeaders().add("Content-Type", mimeContentType);
+            exchange.sendResponseHeaders(200, resource.length);
             try (OutputStream stream = exchange.getResponseBody()) {
                 stream.write(resource);
             }
@@ -136,7 +138,12 @@ public class WebServerManager {
             if (path.endsWith(".css"))      return "text/css";
             if (path.endsWith(".txt"))      return "text/plain";
             if (path.endsWith(".js"))       return "application/javascript";
+            if (path.endsWith(".json"))     return "application/json";
             if (path.endsWith(".png"))      return "image/png";
+            if (path.endsWith(".jpg"))      return "image/jpeg";
+            if (path.endsWith(".jpeg"))     return "image/jpeg";
+            if (path.endsWith(".svg"))      return "image/svg+xml";
+            if (path.endsWith(".ico"))      return "image/x-icon";
 
             return "application/octet-stream";
         }

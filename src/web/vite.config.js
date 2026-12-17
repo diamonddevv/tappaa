@@ -15,4 +15,8 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    outDir: fileURLToPath(new URL('../main/resources/web', import.meta.url)),
+    emptyOutDir: true
+  }
 })
