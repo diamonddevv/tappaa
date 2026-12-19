@@ -68,6 +68,7 @@ these lovely people help/have helped test the mod. thank you!
 |--------------|----------------|---------------|
 | DrNec        | Akricap        | half_a_person |
 | diamonddev__ | Nova_Quinn1010 | I_am_Booster  |
+| DuskCanvas28108 |  |   |
 
 <hr>
 
