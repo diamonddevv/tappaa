@@ -229,7 +229,7 @@ public class TappaaUtil {
                         .getAsString());
     }
 
-    public static boolean fakeableDevEnv() {
+    public static boolean devEnvOrConfigOption() {
         return devEnvOrDevBuildJar() || Tappaa.SERVER_CONFIG.pretendItsADevEnvironment;
     }
 

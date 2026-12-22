@@ -13,11 +13,7 @@ import java.io.*;
 import java.net.HttpURLConnection;
 import java.net.InetSocketAddress;
 import java.net.URI;
-import java.net.URL;
-import java.net.http.HttpRequest;
-import java.nio.charset.CharsetDecoder;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 /**
@@ -80,7 +76,6 @@ public class WebServerManager {
 
             this.web.createContext("/", new PageHandler("web"));
             this.web.createContext("/api", new TappaaApiHandler());
-
 
             this.web.setExecutor(Executors.newCachedThreadPool()); // multithreading baby
 
@@ -148,7 +143,6 @@ public class WebServerManager {
                 Tappaa.LOGGER.error("error in webserver", e);
                 return;
             }
-
 
             exchange.getResponseHeaders().add("Content-Type", mimeContentType);
             exchange.sendResponseHeaders(200, resource.length);

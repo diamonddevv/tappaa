@@ -1,7 +1,7 @@
 <script setup>
 
 import { ref } from "vue"
-import { playerNameFromUuid, getOrCachePlayerMugImg } from "@/playerutil.js"
+import { playerNameFromUuid, getOrCachePlayerMugImg } from "@/util/playerutil.js"
 import PlayerHeadImg from "@/component/player/PlayerHeadImg.vue";
 
 const props = defineProps({

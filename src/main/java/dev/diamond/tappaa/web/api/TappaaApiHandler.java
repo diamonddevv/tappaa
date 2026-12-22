@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import dev.diamond.tappaa.Tappaa;
+import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.web.api.methods.ApiMethod;
 import dev.diamond.tappaa.web.api.methods.MethodRegistrar;
 import dev.diamond.tappaa.web.api.param.ApiParamType;
@@ -97,6 +98,10 @@ public class TappaaApiHandler implements HttpHandler {
 
         root.addProperty("success", success);
         r = root.toString().getBytes(StandardCharsets.UTF_8);
+        if (TappaaUtil.devEnvOrDevBuildJar()) {
+            // this is a bad idea. which is why we only allow it on dev builds.
+            exchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
+        }
         exchange.getResponseHeaders().add("Content-Type", "application/json");
         exchange.sendResponseHeaders(rCode, r.length);
         try (OutputStream stream = exchange.getResponseBody()) {

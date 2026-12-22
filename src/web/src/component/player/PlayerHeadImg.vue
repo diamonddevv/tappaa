@@ -1,7 +1,7 @@
 <script setup>
 
 import { ref } from "vue";
-import { getOrCachePlayerMugImg } from "@/playerutil.js";
+import { getOrCachePlayerMugImg } from "@/util/playerutil.js";
 
 const props = defineProps({
   uuid: String,

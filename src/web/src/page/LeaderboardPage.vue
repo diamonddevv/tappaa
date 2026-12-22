@@ -2,8 +2,16 @@
 
 import { ref, h } from "vue";
 import Player from "@/component/player/Player.vue";
+import { endpoint_DuelStatsArr, fetchTappaaApi } from "@/util/api";
 
 const COLUMNS = ref([
+    {
+        accessorKey: "rank",
+        header: "Rank",
+        meta: {
+            class: { td: "text-primary text-lg font-bold" }
+        }
+    },
     {
         accessorKey: "uuid",
         header: "Player",
@@ -12,35 +20,56 @@ const COLUMNS = ref([
     {
         accessorKey: "kills",
         header: "Kills",
-        enableSorting: true
+    },
+    {
+        accessorKey: "deaths",
+        header: "Deaths",
+    },
+    {
+        accessorKey: "totem_pops",
+        header: "Totem Pops",
+    },
+    {
+        accessorKey: "wins",
+        header: "Wins",
+    },
+    {
+        accessorKey: "games_played",
+        header: "Games Played",
     }
 ])
 
-const SORTING = ref([
-    {
-        id: "kills",
-        desc: true
-    }
-])
+const VISIBILITY = ref({
+    sortCol: false,
+})
 
-const DATA = ref([
-    {
-        uuid: "diamonddev__",
-        kills: 10,
-    },
-    {
-        uuid: "I_am_Booster",
-        kills: 1
-    },
-    {
-        uuid: "Full_Copper",
-        kills: 3
-    },
-    {
-        uuid: "DrNec",
-        kills: 0
-    }
-])
+const DATA = ref([])
+
+
+function stat_comparator(a, b) {
+    const numCompare = (a, b) => a > b ? -1 : (a == b ? 0 : 1)
+
+    let kdr1 = (a.kills + a.deaths) != 0 ? (a.kills / (a.kills + a.deaths)) : 0
+    let kdr2 = (b.kills + b.deaths) != 0 ? (b.kills / (b.kills + b.deaths)) : 0
+
+    let kdrComp = numCompare(kdr1, kdr2)
+    if (kdrComp != 0) return kdrComp;
+    else numCompare(a.totemPops, b.totemPops)
+}
+
+async function apifetch() {
+    fetchTappaaApi(endpoint_DuelStatsArr())
+    .then(d => {
+
+        let stats = d.stats
+            .sort(stat_comparator)
+            .map((s, idx) => ({ ...s, rank: idx + 1 }))
+        
+        DATA.value = stats
+    })
+}
+
+setInterval(apifetch, 1000)
 
 </script>
 
@@ -55,7 +84,7 @@ const DATA = ref([
         </template>
     </UPageSection>
 
-    <UTable :data="DATA" :columns="COLUMNS" v-model:sorting="SORTING">
+    <UTable :data="DATA" :columns="COLUMNS" v-model:column-visibility="VISIBILITY">
         <template #empty>
             <p class="text-muted">No data!</p>
         </template>

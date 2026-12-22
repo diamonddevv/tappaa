@@ -1,8 +1,3 @@
-// i hate weakly typing things
-// i should just write this in typescript
-// but im gonna redo it later anyway
-// in a real web framework
-// instead of shitting onto my hands and writing it like this
 
 const CACHE_TTL = 24 * 60 * 60 * 1000 // 24h
 
