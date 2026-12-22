@@ -18,7 +18,3 @@ getOrCachePlayerMugImg(props.uuid, props.size).then(v => {
 <template>
   <img :src="img">
 </template>
-
-<style scoped>
-
-</style>

@@ -2,7 +2,7 @@
 
 import { ref } from "vue"
 import { playerNameFromUuid, getOrCachePlayerMugImg } from "@/playerutil.js"
-import PlayerHeadImg from "@/component/PlayerHeadImg.vue";
+import PlayerHeadImg from "@/component/player/PlayerHeadImg.vue";
 
 const props = defineProps({
   uuid: String
@@ -17,5 +17,7 @@ playerNameFromUuid(props.uuid).then(v => {
 </script>
 
 <template>
-  <PlayerHeadImg :uuid="props.uuid" :size="16"/> {{ name }}
+  <span class="inline-flex items-center gap-1"> 
+    <PlayerHeadImg :uuid="props.uuid" :size="16"/> {{ name }} 
+  </span>
 </template>
