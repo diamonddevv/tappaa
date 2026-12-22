@@ -87,4 +87,4 @@ auto-imports.d.ts
 components.d.ts
 
 # ignore the garbage produced by vite build
-src/main/resources/web
+src/main/resources/web/*
