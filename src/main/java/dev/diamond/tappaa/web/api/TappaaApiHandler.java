@@ -38,7 +38,7 @@ public class TappaaApiHandler implements HttpHandler {
         String path = exchange.getRequestURI().getPath();
         String apiPart = "/api/";
 
-        byte[] r = null;
+        byte[] r;
         int rCode = 200;
 
         JsonObject root = new JsonObject();

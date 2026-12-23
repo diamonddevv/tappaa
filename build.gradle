@@ -58,7 +58,9 @@ tasks.register('npmBuild', Exec) {
 }
 
 processResources {
-	dependsOn 'npmBuild'
+	if (project.npm_build_on_process_resources) {
+		dependsOn 'npmBuild'
+	}
 
 	def version = project.version
 
