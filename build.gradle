@@ -54,7 +54,6 @@ tasks.register('npmBuild', Exec) {
 	commandLine npm, 'run', 'build'
 
 	inputs.files(fileTree(webSrc) { exclude 'node_modules' })
-	outputs.dir('src/main/resources/web')
 }
 
 processResources {
@@ -101,6 +100,7 @@ jar {
 	}
 
 	if (devBuild) {
+		println "!! building dev jar !!"
 		archiveClassifier.set("dev")
 	}
 }

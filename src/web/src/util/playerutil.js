@@ -63,8 +63,12 @@ export async function getOrCachePlayerMugImg(uuid, size = 32) {
 }
 
 export async function playerNameFromUuid(uuid) {
-    return await getOrCachePlayerProfile(uuid)
-        .then(data => {
-            return data.name
-        })
+    try {
+        return await getOrCachePlayerProfile(uuid)
+            .then(data => {
+                return data.name
+            })
+    } catch (e) {
+        return null
+    }
 }

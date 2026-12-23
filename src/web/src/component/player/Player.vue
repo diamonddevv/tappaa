@@ -17,7 +17,12 @@ playerNameFromUuid(props.uuid).then(v => {
 </script>
 
 <template>
-  <span class="inline-flex items-center gap-1"> 
-    <PlayerHeadImg :uuid="props.uuid" :size="16"/> {{ name }} 
+
+  <!-- dont render a player if their name comes up empty.
+  this means the player's account doesnt exist, so theyre
+  probably using a cracked client. -->
+
+  <span v-if="name" class="inline-flex items-center gap-1">
+    <PlayerHeadImg :uuid="props.uuid" :size="16"/> {{ name }}
   </span>
 </template>
