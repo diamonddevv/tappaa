@@ -47,18 +47,16 @@ dependencies {
 def devBuild = project.findProperty("tappaaDevBuild") ?: false
 
 def webSrc = file("src/web")
-def npm = System.getProperty("os.name").toLowerCase().contains("windows") ? "npm.cmd" : "npm"
+def npm = System.getProperty("os.name").toLowerCase().contains("windows") ? "pnpm.cmd" : "pnpm"
 
-tasks.register('npmBuild', Exec) {
+tasks.register('pnpmBuild', Exec) {
 	workingDir = webSrc
-	commandLine npm, 'run', 'build'
-
-	inputs.files(fileTree(webSrc) { exclude 'node_modules' })
+	commandLine npm, 'build'
 }
 
 processResources {
 	if (project.npm_build_on_process_resources) {
-		dependsOn 'npmBuild'
+		dependsOn 'pnpmBuild'
 	}
 
 	def version = project.version
