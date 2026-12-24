@@ -9,11 +9,7 @@ import dev.diamond.tappaa.web.api.TappaaApiException;
 import java.util.Map;
 import java.util.UUID;
 
-public class GroupsMethod implements ApiMethod {
-    @Override
-    public String getMethodPath() {
-        return "groups";
-    }
+public class FetchActiveGroups implements ApiMethod {
 
     @Override
     public void addFields(Map<String, ApiParamType<?>> params) {

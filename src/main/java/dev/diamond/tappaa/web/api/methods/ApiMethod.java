@@ -5,14 +5,20 @@ import dev.diamond.tappaa.web.api.param.ApiParamType;
 import dev.diamond.tappaa.web.api.TappaaApiException;
 
 import java.util.Map;
+import java.util.Optional;
 
 public interface ApiMethod {
-    String getMethodPath();
     void addFields(Map<String, ApiParamType<?>> params);
     JsonObject invoke(JsonObject root, Map<String, Object> params) throws TappaaApiException;
 
+    default <T> Optional<T> getFieldOptional(Map<String, Object> params, String param, Class<T> clazz) throws TappaaApiException {
+        if (!params.containsKey(param)) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(clazz.cast(params.get(param)));
+    }
+
     default <T> T getField(Map<String, Object> params, String param, Class<T> clazz) throws TappaaApiException {
-        if (!params.containsKey(param)) throw new TappaaApiException("required field '" + param + "' was not found");
-        return clazz.cast(params.get(param));
+        return getFieldOptional(params, param, clazz).orElseThrow(() -> new TappaaApiException("required field '" + param + "' was not found"));
     }
 }

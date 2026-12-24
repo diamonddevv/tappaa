@@ -9,11 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.*;
 
-public class GroupPlayerMethod implements PlayerPropertyMethod {
-    @Override
-    public String getMethodPath() {
-        return "group/players";
-    }
+public class FetchGroupPlayers implements PlayerPropertyMethod {
 
     @Override
     public void addFields(Map<String, ApiParamType<?>> params) {

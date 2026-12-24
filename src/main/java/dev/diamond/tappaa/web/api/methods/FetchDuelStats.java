@@ -9,25 +9,31 @@ import dev.diamond.tappaa.web.api.param.ApiParamType;
 import dev.diamond.tappaa.web.api.param.ApiParamTypes;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
-public class DuelStatsMethod implements ApiMethod {
-    @Override
-    public String getMethodPath() {
-        return "game/duel/stats";
-    }
+public class FetchDuelStats implements ApiMethod {
 
     @Override
     public void addFields(Map<String, ApiParamType<?>> params) {
+        params.put("player", ApiParamTypes.UUID); // optional
     }
 
     @Override
     public JsonObject invoke(JsonObject root, Map<String, Object> params) throws TappaaApiException {
 
+        Optional<UUID> uuid = getFieldOptional(params, "player", UUID.class);
+
         DuelStats stats = DuelStats.getDuelStats(WebServerManager.INSTANCE.getServer());
 
         JsonArray arr = new JsonArray();
         for (Map.Entry<UUID, DuelStats.PlayerDuelStats> entry : stats.getMap().entrySet()) {
+            if (uuid.isPresent()) {
+                if (uuid.get() != entry.getKey()) {
+                    continue;
+                }
+            }
+
             JsonObject obj = new JsonObject();
 
             obj.addProperty("uuid", entry.getKey().toString());
@@ -38,6 +44,12 @@ public class DuelStatsMethod implements ApiMethod {
             obj.addProperty("games_played", entry.getValue().duelsPlayed);
 
             arr.add(obj);
+
+            if (uuid.isPresent()) {
+                // at this point, we can guarantee the uuid is the same what we're looking for
+                assert uuid.get() == entry.getKey();
+                break;
+            }
         }
 
         root.add("stats", arr);

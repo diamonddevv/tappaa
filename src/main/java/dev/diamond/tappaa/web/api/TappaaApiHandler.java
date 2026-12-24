@@ -6,7 +6,7 @@ import com.sun.net.httpserver.HttpHandler;
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.web.api.methods.ApiMethod;
-import dev.diamond.tappaa.web.api.methods.MethodRegistrar;
+import dev.diamond.tappaa.web.api.methods.MethodRegistry;
 import dev.diamond.tappaa.web.api.param.ApiParamType;
 
 import java.io.IOException;
@@ -21,16 +21,7 @@ public class TappaaApiHandler implements HttpHandler {
     public static final String METHOD_DELIM = "&";
     public static final String PROP_DELIM = "=";
 
-    private final HashMap<String, ApiMethod> methods;
-
     public TappaaApiHandler() {
-        this.methods = new HashMap<>();
-
-        for (ApiMethod method : MethodRegistrar.METHODS) this.addMethod(method);
-    }
-
-    private void addMethod(ApiMethod method) {
-        this.methods.put(method.getMethodPath(), method);
     }
 
     @Override
@@ -43,7 +34,7 @@ public class TappaaApiHandler implements HttpHandler {
 
         JsonObject root = new JsonObject();
         boolean success = true;
-        ApiMethod method = this.methods.get(path.substring(apiPart.length()));
+        ApiMethod method = MethodRegistry.INSTANCE.getMethods().get(path.substring(apiPart.length()));
 
         if (method == null) {
             rCode = 404;

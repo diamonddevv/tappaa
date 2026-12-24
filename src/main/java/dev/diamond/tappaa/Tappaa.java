@@ -9,8 +9,10 @@ import dev.diamond.tappaa.game.GameManager;
 import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.team.GroupTeamResourceReloadListener;
 import dev.diamond.tappaa.web.WebServerManager;
+import dev.diamond.tappaa.web.sse.ChatSseEvent;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.impl.FabricLoaderImpl;
 import net.minecraft.resources.Identifier;
@@ -47,8 +49,11 @@ public class Tappaa implements ModInitializer {
 
 		GameManager.registerGameEvents();
 
+		WebServerManager.registerApiMethods();
 		ServerLifecycleEvents.SERVER_STARTING.register(WebServerManager::onMcServerStarting);
 		ServerLifecycleEvents.SERVER_STOPPING.register(WebServerManager::onMcServerStopping);
+
+		ServerMessageEvents.CHAT_MESSAGE.register(ChatSseEvent::onChat);
 
 		ServerLifecycleEvents.SERVER_STARTING.register(TappaaDevConfig::onMcServerStarting);
 

@@ -9,7 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.*;
 
-public class GamePlayerMethod implements PlayerPropertyMethod {
+public class FetchGamePlayers implements PlayerPropertyMethod {
 
     @Override
     public void addFields(Map<String, ApiParamType<?>> params) {
@@ -27,8 +27,4 @@ public class GamePlayerMethod implements PlayerPropertyMethod {
         return game.get().getPlayers();
     }
 
-    @Override
-    public String getMethodPath() {
-        return "game/players";
-    }
 }

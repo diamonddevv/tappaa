@@ -6,6 +6,9 @@ import com.sun.net.httpserver.HttpServer;
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
 import dev.diamond.tappaa.web.api.TappaaApiHandler;
+import dev.diamond.tappaa.web.api.methods.*;
+import dev.diamond.tappaa.web.sse.SSEHandler;
+import dev.diamond.tappaa.web.sse.SSEvent;
 import net.minecraft.server.MinecraftServer;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -43,12 +46,14 @@ public class WebServerManager {
     private final int port;
     private final MinecraftServer server;
     private HttpServer web;
+    private SSEHandler sseHandler;
 
     protected WebServerManager(int port, MinecraftServer server) {
         this.port = port;
 
         this.server = server;
         this.web = null;
+        this.sseHandler = null;
     }
 
     public MinecraftServer getServer() {
@@ -68,14 +73,25 @@ public class WebServerManager {
         }
     }
 
+    public static void registerApiMethods() {
+        MethodRegistry.registerMethod(Tappaa.MOD_ID, "players/online", new FetchOnlinePlayers());
+        MethodRegistry.registerMethod(Tappaa.MOD_ID, "players/group", new FetchGroupPlayers());
+        MethodRegistry.registerMethod(Tappaa.MOD_ID, "players/game", new FetchGamePlayers());
+        MethodRegistry.registerMethod(Tappaa.MOD_ID, "server/groups", new FetchActiveGroups());
+        MethodRegistry.registerMethod(Tappaa.MOD_ID, "server/games", new FetchActiveGroups());
+        MethodRegistry.registerMethod(Tappaa.MOD_ID, "stats/game", new FetchDuelStats());
+    }
+
 
     public void open() {
         try {
             InetSocketAddress addr = new InetSocketAddress(port);
             this.web = HttpServer.create(addr, 0);
+            this.sseHandler = new SSEHandler();
 
             this.web.createContext("/", new PageHandler("web"));
             this.web.createContext("/api", new TappaaApiHandler());
+            this.web.createContext("/sse", this.sseHandler);
 
             this.web.setExecutor(Executors.newCachedThreadPool()); // multithreading baby
 
@@ -89,6 +105,11 @@ public class WebServerManager {
 
     public void close() {
         this.web.stop(0);
+        this.sseHandler.close();
+    }
+
+    public <T> void sendEvent(SSEvent<T> event, T ctx) {
+        this.sseHandler.writeEvent(event, ctx);
     }
 
 

@@ -3,6 +3,7 @@
 import { ref, h } from "vue";
 import Player from "@/component/player/Player.vue";
 import { endpoint_DuelStatsArr, fetchTappaaApi } from "@/util/api";
+import { playerNameFromUuid } from "@/util/playerutil";
 
 const COLUMNS = ref([
     {
@@ -61,7 +62,7 @@ async function apifetch() {
     fetchTappaaApi(endpoint_DuelStatsArr())
     .then(d => {
 
-        let stats = d.stats
+        let stats = d.stats // todo: filter out empty names
             .sort(stat_comparator)
             .map((s, idx) => ({ ...s, rank: idx + 1 }))
         
@@ -74,7 +75,7 @@ setInterval(apifetch, 1000)
 </script>
 
 <template>
-    <div class="pl-25 pr-25 pb-20">
+    <div class="md:pl-25 md:pr-25 md:pb-20">
         
     <UPageSection title="Duels Leaderboard">
         <template #headline>
