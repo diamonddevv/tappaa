@@ -1,28 +1,32 @@
 package dev.diamond.tappaa.command.arg;
 
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.IdentifierException;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 
 import java.util.Collection;
 import java.util.concurrent.CompletableFuture;
 
-public interface NarrowingSuggestionProvider<T> extends SuggestionProvider<CommandSourceStack> {
+public interface NarrowingSuggestionProvider<T> extends ServerOnlyCustomSuggestion {
 
-    Collection<T> getSuggestable(CommandContext<CommandSourceStack> ctx);
+    Collection<T> getSuggestable(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx);
 
     default boolean check(String whatTheyAlreadyTyped, String stringifiedSuggestion) {
         return stringifiedSuggestion.startsWith(whatTheyAlreadyTyped);
     }
 
     @Override
-    default CompletableFuture<Suggestions> getSuggestions(CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+    default CompletableFuture<Suggestions> generate(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx, SuggestionsBuilder builder) {
 
-        for (T id : getSuggestable(ctx)) {
+        for (T id : getSuggestable(server, ctx)) {
             String suggestion = id.toString();
 
             char[] commandSoFar = ctx.getInput().toCharArray();

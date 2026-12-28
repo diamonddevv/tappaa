@@ -8,8 +8,9 @@
 		"diamonddevv"
 	],
 	"contact": {
-		"homepage": "https://diamonddevv.github.io/tappaa",
-		"sources": "https://github.com/diamonddevv/tappaa"
+		"homepage": "https://diamonddevv.github.io/project/tappaa",
+		"sources": "https://github.com/diamonddevv/tappaa",
+		"issues": "https://github.com/diamonddevv/tappaa/issues"
 	},
 	"license": "MIT",
 	"icon": "assets/tappaa/icon.png",
@@ -31,7 +32,7 @@
 	},
 	"depends": {
 		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
+		"minecraft": [ "~26.4" ],
 		"java": ">=25",
 		"fabric-api": "*"
 	}

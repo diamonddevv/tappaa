@@ -1,10 +1,6 @@
 package dev.diamond.tappaa.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -17,21 +13,22 @@ import dev.diamond.tappaa.command.arg.KitValidSlotArgumentProvider;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.kit.KitAttributeModifier;
 import dev.diamond.tappaa.kit.SavedKits;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.arguments.ComponentArgument;
-import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.commands.arguments.*;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.commands.arguments.item.ItemInput;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -47,7 +44,7 @@ import static net.minecraft.commands.Commands.literal;
 public class KitCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext ctx, Commands.CommandSelection selection) {
         dispatcher.register(
-                literal("kit").requires(KitCommand::checkAllowed).then(
+                literal("kit").requires(PermissionPredicates.custom(KitCommand::checkAllowed, false)).then(
                         literal("frominventory").then(
                                 KitCommand.kitArgument(true).then(
                                         argument("player", EntityArgument.player()).executes(KitCommand::kitFromPlayer)
@@ -57,8 +54,8 @@ public class KitCommand {
                         literal("additem").then(
                                 KitCommand.kitArgument(true).then(
                                         KitValidSlotArgumentProvider.kitSlotArgument().executes(KitCommand::kitClearSlot).then(
-                                                argument("item", ItemArgument.item(ctx)).executes(KitCommand::kitSetItem).then(
-                                                        argument("count", IntegerArgumentType.integer(0)).executes(KitCommand::kitSetItem)
+                                                argument("item", ItemArgument.item()).executes(KitCommand::kitSetItem).then(
+                                                        argument("count", IntegerArgument.integer(0)).executes(KitCommand::kitSetItem)
                                                 )
                                         )
                                 )
@@ -92,46 +89,46 @@ public class KitCommand {
                         literal("option").then(
                                 KitCommand.kitArgument(true).then(
                                         literal("lives").then(
-                                                argument("lives", IntegerArgumentType.integer(1)).executes(KitCommand::modifyLives)
+                                                argument("lives", IntegerArgument.integer(1)).executes(KitCommand::modifyLives)
                                         )
                                 ).then(
                                         literal("respawn").then(
-                                                argument("respawnTicks", IntegerArgumentType.integer(0)).executes(KitCommand::modifyRespawnTicks)
+                                                argument("respawnTicks", IntegerArgument.integer(0)).executes(KitCommand::modifyRespawnTicks)
                                         )
                                 ).then(
                                         literal("ownitems").then(
-                                                argument("useOwnItems", BoolArgumentType.bool()).executes(KitCommand::modifyOwnItemsFlag)
+                                                argument("useOwnItems", BooleanArgument.bool()).executes(KitCommand::modifyOwnItemsFlag)
                                         )
                                 ).then(
                                         literal("adventure").then(
-                                                argument("useAdventureMode", BoolArgumentType.bool()).executes(KitCommand::modifyUsesAdventure)
+                                                argument("useAdventureMode", BooleanArgument.bool()).executes(KitCommand::modifyUsesAdventure)
                                         )
                                 ).then(
                                         literal("spread").then(
-                                                argument("radius", IntegerArgumentType.integer(0, 256)).executes(KitCommand::modifySpreadRadius)
+                                                argument("radius", IntegerArgument.integer(0, 256)).executes(KitCommand::modifySpreadRadius)
                                         )
                                 ).then(
                                         literal("title").executes(KitCommand::clearTitle).then(
-                                                argument("component", ComponentArgument.textComponent(ctx)).executes(KitCommand::modifyTitle)
+                                                argument("component", ComponentArgument.textComponent()).executes(KitCommand::modifyTitle)
                                         )
                                 ).then(
                                         literal("effects").then(
                                                 literal("add").then(
-                                                        argument("id", StringArgumentType.word()).then(
-                                                                argument("effect", ResourceArgument.resource(ctx, Registries.MOB_EFFECT)).then(
-                                                                        argument("potency", IntegerArgumentType.integer(0, 255)).then(
-                                                                                argument("duration", IntegerArgumentType.integer(0))
-                                                                                        .executes(src -> KitCommand.modifyEffectsAdd(src, IntegerArgumentType.getInteger(src, "duration"), false, false)).then(
-                                                                                                argument("ambient", BoolArgumentType.bool()).then(
-                                                                                                        argument("visible", BoolArgumentType.bool()).executes(src ->
-                                                                                                                KitCommand.modifyEffectsAdd(src, IntegerArgumentType.getInteger(src, "duration"), BoolArgumentType.getBool(src, "ambient"), BoolArgumentType.getBool(src, "visible")))
+                                                        argument("id", StringArgument.word()).then(
+                                                                argument("effect", ResourceArgument.resource(Registries.MOB_EFFECT)).then(
+                                                                        argument("potency", IntegerArgument.integer(0, 255)).then(
+                                                                                argument("duration", IntegerArgument.integer(0))
+                                                                                        .executes(src -> KitCommand.modifyEffectsAdd(src, IntegerArgument.getInteger(src, "duration"), false, false)).then(
+                                                                                                argument("ambient", BooleanArgument.bool()).then(
+                                                                                                        argument("visible", BooleanArgument.bool()).executes(src ->
+                                                                                                                KitCommand.modifyEffectsAdd(src, IntegerArgument.getInteger(src, "duration"), BooleanArgument.getBool(src, "ambient"), BooleanArgument.getBool(src, "visible")))
                                                                                                 )
                                                                                         )
                                                                         ).then(
                                                                                 literal("infinite").executes(src -> KitCommand.modifyEffectsAdd(src, -1, false, false)).then(
-                                                                                        argument("ambient", BoolArgumentType.bool()).then(
-                                                                                                argument("visible", BoolArgumentType.bool()).executes(src ->
-                                                                                                        KitCommand.modifyEffectsAdd(src, -1, BoolArgumentType.getBool(src, "ambient"), BoolArgumentType.getBool(src, "visible")))
+                                                                                        argument("ambient", BooleanArgument.bool()).then(
+                                                                                                argument("visible", BooleanArgument.bool()).executes(src ->
+                                                                                                        KitCommand.modifyEffectsAdd(src, -1, BooleanArgument.getBool(src, "ambient"), BooleanArgument.getBool(src, "visible")))
                                                                                         )
                                                                                 )
                                                                         )
@@ -140,8 +137,8 @@ public class KitCommand {
                                                 )
                                         ).then(
                                                 literal("remove").then(
-                                                        argument("id", StringArgumentType.word())
-                                                                .suggests(new EffectIdSuggestionProvider())
+                                                        argument("id", StringArgument.word())
+                                                                .suggests(SuggestionProviders.serverOnly(new EffectIdSuggestionProvider()))
                                                                 .executes(KitCommand::modifyEffectsRemove)
                                                 )
                                         ).then(
@@ -151,8 +148,8 @@ public class KitCommand {
                                         literal("attributes").then(
                                                 literal("add").then(
                                                         argument("id", IdentifierArgument.id()).then(
-                                                                argument("attribute", ResourceArgument.resource(ctx, Registries.ATTRIBUTE)).then(
-                                                                        argument("value", DoubleArgumentType.doubleArg()).then(
+                                                                argument("attribute", ResourceArgument.resource(Registries.ATTRIBUTE)).then(
+                                                                        argument("value", DoubleArgument.doubleArg()).then(
                                                                                 literal("add").executes(c -> KitCommand.modifyAttributesAdd(c, AttributeModifier.Operation.ADD_VALUE))
                                                                         ).then(
                                                                                 literal("multiply_base").executes(c -> KitCommand.modifyAttributesAdd(c, AttributeModifier.Operation.ADD_MULTIPLIED_BASE))
@@ -165,7 +162,7 @@ public class KitCommand {
                                         ).then(
                                                 literal("remove").then(
                                                         argument("id", IdentifierArgument.id())
-                                                                .suggests(new KitAttributeIdSuggestionProvider())
+                                                                .suggests(SuggestionProviders.serverOnly(new KitAttributeIdSuggestionProvider()))
                                                                 .executes(KitCommand::modifyAttributesRemove)
                                                 )
                                         ).then(
@@ -181,22 +178,22 @@ public class KitCommand {
         );
     }
 
-    private static boolean checkAllowed(CommandSourceStack src) {
+    private static boolean checkAllowed(PermissionContext pctx) {
         if (Tappaa.SERVER_CONFIG.allowNonOpsToMakeKits) {
             return true;
         } else {
-            return src.permissions().hasPermission(Permissions.COMMANDS_ADMIN);
+            return pctx.permissionLevel().isEqualOrHigherThan(PermissionLevel.ADMINS);
         }
     }
 
     public static RequiredArgumentBuilder<CommandSourceStack, Identifier> kitArgument(boolean excludeImmutable) {
         return argument("kit", IdentifierArgument.id())
-                .suggests(new AvailableKitsSuggestionProvider(excludeImmutable));
+                .suggests(SuggestionProviders.serverOnly(new AvailableKitsSuggestionProvider(excludeImmutable)));
     }
 
     public static RequiredArgumentBuilder<CommandSourceStack, Identifier> kitArgument(boolean excludeImmutable, String name) {
         return argument(name, IdentifierArgument.id())
-                .suggests(new AvailableKitsSuggestionProvider(excludeImmutable));
+                .suggests(SuggestionProviders.serverOnly(new AvailableKitsSuggestionProvider(excludeImmutable)));
     }
 
     public static void assertKitOwner(CommandContext<CommandSourceStack> ctx, Kit kit) throws CommandSyntaxException {
@@ -291,7 +288,7 @@ public class KitCommand {
 
         int count;
         try {
-            count = IntegerArgumentType.getInteger(ctx, "count");
+            count = IntegerArgument.getInteger(ctx, "count");
         } catch (IllegalArgumentException _) {
             count = 1;
         }
@@ -493,7 +490,7 @@ public class KitCommand {
         KitCommand.assertKitMutable(ctx, kit.get());
         KitCommand.assertKitOwner(ctx, kit.get());
 
-        int i = IntegerArgumentType.getInteger(ctx, "lives");
+        int i = IntegerArgument.getInteger(ctx, "lives");
         kit.get().withLives(i);
 
         kits.saveKit(kitId, kit.get(), true);
@@ -521,7 +518,7 @@ public class KitCommand {
         KitCommand.assertKitMutable(ctx, kit.get());
         KitCommand.assertKitOwner(ctx, kit.get());
 
-        int i = IntegerArgumentType.getInteger(ctx, "respawnTicks");
+        int i = IntegerArgument.getInteger(ctx, "respawnTicks");
         kit.get().withRespawnTicks(i);
         kits.saveKit(kitId, kit.get(), true);
 
@@ -551,7 +548,7 @@ public class KitCommand {
         KitCommand.assertKitMutable(ctx, kit.get());
         KitCommand.assertKitOwner(ctx, kit.get());
 
-        boolean bl = BoolArgumentType.getBool(ctx, "useOwnItems");
+        boolean bl = BooleanArgument.getBool(ctx, "useOwnItems");
         kit.get().withUsesStacks(bl);
         kits.saveKit(kitId, kit.get(), true);
 
@@ -577,7 +574,7 @@ public class KitCommand {
         KitCommand.assertKitMutable(ctx, kit.get());
         KitCommand.assertKitOwner(ctx, kit.get());
 
-        boolean bl = BoolArgumentType.getBool(ctx, "useAdventureMode");
+        boolean bl = BooleanArgument.getBool(ctx, "useAdventureMode");
         kit.get().withAdventureMode(bl);
         kits.saveKit(kitId, kit.get(), true);
 
@@ -603,7 +600,7 @@ public class KitCommand {
         KitCommand.assertKitMutable(ctx, kit.get());
         KitCommand.assertKitOwner(ctx, kit.get());
 
-        int i = IntegerArgumentType.getInteger(ctx, "radius");
+        int i = IntegerArgument.getInteger(ctx, "radius");
         kit.get().withSpreadDistance(i);
         kits.saveKit(kitId, kit.get(), true);
 
@@ -689,9 +686,9 @@ public class KitCommand {
         KitCommand.assertKitMutable(ctx, kit.get());
         KitCommand.assertKitOwner(ctx, kit.get());
 
-        String id = StringArgumentType.getString(ctx, "id");
-        Holder.Reference<MobEffect> effect = ResourceArgument.getMobEffect(ctx, "effect");
-        int potency = IntegerArgumentType.getInteger(ctx, "potency");
+        String id = StringArgument.getString(ctx, "id");
+        Holder.Reference<MobEffect> effect = ResourceArgument.getResource(ctx, "effect", Registries.MOB_EFFECT);
+        int potency = IntegerArgument.getInteger(ctx, "potency");
 
         if (!kit.get().getStatusEffects().containsKey(id)) {
             kit.get().withStatusEffect(id, new MobEffectInstance(effect, duration, potency, ambient, visible));
@@ -722,7 +719,7 @@ public class KitCommand {
         KitCommand.assertKitMutable(ctx, kit.get());
         KitCommand.assertKitOwner(ctx, kit.get());
 
-        String id = StringArgumentType.getString(ctx, "id");
+        String id = StringArgument.getString(ctx, "id");
 
         if (kit.get().getStatusEffects().containsKey(id)) {
             kit.get().withoutStatusEffect(id);
@@ -779,7 +776,7 @@ public class KitCommand {
 
         Identifier id = IdentifierArgument.getId(ctx, "id");
         Holder<Attribute> attribute = ResourceArgument.getAttribute(ctx, "attribute");
-        double val = DoubleArgumentType.getDouble(ctx, "value");
+        double val = DoubleArgument.getDouble(ctx, "value");
 
         if (!kit.get().getAttributes().containsKey(id)) {
             kit.get().withAttribute(new KitAttributeModifier(

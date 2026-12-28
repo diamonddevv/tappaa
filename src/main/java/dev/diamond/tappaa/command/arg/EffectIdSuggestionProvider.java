@@ -5,7 +5,9 @@ import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.kit.SavedKits;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 
 import java.util.Collection;
 import java.util.List;
@@ -14,10 +16,10 @@ import java.util.Optional;
 public class EffectIdSuggestionProvider implements NarrowingSuggestionProvider<String> {
 
     @Override
-    public Collection<String> getSuggestable(CommandContext<CommandSourceStack> ctx) {
+    public Collection<String> getSuggestable(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx) {
 
         Identifier kitId = IdentifierArgument.getId(ctx, "kit");
-        SavedKits kits = SavedKits.getSavedKits(ctx.getSource().getServer());
+        SavedKits kits = SavedKits.getSavedKits(server);
         Optional<Kit> kit = kits.getKitFromId(kitId);
 
         if (kit.isPresent()) {

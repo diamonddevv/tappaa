@@ -3,19 +3,16 @@ package dev.diamond.tappaa.command.arg;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
-import com.mojang.brigadier.suggestion.Suggestions;
-import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.kit.Kit;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.server.MinecraftServer;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 
 import static net.minecraft.commands.Commands.argument;
 
@@ -25,8 +22,8 @@ public class KitValidSlotArgumentProvider implements NarrowingSuggestionProvider
     private static Map<String, Integer> SLOT_MAP;
 
     public static RequiredArgumentBuilder<CommandSourceStack, String> kitSlotArgument() {
-        return argument(NAME, StringArgumentType.word())
-                .suggests(new KitValidSlotArgumentProvider());
+        return argument(NAME, StringArgument.word())
+                .suggests(SuggestionProviders.serverOnly(new KitValidSlotArgumentProvider()));
     }
 
     public static int parseAndGetSlot(CommandContext<CommandSourceStack> ctx) {
@@ -36,7 +33,7 @@ public class KitValidSlotArgumentProvider implements NarrowingSuggestionProvider
 
 
     @Override
-    public Collection<String> getSuggestable(CommandContext<CommandSourceStack> ctx) {
+    public Collection<String> getSuggestable(MinecraftServer server, CommandContext<? extends SuggestionContext> ctx) {
         return SLOT_MAP.keySet();
     }
 

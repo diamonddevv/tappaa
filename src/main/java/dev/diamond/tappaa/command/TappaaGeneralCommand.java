@@ -12,6 +12,7 @@ import dev.diamond.tappaa.group.QuickDuelGroup;
 import dev.diamond.tappaa.kit.Kit;
 import dev.diamond.tappaa.maailma.ILikeMossItsANiceBlock;
 import dev.diamond.tappaa.kit.SavedKits;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.impl.FabricLoaderImpl;
 import net.minecraft.ChatFormatting;
@@ -28,6 +29,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -46,7 +48,12 @@ public class TappaaGeneralCommand {
                 literal("tappaa").executes(TappaaGeneralCommand::version).then(
                         literal("help").executes(TappaaGeneralCommand::getHelp)
                 ).then(
-                        literal("dev").requires(src -> TappaaUtil.devEnvOrConfigOption() || src.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.ADMINS))).then(
+                        literal("dev").requires(
+                                PermissionPredicates.custom(
+                                        pctx -> TappaaUtil.devEnvOrConfigOption() || pctx.permissionLevel().isEqualOrHigherThan(PermissionLevel.ADMINS),
+                                        false
+                                )
+                        ).then(
                                 literal("forcegroup").then(
                                         argument("players", EntityArgument.players()).executes(TappaaGeneralCommand::devForceCreateGroup)
                                 )

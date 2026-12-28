@@ -12,6 +12,8 @@ import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.group.QuickDuelGroup;
 import dev.diamond.tappaa.group.team.GroupTeam;
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -34,7 +36,7 @@ public class GroupCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext ctx, Commands.CommandSelection selection) {
         dispatcher.register(
                 literal("group").then(
-                        literal("create").requires(GroupCommand::createGroupRequirement).executes(GroupCommand::createGroup)
+                        literal("create").requires(PermissionPredicates.custom(GroupCommand::createGroupRequirement, false)).executes(GroupCommand::createGroup)
                 ).then(
                         literal("disband").executes(GroupCommand::disbandGroup)
                 ).then(
@@ -58,7 +60,7 @@ public class GroupCommand {
                                 argument("player", EntityArgument.player()).executes(GroupCommand::kickMemberFromGroup)
                         )
                 ).then(
-                        literal("team").requires(GroupCommand::managePlayerTeamRequirement).then(
+                        literal("team").requires(PermissionPredicates.custom(GroupCommand::managePlayerTeamRequirement, false)).then(
                                 argument("player", EntityArgument.player()).then(
                                         TeamArgumentProvider.teamArgument().executes(GroupCommand::managePlayerTeam)
                                 ).executes(GroupCommand::managePlayerTeam)
@@ -68,11 +70,12 @@ public class GroupCommand {
     }
 
 
-    private static boolean createGroupRequirement(CommandSourceStack src) {
+
+    private static boolean createGroupRequirement(PermissionContext pctx) {
         if (Tappaa.SERVER_CONFIG.groups.nonOpsCanCreateGroups) {
             return true;
         } else {
-            return src.permissions().hasPermission(new Permission.HasCommandLevel(PermissionLevel.ADMINS));
+            return pctx.permissionLevel().isEqualOrHigherThan(PermissionLevel.ADMINS);
         }
     }
 
@@ -330,7 +333,7 @@ public class GroupCommand {
         return 1;
     }
 
-    private static boolean managePlayerTeamRequirement(CommandSourceStack src) {
+    private static boolean managePlayerTeamRequirement(PermissionContext pctx) {
         return Tappaa.SERVER_CONFIG.groups.allowTeams;
     }
 
