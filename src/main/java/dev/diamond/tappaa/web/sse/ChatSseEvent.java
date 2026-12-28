@@ -25,7 +25,6 @@ public class ChatSseEvent implements SSEvent<Component> {
     }
 
     public static void onChat(PlayerChatMessage playerChatMessage, ServerPlayer player, ChatType.Bound bound) {
-
         WebServerManager.INSTANCE.sendEvent(INSTANCE, playerChatMessage.decoratedContent());
     }
 }

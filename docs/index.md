@@ -51,16 +51,6 @@ while the mod is designed to be used within SMPs and on servers, the mod manipul
 
 [Licensed under MIT License](https://github.com/diamonddevv/tappaa/blob/26.3/LICENSE).
 
-### external libraries used:
-
-| Library Used                                                                                                      | Author                              |
-|-------------------------------------------------------------------------------------------------------------------|-------------------------------------|
-| [Fabric API](https://github.com/FabricMC/fabric-api)                                                              | [Fabric](https://fabricmc.net/)     |
-| [Fantasy](https://github.com/NucleoidMC/fantasy) _[JiJ]_<br/>[map-templates](https://github.com/NucleoidMC/map-templates) _[JiJ]_| [NucleoidMC](https://nucleoid.xyz/) |
-| [Configurate](https://github.com/SpongePowered/Configurate) _[JiJ]_| [SpongePowered](https://spongepowered.org/) |
-
-_[JiJ]: Jar-in-Jar dependency. (Bundled within the mod)_
-
 ## testers
 these lovely people help/have helped test the mod. thank you!
 

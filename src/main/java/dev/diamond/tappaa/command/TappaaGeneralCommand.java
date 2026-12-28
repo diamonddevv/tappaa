@@ -69,10 +69,6 @@ public class TappaaGeneralCommand {
                                         )
                                 )
                         ).then(
-                                literal("mmmmmossssss").executes(TappaaGeneralCommand::devTestWorldTp)
-                        ).then(
-                                literal("nothing").executes(TappaaGeneralCommand::devTestVoidWorld)
-                        ).then(
                                 literal("kitinspect").then(
                                         KitCommand.kitArgument(false).executes(TappaaGeneralCommand::devInspectKit)
                                 )
@@ -311,25 +307,6 @@ public class TappaaGeneralCommand {
                 )
                 .append(Component.literal("]").withStyle(ChatFormatting.GREEN))
         );
-        return 1;
-    }
-
-
-    private static int devTestWorldTp(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        try {
-            ILikeMossItsANiceBlock.computahMakeMeAVeryMossyWorld(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException());
-        } catch (Exception e) {
-            Tappaa.LOGGER.error("FUCK", e);
-        }
-        return 1;
-    }
-
-    private static int devTestVoidWorld(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        try {
-            ILikeMossItsANiceBlock.heyJimmyGimmeAWorldWithNothin(ctx.getSource().getServer(), ctx.getSource().getPlayerOrException());
-        } catch (Exception e) {
-            Tappaa.LOGGER.error("FUCK", e);
-        }
         return 1;
     }
 

@@ -34,8 +34,13 @@ dependencies {
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
 	// fantasy ; handles worlds/dimensions ; jij'd
-	include(implementation("xyz.nucleoid:fantasy:${project.fantasy_version}"))
-	include(implementation("xyz.nucleoid:map-templates:${project.nucleoid_map_templates_version}"))
+	//include(implementation("xyz.nucleoid:fantasy:${project.fantasy_version}"))
+	//include(implementation("xyz.nucleoid:map-templates:${project.nucleoid_map_templates_version}"))
+
+	// the above is commented out as they were exclusively tests and prevent me from updating the mod easily
+	// they probably arent going to be used in the base mod and instead in plugin mods, so eventually ill remove them
+	// but for now i want to keep the reference for myself for when i do that, so they're still here for now
+
 
 	// configurate (hocon)
 	include(implementation("org.spongepowered:configurate-core:${project.configurate_version}"))

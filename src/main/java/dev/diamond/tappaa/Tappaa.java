@@ -53,8 +53,6 @@ public class Tappaa implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(WebServerManager::onMcServerStarting);
 		ServerLifecycleEvents.SERVER_STOPPING.register(WebServerManager::onMcServerStopping);
 
-		ServerMessageEvents.CHAT_MESSAGE.register(ChatSseEvent::onChat);
-
 		ServerLifecycleEvents.SERVER_STARTING.register(TappaaDevConfig::onMcServerStarting);
 
         LOGGER.info("{} (done loading tappaa)", pickThingToSayOnLoad(System.currentTimeMillis()));
