@@ -9,7 +9,15 @@ import vueDevTools from 'vite-plugin-vue-devtools'
 export default defineConfig({
   plugins: [
     vue(),
-    ui(),
+    ui({
+        ui: {
+          colors: {
+            primary: 'black',
+            neutral: 'neutral',
+            secondary: 'teal'
+          }
+        }
+    }),
     vueDevTools(),
   ],
   resolve: {

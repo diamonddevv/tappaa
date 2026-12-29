@@ -21,3 +21,9 @@ export function fetchTappaaApi(uri) {
 
 export const tappaaSseEndpoint = () => modEndpoint("/sse")
 export const endpoint_DuelStatsArr = () => modEndpoint("/api/tappaa/stats/game")
+
+
+export function onlinePlayerUuids() {
+    return fetchTappaaApi(modEndpoint("/api/tappaa/players/online?property=UUID"))
+    .then(d => d.players)
+}

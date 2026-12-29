@@ -35,7 +35,7 @@ public interface PlayerPropertyMethod extends ApiMethod {
     default JsonObject invoke(JsonObject root, Map<String, Object> params) throws TappaaApiException {
 
         JsonArray arr = new JsonArray();
-        Property prop = getField(params, "property", Property.class);
+        Property prop = getFieldOptional(params, "property", Property.class).orElse(Property.UUID);
 
         for (ServerPlayer player : getPlayers(params)) {
             arr.add(prop.get.apply(player));
