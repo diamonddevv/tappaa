@@ -60,13 +60,12 @@ function stat_comparator(a, b) {
 
 async function apifetch() {
     fetchTappaaApi(endpoint_DuelStatsArr())
-    .then(d => {
-
-        let stats = d.stats // todo: filter out empty names
+    .then(d => d.stats)
+    .then(stats => stats.filter(stat => playerNameFromUuid(stat.uuid) != null))
+    .then(stats => {
+        DATA.value = stats
             .sort(stat_comparator)
             .map((s, idx) => ({ ...s, rank: idx + 1 }))
-        
-        DATA.value = stats
     })
 }
 

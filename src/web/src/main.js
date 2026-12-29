@@ -1,19 +1,30 @@
 import './asset/css/main.css'
 
 import { createApp } from 'vue'
-import { createMemoryHistory, createRouter } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import ui from '@nuxt/ui/vue-plugin'
 import App from './App.vue'
 
+import Index from './page/Index.vue'
 import LeaderboardPage from './page/LeaderboardPage.vue'
 
+
+export const TAPPAA_MOD_DATA = {
+    version: import.meta.env.VITE_MOD_VERSION_FROM_GRADLE
+}
+
 const routes = [
-    { path: "/", component: LeaderboardPage }
+    { path: "/", component: Index, meta: { title: null } },
+
+    { path: "/leaderboard", component: LeaderboardPage, meta: { title: "global leaderboard" } },
+
+
+    { path: "/:pathMatch(.*)*", redirect: "/" } // keep last
 ]
 
 const app = createApp(App)
 export const router = createRouter({
-    history: createMemoryHistory(),
+    history: createWebHistory(),
     routes
 })
 
