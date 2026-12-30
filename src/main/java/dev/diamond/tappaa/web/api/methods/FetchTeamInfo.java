@@ -1,6 +1,7 @@
 package dev.diamond.tappaa.web.api.methods;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import dev.diamond.tappaa.group.team.GroupTeam;
@@ -22,10 +23,15 @@ public class FetchTeamInfo implements ApiMethod {
     @Override
     public JsonObject invoke(MinecraftServer server, JsonObject root, Map<String, Object> params) throws TappaaApiException {
         Identifier id = getField(params, "id", Identifier.class);
-        GroupTeam team = GroupTeamResourceReloadListener.TEAMS.get(id);
 
-        JsonElement data = GroupTeam.CODEC.encodeStart(JsonOps.INSTANCE, team).getOrThrow();
-        root.add("team", data);
+        try {
+            GroupTeam team = GroupTeamResourceReloadListener.TEAMS.get(id);
+
+            JsonElement data = GroupTeam.CODEC.encodeStart(JsonOps.INSTANCE, team).getOrThrow();
+            root.add("team", data);
+        } catch (NullPointerException ex) {
+            throw new TappaaApiException("team '%s' does not exist".formatted(id.toString()));
+        }
 
         return root;
     }

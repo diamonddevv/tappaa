@@ -42,15 +42,19 @@ setInterval(() => {
         for (let uuid of uuids) {
 
             let { team, teamId } = await playerInfo(uuid).then(async p => {
-                let team = await groupTeamInfo(p.team)
-                let teamId = p.team
-                return { team, teamId }
+                if (p.team) {
+                    let team = await groupTeamInfo(p.team)
+                    let teamId = p.team
+                    return { team, teamId }
+                } else {
+                    return { team: null, teamId: "no_team" }
+                }
             })
 
-            let color = team.text_color
-            let webIcon = team.web_icon || "material-symbols-light:square"
+            let color = team ? team.text_color : null
+            let webIcon = team ? (team.web_icon || "material-symbols-light:square") : null
 
-            let obj = { uuid: uuid, key: `${uuid}:${teamId}`, teamInfo: { icon: webIcon, color: color } }
+            let obj = { uuid: uuid, key: `${uuid}:${teamId}`, teamInfo: team ? { icon: webIcon, color: color } : null }
 
             data.push(obj)
         }

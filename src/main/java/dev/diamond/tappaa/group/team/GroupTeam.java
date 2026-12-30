@@ -22,16 +22,16 @@ public final class GroupTeam {
             ComponentSerialization.CODEC.fieldOf("title").forGetter(GroupTeam::getTitleComponent),
             TextColor.CODEC.fieldOf("text_color").forGetter(GroupTeam::getTextColor),
             ComponentSerialization.CODEC.fieldOf("icon").forGetter(GroupTeam::getIconComponentRaw),
-            Codec.STRING.optionalFieldOf("web_icon", "material-symbols-light:square").forGetter(GroupTeam::getWebIconIdString)
+            Codec.STRING.optionalFieldOf("web_icon").forGetter(GroupTeam::getWebIconIdString)
     ).apply(instance, GroupTeam::new));
 
     private @Nullable Identifier identifier;
     private final Component titleComponent;
     private final TextColor color;
     private final Component iconComponent;
-    private final String webIconId;
+    private final Optional<String> webIconId;
 
-    public GroupTeam(Component titleComponent, TextColor color, Component iconComponent, String webIconId) {
+    public GroupTeam(Component titleComponent, TextColor color, Component iconComponent, Optional<String> webIconId) {
         this.identifier = null;
 
         this.titleComponent = titleComponent;
@@ -84,7 +84,16 @@ public final class GroupTeam {
     private Component getIconComponentRaw() {
         return iconComponent;
     }
-    private String getWebIconIdString() {
+    private Optional<String> getWebIconIdString() {
         return webIconId;
+    }
+
+    @Override
+    public String toString() {
+        return ("GroupTeam{id=%s}[" +
+                "name=%s," +
+                "text_color=%s," +
+                "web_icon=%s" +
+                "]").formatted(getIdentifier().toString(), getTitleComponent().toString(), getTextColor().formatValue(), getWebIconIdString().orElse("EMPTY"));
     }
 }
