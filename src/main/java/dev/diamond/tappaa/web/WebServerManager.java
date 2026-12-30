@@ -77,8 +77,13 @@ public class WebServerManager {
         MethodRegistry.registerMethod(Tappaa.MOD_ID, "players/online", new FetchOnlinePlayers());
         MethodRegistry.registerMethod(Tappaa.MOD_ID, "players/group", new FetchGroupPlayers());
         MethodRegistry.registerMethod(Tappaa.MOD_ID, "players/game", new FetchGamePlayers());
+
         MethodRegistry.registerMethod(Tappaa.MOD_ID, "server/groups", new FetchActiveGroups());
         MethodRegistry.registerMethod(Tappaa.MOD_ID, "server/games", new FetchActiveGroups());
+
+        MethodRegistry.registerMethod(Tappaa.MOD_ID, "info/player", new FetchOnlinePlayerInfo());
+        MethodRegistry.registerMethod(Tappaa.MOD_ID, "info/team", new FetchTeamInfo());
+
         MethodRegistry.registerMethod(Tappaa.MOD_ID, "stats/game", new FetchDuelStats());
     }
 

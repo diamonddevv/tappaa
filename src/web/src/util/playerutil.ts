@@ -1,12 +1,23 @@
 
-const CACHE_TTL = 24 * 60 * 60 * 1000 // 24h
+const CACHE_TTL: number = 24 * 60 * 60 * 1000 // 24h
 
-export async function getOrCachePlayerProfile(uuid) {
-    let id = uuid.replaceAll("-", "")
-    let key = `profile:${id}`
+
+class CachedPlayerProfile {
+    time: number
+    data: any
+}
+
+class CachedPlayerMug {
+    time: number
+    data: string
+}
+
+export async function getOrCachePlayerProfile(uuid: Uuid): Promise<any> {
+    let id: string = uuid.replaceAll("-", "")
+    let key: string = `profile:${id}`
 
     try {
-        let cached = JSON.parse(localStorage.getItem(key))
+        let cached: CachedPlayerProfile = JSON.parse(localStorage.getItem(key))
         if (cached) {
             if (cached.time + CACHE_TTL >= Date.now()) {
                 return cached.data;
@@ -18,7 +29,10 @@ export async function getOrCachePlayerProfile(uuid) {
 
 
     return fetch(`https://mineskin.eu/profile/${id}.json`)
+        .catch(reason => {})
         .then(response => {
+            if (!response) return;
+            
             if (!response.ok) throw new Error(`couldnt fetch profile of user with key ${key} (status: ${response.status} ${response.statusText}`)
             return response.json()
         })
@@ -29,12 +43,12 @@ export async function getOrCachePlayerProfile(uuid) {
 }
 
 
-export async function getOrCachePlayerMugImg(uuid, size = 32) {
+export async function getOrCachePlayerMugImg(uuid: Uuid, size: number = 32): Promise<string> {
     let id = uuid.replaceAll("-", "")
     let key = `img/face:${id}:${size}`
 
     try {
-        let cached = JSON.parse(localStorage.getItem(key))
+        let cached: CachedPlayerMug = JSON.parse(localStorage.getItem(key))
         if (cached) {
             if (cached.time + CACHE_TTL >= Date.now()) {
                 return cached.data
@@ -56,19 +70,17 @@ export async function getOrCachePlayerMugImg(uuid, size = 32) {
             r.onerror = reject
             r.readAsDataURL(blob)
         }))
-        .then(data => {
+        .then((data: string) => {
             localStorage.setItem(key, JSON.stringify({ time: Date.now(), data: data }))
             return data
         })
 }
 
-export async function playerNameFromUuid(uuid) {
+export async function playerNameFromUuid(uuid: Uuid): Promise<string> {
     try {
         return await getOrCachePlayerProfile(uuid)
-            .then(data => {
-                return data.name
-            })
-    } catch (e) {
-        return null
-    }
+        .then(data => {
+            return data.name
+        })
+    } catch (e) {}
 }

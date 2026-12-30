@@ -81,7 +81,7 @@ public class TappaaUtil {
 
             if (team.isPresent()) {
                 playerNameComponent = Component.empty();
-                playerNameComponent.append(Component.literal(profile.partialProfile().name()).withColor(team.get().color()));
+                playerNameComponent.append(Component.literal(profile.partialProfile().name()).withColor(team.get().getTextColor()));
                 playerNameComponent.append(" ");
                 playerNameComponent.append(team.get().getIconComponent());
             }

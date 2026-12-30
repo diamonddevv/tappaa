@@ -9,5 +9,6 @@
         "type": "object",
         "atlas": "minecraft:items",
         "sprite": "minecraft:item/purple_dye"
-    }
+    },
+    "web_icon": "mdi:flower"
 }

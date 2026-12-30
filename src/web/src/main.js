@@ -17,8 +17,7 @@ const routes = [
     { path: "/", component: Index, meta: { title: null } },
 
     { path: "/leaderboard", component: LeaderboardPage, meta: { title: "global leaderboard" } },
-
-
+    
     { path: "/:pathMatch(.*)*", redirect: "/" } // keep last
 ]
 

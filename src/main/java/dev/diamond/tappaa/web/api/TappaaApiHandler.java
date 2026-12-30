@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
+import dev.diamond.tappaa.web.WebServerManager;
 import dev.diamond.tappaa.web.api.methods.ApiMethod;
 import dev.diamond.tappaa.web.api.methods.MethodRegistry;
 import dev.diamond.tappaa.web.api.param.ApiParamType;
@@ -70,7 +71,7 @@ public class TappaaApiHandler implements HttpHandler {
                     }
                 }
 
-                root = method.invoke(root, fields);
+                root = method.invoke(WebServerManager.INSTANCE.getServer(), root, fields);
 
             } catch (TappaaApiException apiException) {
                 root = putError(apiException);

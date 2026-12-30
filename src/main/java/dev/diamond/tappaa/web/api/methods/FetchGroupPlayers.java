@@ -5,6 +5,7 @@ import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.web.api.param.ApiParamType;
 import dev.diamond.tappaa.web.api.TappaaApiException;
 import dev.diamond.tappaa.web.api.param.ApiParamTypes;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.*;
@@ -18,7 +19,7 @@ public class FetchGroupPlayers implements PlayerPropertyMethod {
     }
 
     @Override
-    public Collection<ServerPlayer> getPlayers(Map<String, Object> params) throws TappaaApiException {
+    public Collection<ServerPlayer> getPlayers(MinecraftServer server, Map<String, Object> params) throws TappaaApiException {
         UUID groupUuid = this.getField(params, "group", UUID.class);
         Optional<Group> group = GroupManager.INSTANCE.findGroup(groupUuid);
 

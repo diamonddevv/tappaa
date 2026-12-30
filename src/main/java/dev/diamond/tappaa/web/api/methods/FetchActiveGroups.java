@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import dev.diamond.tappaa.group.GroupManager;
 import dev.diamond.tappaa.web.api.param.ApiParamType;
 import dev.diamond.tappaa.web.api.TappaaApiException;
+import net.minecraft.server.MinecraftServer;
 
 import java.util.Map;
 import java.util.UUID;
@@ -16,7 +17,7 @@ public class FetchActiveGroups implements ApiMethod {
     }
 
     @Override
-    public JsonObject invoke(JsonObject root, Map<String, Object> params) throws TappaaApiException {
+    public JsonObject invoke(MinecraftServer server, JsonObject root, Map<String, Object> params) throws TappaaApiException {
 
         JsonArray arr = new JsonArray();
 

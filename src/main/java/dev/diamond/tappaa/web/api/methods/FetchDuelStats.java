@@ -7,6 +7,7 @@ import dev.diamond.tappaa.web.WebServerManager;
 import dev.diamond.tappaa.web.api.TappaaApiException;
 import dev.diamond.tappaa.web.api.param.ApiParamType;
 import dev.diamond.tappaa.web.api.param.ApiParamTypes;
+import net.minecraft.server.MinecraftServer;
 
 import java.util.Map;
 import java.util.Optional;
@@ -20,7 +21,7 @@ public class FetchDuelStats implements ApiMethod {
     }
 
     @Override
-    public JsonObject invoke(JsonObject root, Map<String, Object> params) throws TappaaApiException {
+    public JsonObject invoke(MinecraftServer server, JsonObject root, Map<String, Object> params) throws TappaaApiException {
 
         Optional<UUID> uuid = getFieldOptional(params, "player", UUID.class);
 

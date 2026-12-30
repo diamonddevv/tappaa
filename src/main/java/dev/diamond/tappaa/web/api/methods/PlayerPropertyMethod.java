@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import dev.diamond.tappaa.web.api.param.ApiParamType;
 import dev.diamond.tappaa.web.api.TappaaApiException;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Collection;
@@ -32,12 +33,12 @@ public interface PlayerPropertyMethod extends ApiMethod {
     }
 
     @Override
-    default JsonObject invoke(JsonObject root, Map<String, Object> params) throws TappaaApiException {
+    default JsonObject invoke(MinecraftServer server, JsonObject root, Map<String, Object> params) throws TappaaApiException {
 
         JsonArray arr = new JsonArray();
         Property prop = getFieldOptional(params, "property", Property.class).orElse(Property.UUID);
 
-        for (ServerPlayer player : getPlayers(params)) {
+        for (ServerPlayer player : getPlayers(server, params)) {
             arr.add(prop.get.apply(player));
         }
 
@@ -45,6 +46,6 @@ public interface PlayerPropertyMethod extends ApiMethod {
         return root;
     }
 
-    Collection<ServerPlayer> getPlayers(Map<String, Object> params) throws TappaaApiException;
+    Collection<ServerPlayer> getPlayers(MinecraftServer server, Map<String, Object> params) throws TappaaApiException;
 
 }

@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 
 import { ref, h } from "vue";
 import Player from "@/component/player/Player.vue";
@@ -61,7 +61,17 @@ function stat_comparator(a, b) {
 async function apifetch() {
     fetchTappaaApi(endpoint_DuelStatsArr())
     .then(d => d.stats)
-    .then(stats => stats.filter(stat => playerNameFromUuid(stat.uuid) != null))
+    .then(async (stats: JsonDuelStat[]) => {
+        let badUuids = []
+        for (let stat of stats) {
+            await playerNameFromUuid(stat.uuid).then(name => {
+                if (name == null) {
+                    badUuids.push(stat.uuid)
+                }
+            })
+        }
+        return stats.filter(stat => !badUuids.includes(stat.uuid))
+    })
     .then(stats => {
         DATA.value = stats
             .sort(stat_comparator)

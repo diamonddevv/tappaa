@@ -55,6 +55,8 @@ public class GroupTeamResourceReloadListener implements ResourceManagerReloadLis
                 JsonElement json = gson.fromJson(resource.openAsReader(), JsonElement.class);
                 GroupTeam team = GroupTeam.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow();
 
+                team.setIdentifier(id);
+
                 TEAMS.put(id, team);
 
             } catch (IOException e) {

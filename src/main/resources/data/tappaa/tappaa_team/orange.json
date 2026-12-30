@@ -9,5 +9,6 @@
         "type": "object",
         "atlas": "minecraft:items",
         "sprite": "minecraft:item/orange_dye"
-    }
+    },
+    "web_icon": "mdi:gold"
 }

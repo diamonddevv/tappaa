@@ -9,5 +9,6 @@
         "type": "object",
         "atlas": "minecraft:items",
         "sprite": "minecraft:item/yellow_dye"
-    }
+    },
+    "web_icon": "material-symbols-light:sunny"
 }
