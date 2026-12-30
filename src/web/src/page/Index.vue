@@ -17,6 +17,21 @@ const hero_links = [
     }
 ]
 
+const nav_links = [
+    {
+        label: "Groups",
+        icon: "material-symbols-light:group"
+    },
+    {
+        label: "Duels",
+        icon: "material-symbols-light:swords"
+    },
+    {
+        label: "Recent",
+        icon: "material-symbols-light:history"
+    },
+]
+
 const online = ref([])
 setInterval(() => {
 
@@ -50,7 +65,7 @@ setInterval(() => {
 
 <template>
 
-    <UPageHero :links="hero_links" class="-mt-20">
+    <UPageHero :links="hero_links" class="-mt-20" :ui="{footer: '-mb-20 sm:-mb-35'}">
 
         <template #title>
             <div>
@@ -65,7 +80,12 @@ setInterval(() => {
 
     </UPageHero>
 
-    <UPageSection title="Online Players" class="-mt-20 sm:-mt-40">
+    <UContainer class="h-10">
+        <UNavigationMenu :items="nav_links" class="w-full justify-center" />
+    </UContainer>
+
+
+    <UPageSection title="Online Players" :ui="{title: '-mt-10 sm:-mt-20', description: '-mb-20'}">
         <template #description>
             <ul>
                 <li v-for="playerData in online"> <Player :key="playerData.key" :uuid="playerData.uuid" :team-info="playerData.teamInfo"/> </li>
