@@ -39,6 +39,10 @@ export async function playerInfo(uuid: Uuid): Promise<{
     return fetchTappaaApi(modEndpoint(`/api/tappaa/info/player?uuid=${uuid}`))
 }
 
-export async function groupTeamInfo(id: Identifier): Promise<any> {
+export async function groupTeamInfo(id: Identifier): Promise<any> { // todo: make this return some TS representation of the object
     return fetchTappaaApi(modEndpoint(`/api/tappaa/info/team?id=${id}`)).then(d => d.team)
+}
+
+export async function rawTeamNameFromId(id: Identifier): Promise<string> {
+    return groupTeamInfo(id).then(team => team.title.fallback) // todo: resolve this better in the same way minecraft does (either literal text or translation key?)
 }

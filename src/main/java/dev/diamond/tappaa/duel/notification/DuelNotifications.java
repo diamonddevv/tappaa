@@ -2,6 +2,7 @@ package dev.diamond.tappaa.duel.notification;
 
 import com.mojang.serialization.Codec;
 import dev.diamond.tappaa.Tappaa;
+import dev.diamond.tappaa.group.team.GroupTeam;
 import dev.diamond.tappaa.web.WebServerManager;
 import dev.diamond.tappaa.web.sse.SSEvent;
 import net.minecraft.resources.Identifier;
@@ -28,15 +29,18 @@ public class DuelNotifications implements SSEvent<DuelNotification> {
         WebServerManager.INSTANCE.sendEvent(INSTANCE, notif);
     }
 
-    public static void onPlayerUsesTotem() {
-
+    public static void onPlayerUsesTotem(ServerPlayer player, int ticks) {
+        PlayerUsedTotemNotification notif = new PlayerUsedTotemNotification(player.getUUID(), ticks);
+        WebServerManager.INSTANCE.sendEvent(INSTANCE, notif);
     }
 
-    public static void onPlayerEliminated() {
-
+    public static void onPlayerEliminated(ServerPlayer player, int ticks) {
+        PlayerEliminatedNotification notif = new PlayerEliminatedNotification(player.getUUID(), ticks);
+        WebServerManager.INSTANCE.sendEvent(INSTANCE, notif);
     }
 
-    public static void onTeamEliminated() {
-
+    public static void onTeamEliminated(GroupTeam team, int ticks) {
+        TeamEliminatedNotification notif = new TeamEliminatedNotification(team.getIdentifier(), ticks);
+        WebServerManager.INSTANCE.sendEvent(INSTANCE, notif);
     }
 }

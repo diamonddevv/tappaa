@@ -50,7 +50,6 @@ public class SSEHandler implements HttpHandler {
 
     public <T> void writeEvent(SSEvent<T> event, T ctx) {
 
-        JsonObject obj = new JsonObject();
         JsonElement data = event.getCodec().encodeStart(JsonOps.INSTANCE, ctx).getOrThrow();
 
         String type = event.getId().toString();

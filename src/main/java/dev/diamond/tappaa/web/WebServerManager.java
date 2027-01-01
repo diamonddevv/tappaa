@@ -5,8 +5,7 @@ import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
-import dev.diamond.tappaa.duel.notification.DuelNotificationUtil;
-import dev.diamond.tappaa.duel.notification.PlayerDiedNotification;
+import dev.diamond.tappaa.duel.notification.*;
 import dev.diamond.tappaa.web.api.TappaaApiHandler;
 import dev.diamond.tappaa.web.api.methods.*;
 import dev.diamond.tappaa.web.sse.ChatSseEvent;
@@ -92,6 +91,9 @@ public class WebServerManager {
 
         // duel notification SSE
         DuelNotificationUtil.register(Tappaa.id("player_died"), PlayerDiedNotification.MAP_CODEC);
+        DuelNotificationUtil.register(Tappaa.id("player_used_totem"), PlayerUsedTotemNotification.MAP_CODEC);
+        DuelNotificationUtil.register(Tappaa.id("player_eliminated"), PlayerEliminatedNotification.MAP_CODEC);
+        DuelNotificationUtil.register(Tappaa.id("team_eliminated"), TeamEliminatedNotification.MAP_CODEC);
 
         // chat sse test
         //ServerMessageEvents.CHAT_MESSAGE.register(ChatSseEvent::onChat);

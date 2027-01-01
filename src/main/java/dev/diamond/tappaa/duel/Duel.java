@@ -173,13 +173,20 @@ public class Duel extends AbstractGame<PlayerDuelState> {
 
     public void eliminatePlayer(ServerPlayer player) {
         if (this.involvesPlayer(player)) {
-            Duel.spawnKillFirework(player);
+
+            DuelNotifications.onPlayerEliminated(player, this.getTimerTicks());
+
             withState(player, state -> {
                 state.setLives(0);
                 state.setRespawnTimer(this.getKit().getRespawnTicks());
                 state.setAwaitingRespawn(false);
                 restorePlayerToPreDuel(player);
+
+                if (state.getTeam() != null && getTeamManager().playersInTeam(state.getTeam()).stream().noneMatch(p -> getState(p).hasRemainingLives())) {
+                    DuelNotifications.onTeamEliminated(state.getTeam(), this.getTimerTicks());
+                }
             });
+
             checkDuelCanEnd();
         }
     }
@@ -355,6 +362,7 @@ public class Duel extends AbstractGame<PlayerDuelState> {
     @Override
     public void onPlayerUsesTotem(ServerPlayer player, ServerPlayer attacker) {
         this.getState(player).incrementTotemPops();
+        DuelNotifications.onPlayerUsesTotem(player, this.getTimerTicks());
     }
 
     public boolean allInTeamAndSameTeamFromStates(List<PlayerDuelState> states) {
