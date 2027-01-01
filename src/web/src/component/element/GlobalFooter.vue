@@ -16,6 +16,7 @@ import { TAPPAA_MOD_DATA } from '@/main'
         <template #right>
             <div class="inline-flex items-center gap-2">
                 <p class="text-muted"> v{{ TAPPAA_MOD_DATA.version }} </p>
+                <UButton icon="simple-icons:modrinth" to="https://modrinth.com/project/XuOmlpzu" variant="ghost"/>
                 <UButton icon="simple-icons:kofi" to="https://ko-fi.com/diamonddevv/5/" variant="ghost"/>
                 <UButton icon="simple-icons:github" to="https://github.com/diamonddevv/tappaa/" variant="ghost"/>
             </div>
