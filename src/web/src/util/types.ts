@@ -10,3 +10,13 @@ class JsonDuelStat {
     games_played: number
     wins: number
 }
+
+abstract class DuelNotification {
+    type: Identifier
+}
+
+class PlayerDiedDuelNotification extends DuelNotification {
+    player: Uuid
+    time: number
+    killer: Uuid | null
+}

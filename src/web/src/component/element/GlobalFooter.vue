@@ -25,7 +25,7 @@ import { TAPPAA_MOD_DATA } from '@/main'
             <p class="text-muted m-auto text-sm text-center">
                 (C) fynn chapman (diamonddevv) {{ new Date().getFullYear() }}.
                 <br>
-                not an official minecraft service, not affiliated with microsoft or mojang AB. 
+                not an official minecraft service, not affiliated with microsoft or mojang AB.
             </p>
         </template>
     </UFooter>

@@ -5,10 +5,14 @@ import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
+import dev.diamond.tappaa.duel.notification.DuelNotificationUtil;
+import dev.diamond.tappaa.duel.notification.PlayerDiedNotification;
 import dev.diamond.tappaa.web.api.TappaaApiHandler;
 import dev.diamond.tappaa.web.api.methods.*;
+import dev.diamond.tappaa.web.sse.ChatSseEvent;
 import dev.diamond.tappaa.web.sse.SSEHandler;
 import dev.diamond.tappaa.web.sse.SSEvent;
+import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.minecraft.server.MinecraftServer;
 import org.jetbrains.annotations.ApiStatus;
 
@@ -85,6 +89,12 @@ public class WebServerManager {
         MethodRegistry.registerMethod(Tappaa.MOD_ID, "info/team", new FetchTeamInfo());
 
         MethodRegistry.registerMethod(Tappaa.MOD_ID, "stats/game", new FetchDuelStats());
+
+        // duel notification SSE
+        DuelNotificationUtil.register(Tappaa.id("player_died"), PlayerDiedNotification.MAP_CODEC);
+
+        // chat sse test
+        //ServerMessageEvents.CHAT_MESSAGE.register(ChatSseEvent::onChat);
     }
 
 

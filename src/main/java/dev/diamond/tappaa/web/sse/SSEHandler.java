@@ -52,18 +52,17 @@ public class SSEHandler implements HttpHandler {
 
         JsonObject obj = new JsonObject();
         JsonElement data = event.getCodec().encodeStart(JsonOps.INSTANCE, ctx).getOrThrow();
-        obj.addProperty("id", event.getId().toString());
-        obj.add("data", data);
 
-        String s = gson.toJson(obj);
+        String type = event.getId().toString();
+        String s = gson.toJson(data);
         for (OutputStream stream : this.clients) {
-            writeTo(stream, s);
+            writeTo(stream, type, s);
         }
     }
 
-    private void writeTo(OutputStream stream, String s) {
+    private void writeTo(OutputStream stream, String type, String s) {
         try {
-            stream.write(("data: " + s + "\n\n").getBytes(StandardCharsets.UTF_8));
+            stream.write(("event: " + type + "\ndata: " + s + "\n\n").getBytes(StandardCharsets.UTF_8));
             stream.flush();
         } catch (IOException ioex) {
             // the client disconnected, so just remove it

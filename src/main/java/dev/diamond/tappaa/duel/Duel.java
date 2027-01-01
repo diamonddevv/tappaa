@@ -2,6 +2,7 @@ package dev.diamond.tappaa.duel;
 
 import dev.diamond.tappaa.Tappaa;
 import dev.diamond.tappaa.TappaaUtil;
+import dev.diamond.tappaa.duel.notification.DuelNotifications;
 import dev.diamond.tappaa.game.AbstractGame;
 import dev.diamond.tappaa.group.Group;
 import dev.diamond.tappaa.group.GroupManager;
@@ -272,6 +273,9 @@ public class Duel extends AbstractGame<PlayerDuelState> {
             }
             state.setLastDeathTime(this.getTimerTicks());
         });
+
+        // notification
+        DuelNotifications.onPlayerDies(player, this.getTimerTicks(), Optional.ofNullable(killer));
 
         checkDuelCanEnd();
     }
